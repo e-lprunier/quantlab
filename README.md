@@ -7,7 +7,7 @@ Backtesting de stratégies et optimisation de portefeuille, en Python, reproduct
 - [x] Moteur de backtest vectorisé (sans look-ahead, coûts de transaction, rebalancement)
 - [x] Métriques : rendement annualisé, volatilité, Sharpe, Sortino, max drawdown, Calmar, turnover
 - [x] Stratégie : croisement de moyennes mobiles
-- [ ] Stratégies momentum (12-1) et value
+- [x] Stratégies momentum (12-1, coupe transversale) et value (score fondamental point-in-time)
 - [ ] Optimisation : Markowitz, risk parity, Black-Litterman
 - [ ] Validation hors échantillon (walk-forward)
 - [ ] Interface Streamlit (choix de l'univers, stratégie, coûts)
