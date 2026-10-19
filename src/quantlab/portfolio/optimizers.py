@@ -85,6 +85,31 @@ def max_sharpe(
     return _as_series(w, cov.index)
 
 
+def utility_max(
+    mu: pd.Series,
+    cov: pd.DataFrame,
+    risk_aversion: float = 2.5,
+    long_only: bool = True,
+    max_weight: float | None = None,
+) -> pd.Series:
+    """Maximise l'utilité moyenne-variance mu'w - (δ/2) w'Σw, pleinement investi.
+
+    C'est le problème dont les poids du marché sont la solution quand `mu` est le
+    rendement d'équilibre implicite (cf. Black-Litterman).
+    """
+    m = mu.reindex(cov.index).to_numpy(dtype=float)
+    sigma = cov.to_numpy(dtype=float)
+    n = len(m)
+    w = _solve(
+        lambda w: -(m @ w) + 0.5 * risk_aversion * w @ sigma @ w,
+        lambda w: -m + risk_aversion * sigma @ w,
+        np.full(n, 1.0 / n),
+        _bounds(n, long_only, max_weight),
+        [{"type": "eq", "fun": lambda w: w.sum() - 1.0, "jac": lambda w: np.ones(n)}],
+    )
+    return _as_series(w, cov.index)
+
+
 def efficient_frontier(
     mu: pd.Series,
     cov: pd.DataFrame,

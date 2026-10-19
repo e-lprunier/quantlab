@@ -9,7 +9,7 @@ Backtesting de stratégies et optimisation de portefeuille, en Python, reproduct
 - [x] Stratégie : croisement de moyennes mobiles
 - [x] Stratégies momentum (12-1, coupe transversale) et value (score fondamental point-in-time)
 - [x] Optimisation : min-variance, max-Sharpe, frontière efficiente, risk parity, covariance Ledoit-Wolf
-- [ ] Black-Litterman
+- [x] Black-Litterman (vues absolues/relatives avec niveau de confiance, stratégie glissante)
 - [ ] Validation hors échantillon (walk-forward)
 - [ ] Interface Streamlit (choix de l'univers, stratégie, coûts)
 
@@ -42,6 +42,18 @@ cov = ledoit_wolf(prices.pct_change().dropna())[0] * 252
 print(risk_parity(cov))
 
 result = run_backtest(prices, OptimizedPortfolio("risk_parity", lookback=252, step=21), cfg)
+```
+
+Black-Litterman avec des vues (rendements annualisés) :
+
+```python
+from quantlab.portfolio import AbsoluteView, RelativeView, black_litterman_weights
+
+views = [
+    AbsoluteView("AAPL", q=0.10, confidence=0.6),
+    RelativeView(long="MSFT", short="GOOGL", q=0.03, confidence=0.4),
+]
+w = black_litterman_weights(cov, market_weights, views, tau=0.05, risk_aversion=2.5)
 ```
 
 Avec de vraies données : `quantlab.data.load_prices(["AAPL", "MSFT"], start="2015-01-01")`
