@@ -8,7 +8,8 @@ Backtesting de stratégies et optimisation de portefeuille, en Python, reproduct
 - [x] Métriques : rendement annualisé, volatilité, Sharpe, Sortino, max drawdown, Calmar, turnover
 - [x] Stratégie : croisement de moyennes mobiles
 - [x] Stratégies momentum (12-1, coupe transversale) et value (score fondamental point-in-time)
-- [ ] Optimisation : Markowitz, risk parity, Black-Litterman
+- [x] Optimisation : min-variance, max-Sharpe, frontière efficiente, risk parity, covariance Ledoit-Wolf
+- [ ] Black-Litterman
 - [ ] Validation hors échantillon (walk-forward)
 - [ ] Interface Streamlit (choix de l'univers, stratégie, coûts)
 
@@ -32,6 +33,17 @@ result = run_backtest(prices, MovingAverageCrossover(fast=50, slow=200), cfg)
 print(result.stats())
 ```
 
+Optimisation de portefeuille, utilisable seule ou comme stratégie du backtester :
+
+```python
+from quantlab.portfolio import OptimizedPortfolio, ledoit_wolf, risk_parity
+
+cov = ledoit_wolf(prices.pct_change().dropna())[0] * 252
+print(risk_parity(cov))
+
+result = run_backtest(prices, OptimizedPortfolio("risk_parity", lookback=252, step=21), cfg)
+```
+
 Avec de vraies données : `quantlab.data.load_prices(["AAPL", "MSFT"], start="2015-01-01")`
 (prix ajustés, mis en cache en parquet).
 
@@ -50,6 +62,7 @@ Avec de vraies données : `quantlab.data.load_prices(["AAPL", "MSFT"], start="20
 src/quantlab/
 ├── data/        # chargement (yfinance + cache) et prix simulés
 ├── strategies/  # interface Strategy + implémentations
+├── portfolio/   # covariance (Ledoit-Wolf), optimiseurs, stratégie ré-optimisée
 ├── backtest/    # moteur et configuration des coûts
 └── metrics/     # métriques de performance et de risque
 tests/
