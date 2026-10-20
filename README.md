@@ -11,15 +11,27 @@ Backtesting de stratégies et optimisation de portefeuille, en Python, reproduct
 - [x] Optimisation : min-variance, max-Sharpe, frontière efficiente, risk parity, covariance Ledoit-Wolf
 - [x] Black-Litterman (vues absolues/relatives avec niveau de confiance, stratégie glissante)
 - [ ] Validation hors échantillon (walk-forward)
-- [ ] Interface Streamlit (choix de l'univers, stratégie, coûts)
+- [x] Interface Streamlit (univers, stratégies comparées, coûts, frontière efficiente, vues Black-Litterman)
 
 ## Installation
 
 ```bash
 pip install -e ".[dev]"          # cœur + tests
-pip install -e ".[data,app,optim]"  # données Yahoo, interface, optimisation
+pip install -e ".[app]"          # interface Streamlit (inclut données Yahoo et optimisation)
 pytest
 ```
+
+## Interface
+
+```bash
+pip install -e ".[app]"
+streamlit run src/quantlab/app/streamlit_app.py
+```
+
+Deux sources de données : **Simulé** (hors-ligne, reproductible via la seed) ou **Yahoo Finance**
+(univers prédéfinis ou tickers libres, mis en cache). On compare plusieurs stratégies côte à côte :
+courbes d'equity, drawdown, tableau de métriques (exportable en CSV), poids dans le temps,
+frontière efficiente et corrélations. Les vues Black-Litterman se saisissent dans un tableau.
 
 ## Exemple
 
@@ -76,6 +88,7 @@ src/quantlab/
 ├── strategies/  # interface Strategy + implémentations
 ├── portfolio/   # covariance (Ledoit-Wolf), optimiseurs, stratégie ré-optimisée
 ├── backtest/    # moteur et configuration des coûts
-└── metrics/     # métriques de performance et de risque
+├── metrics/     # métriques de performance et de risque
+└── app/         # interface Streamlit (services testables + UI)
 tests/
 ```

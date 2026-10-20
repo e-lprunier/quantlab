@@ -15,7 +15,7 @@ dependencies = [
 
 [project.optional-dependencies]
 data = ["yfinance>=0.2.40", "pyarrow>=15"]
-app = ["streamlit>=1.35", "plotly>=5.20"]
+app = ["streamlit>=1.35", "plotly>=5.20", "scipy>=1.11", "pyarrow>=15", "yfinance>=0.2.40"]
 optim = ["scipy>=1.11"]
 dev = ["pytest>=8", "ruff>=0.4", "scipy>=1.11", "scikit-learn>=1.4"]
 

@@ -27,7 +27,9 @@ def load_prices(
     path = cache_dir / key
 
     if path.exists() and not refresh:
-        return pd.read_parquet(path)
+        cached = pd.read_parquet(path)
+        if not cached.empty:
+            return cached
 
     try:
         import yfinance as yf
@@ -39,5 +41,11 @@ def load_prices(
     if isinstance(prices, pd.Series):
         prices = prices.to_frame(tickers[0])
     prices = prices.dropna(how="all").ffill().dropna()
+    if prices.empty:
+        # yfinance renvoie un tableau vide (sans lever d'erreur) si le réseau ou le ticker échoue.
+        raise ValueError(
+            f"Aucune donnée téléchargée pour {tickers} (réseau indisponible, ticker invalide "
+            "ou période sans cotation commune)."
+        )
     prices.to_parquet(path)
     return prices
