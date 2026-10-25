@@ -12,6 +12,7 @@ Backtesting de stratégies et optimisation de portefeuille, en Python, reproduct
 - [x] Black-Litterman (vues absolues/relatives avec niveau de confiance, stratégie glissante)
 - [ ] Validation hors échantillon (walk-forward)
 - [x] Interface Streamlit (univers, stratégies comparées, coûts, frontière efficiente, vues Black-Litterman)
+- [x] Page « Méthode Buffett » : 3 tests (bénéfices, cash, dette) + vraie valeur + score /100, données Yahoo Finance à la demande
 
 ## Installation
 
@@ -32,6 +33,23 @@ Deux sources de données : **Simulé** (hors-ligne, reproductible via la seed) o
 (univers prédéfinis ou tickers libres, mis en cache). On compare plusieurs stratégies côte à côte :
 courbes d'equity, drawdown, tableau de métriques (exportable en CSV), poids dans le temps,
 frontière efficiente et corrélations. Les vues Black-Litterman se saisissent dans un tableau.
+
+### Page « Méthode Buffett »
+
+Dans la barre latérale de l'app, la page **Methode Buffett** permet de chercher une entreprise par
+son nom (ou ticker), de récupérer ses états financiers sur Yahoo Finance à ce moment-là, puis
+d'afficher un score /100 et une décision (Acheter / Surveiller / Éviter) :
+
+- **Bénéfices** : résultat net positif chaque année (4 derniers exercices) ;
+- **Cash** : free cash flow positif chaque année ;
+- **Dette** : couverture des intérêts (EBIT / intérêts) ≥ 3x OK, 1-3x attention, < 1x échec ;
+- **Vraie valeur** : cash futur actualisé (taux, croissance réglables) moins la dette nette, par action,
+  comparée au cours (marge de sécurité, P/B).
+
+Un test raté force « Éviter », quel que soit le prix. Les banques et assurances sont exclues (le free
+cash flow et la dette n'y ont pas le même sens). Outil pédagogique, pas un conseil en investissement.
+Utilisable aussi en code : `from quantlab.buffett import analyze` et
+`quantlab.buffett.provider.fetch_fundamentals("MC.PA")`.
 
 ## Exemple
 
