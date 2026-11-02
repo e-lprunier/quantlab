@@ -1,0 +1,2 @@
+# Dépendances pour le déploiement (Streamlit Community Cloud)
+-e .[app]
