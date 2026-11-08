@@ -12,6 +12,7 @@ Backtesting de stratégies et optimisation de portefeuille, en Python, reproduct
 - [x] Black-Litterman (vues absolues/relatives avec niveau de confiance, stratégie glissante)
 - [ ] Validation hors échantillon (walk-forward)
 - [x] Interface Streamlit (univers, stratégies comparées, coûts, frontière efficiente, vues Black-Litterman)
+- [x] Page « Scénarios » : avenirs possibles (bootstrap par blocs) à 6 mois, 1 an et 5 ans pour chaque stratégie
 - [x] Page « Méthode Buffett » : 3 tests (bénéfices, cash, dette) + vraie valeur + score /100, données Yahoo Finance à la demande
 
 ## Installation
@@ -50,6 +51,18 @@ Un test raté force « Éviter », quel que soit le prix. Les banques et assuran
 cash flow et la dette n'y ont pas le même sens). Outil pédagogique, pas un conseil en investissement.
 Utilisable aussi en code : `from quantlab.buffett import analyze` et
 `quantlab.buffett.provider.fetch_fundamentals("MC.PA")`.
+
+### Page « Scénarios »
+
+Pour chaque stratégie choisie, la page simule des milliers d'avenirs possibles à **6 mois, 1 an et
+5 ans** : elle rebat au hasard, par blocs d'environ un mois, les rendements quotidiens passés de la
+stratégie (frais inclus). Elle affiche un scénario médian, un mauvais et un bon cas (10e et 90e
+centiles), la probabilité de perte et celle de subir une baisse d'au moins 20 %. Le rendement
+supposé peut être réduit ou annulé, car le rendement passé est en partie dû à la chance.
+
+**Ce ne sont pas des prédictions** : l'avenir est supposé ressembler au passé observé, et plus
+l'historique est court, moins les chiffres sont fiables (surtout à 5 ans).
+Utilisable en code : `from quantlab.scenarios import simulate_equity_paths, summarize_horizon`.
 
 ## Exemple
 
