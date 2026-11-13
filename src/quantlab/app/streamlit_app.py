@@ -49,6 +49,12 @@ navigation = st.navigation(
             url_path="pricer",
         ),
         st.Page(
+            VIEWS / "6_MA.py",
+            title="M&A",
+            icon=":material/handshake:",
+            url_path="ma",
+        ),
+        st.Page(
             VIEWS / "4_Bonnes_affaires.py",
             title="quantlab tool",
             icon=":material/verified:",

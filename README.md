@@ -12,8 +12,9 @@ Backtesting de stratégies et optimisation de portefeuille, en Python, reproduct
 - [x] Black-Litterman (vues absolues/relatives avec niveau de confiance, stratégie glissante)
 - [ ] Validation hors échantillon (walk-forward)
 - [x] Charte graphique (`DESIGN.md`, `.streamlit/config.toml`) : encre bleu de Prusse sur papier froid, titres Newsreader, texte IBM Plex Sans
-- [x] Interface Streamlit à 6 onglets : Backtest, Méthode Buffett, Scénarios, Opportunités, Pricer d'options, quantlab tool (univers, stratégies comparées, coûts, frontière efficiente, vues Black-Litterman)
+- [x] Interface Streamlit à 7 onglets : Backtest, Méthode Buffett, Scénarios, Opportunités, Pricer d'options, M&A, quantlab tool (univers, stratégies comparées, coûts, frontière efficiente, vues Black-Litterman)
 - [x] Onglet « Pricer d'options » : Black-Scholes-Merton, arbre binomial (européenne et américaine), Monte-Carlo et Longstaff-Schwartz, grecques, volatilité implicite
+- [x] Onglet « M&A » : valorisation façon banque d'affaires (DCF, comparables, transactions, LBO, football field) pour sociétés cotées (Yahoo) ou non cotées (saisie / Excel)
 - [x] Onglet « quantlab tool » (bonnes affaires du jour) : chaque matin, les meilleures actions PEA selon toutes les méthodes (Buffett, technique, scénarios, backtest, risque, actualités Google News), avec prix médian à 1 an et explications
 - [x] Page « Opportunités » : scanner PEA (CAC 40, zone euro, moyennes valeurs FR) qui combine méthode Buffett (prix d'achat max) et analyse technique (moyennes mobiles, momentum, MACD, RSI, Bollinger, stochastique, volume)
 - [x] Page « Scénarios » : avenirs possibles (bootstrap par blocs) à 6 mois, 1 an et 5 ans pour chaque stratégie
@@ -55,6 +56,27 @@ Un test raté force « Éviter », quel que soit le prix. Les banques et assuran
 cash flow et la dette n'y ont pas le même sens). Outil pédagogique, pas un conseil en investissement.
 Utilisable aussi en code : `from quantlab.buffett import analyze` et
 `quantlab.buffett.provider.fetch_fundamentals("MC.PA")`.
+
+### Onglet « M&A » (`quantlab.valuation`)
+
+Valorisation d'entreprise comme en banque d'affaires, pour une société cotée (comptes, cours, bêta et
+comparables suggérés via Yahoo Finance, petites valeurs comprises) ou n'importe quelle société
+(saisie dans un tableau ou import d'un modèle Excel/CSV téléchargeable) :
+
+- **DCF** : projection du flux disponible (EBIT après impôt + amortissements - capex - hausse du
+  BFR), croissance convergeant vers le taux à l'infini, WACC par le CAPM avec prime de taille,
+  valeur terminale de Gordon ou multiple de sortie, convention de milieu d'année, table de
+  sensibilité WACC × croissance, passage aux fonds propres (dette nette, minoritaires, décote
+  d'illiquidité pour une non cotée) ;
+- **comparables boursiers** : VE/EBITDA, VE/CA, PER (médiane et quartiles, valeurs aberrantes
+  exclues) ; le bêta médian des comparables sert pour une société non cotée ;
+- **transactions précédentes** saisies à la main ;
+- **LBO** : prix maximal payable par un fonds pour un TRI de 20 à 25 %, tableau de remboursement ;
+- **football field** et fourchette centrale de valeur des fonds propres, prix d'acquisition indicatif
+  avec prime de contrôle.
+
+Prochaine étape : comptes annuels des sociétés non cotées françaises via l'API Entreprises de
+l'INPI (data.inpi.fr).
 
 ### Onglet « Pricer d'options » (`quantlab.options`)
 

@@ -120,6 +120,7 @@ def test_entrypoint_declares_tab_names():
         "Scénarios",
         "Opportunités",
         "Pricer d'options",
+        "M&A",
         "quantlab tool",
     ]:
         assert f'title="{name}"' in src
