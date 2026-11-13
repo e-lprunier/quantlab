@@ -127,10 +127,15 @@ def shade_table(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame([[css(v) for v in row] for row in vals], index=df.index, columns=df.columns)
 
 
-def template_excel() -> bytes:
-    buf = io.BytesIO()
-    template_frame().to_excel(buf, sheet_name="Comptes (M)")
-    return buf.getvalue()
+def template_file() -> tuple[bytes, str, str]:
+    """Modèle à télécharger : Excel si openpyxl est installé, sinon CSV (jamais de plantage)."""
+    try:
+        buf = io.BytesIO()
+        template_frame().to_excel(buf, sheet_name="Comptes (M)")
+        return buf.getvalue(), "modele_comptes_quantlab.xlsx", "Télécharger le modèle Excel"
+    except ImportError:
+        data = template_frame().to_csv(sep=";", decimal=",").encode("utf-8-sig")
+        return data, "modele_comptes_quantlab.csv", "Télécharger le modèle (CSV)"
 
 
 # ----------------------------------------------------------------------------- page
@@ -180,9 +185,8 @@ elif source == SOURCES[1]:
     name = c1.text_input("Nom de l'entreprise", value="PME exemple")
     currency = c2.text_input("Devise", value="EUR", max_chars=3).upper()
     up = st.file_uploader("Importer un fichier (.xlsx ou .csv)", type=["xlsx", "csv"])
-    st.download_button(
-        "Télécharger le modèle Excel", template_excel(), file_name="modele_comptes_quantlab.xlsx"
-    )
+    tpl_data, tpl_name, tpl_label = template_file()
+    st.download_button(tpl_label, tpl_data, file_name=tpl_name)
     base = template_frame()
     if up is not None:
         try:

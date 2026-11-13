@@ -136,7 +136,12 @@ def read_table_file(content: bytes, filename: str) -> pd.DataFrame:
     """Lit un modèle rempli (Excel ou CSV) : libellés en première colonne, années en colonnes."""
     name = filename.lower()
     if name.endswith((".xlsx", ".xls")):
-        df = pd.read_excel(io.BytesIO(content), index_col=0)
+        try:
+            df = pd.read_excel(io.BytesIO(content), index_col=0)
+        except ImportError as exc:
+            raise ValueError(
+                "Lecture Excel indisponible sur ce serveur : enregistre le fichier en .csv."
+            ) from exc
     elif name.endswith(".csv"):
         text = content.decode("utf-8-sig")
         sep = ";" if text.count(";") > text.count(",") else ","

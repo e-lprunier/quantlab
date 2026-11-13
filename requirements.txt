@@ -1,2 +1,4 @@
 # Dépendances pour le déploiement (Streamlit Community Cloud)
+# Modifier ce fichier force Streamlit Cloud à réinstaller les bibliothèques.
 -e .[app]
+openpyxl>=3.1

@@ -388,3 +388,21 @@ def test_pages_render_without_matplotlib(monkeypatch):
     pricer = PAGE.parent / "5_Pricer.py"
     at2 = AppTest.from_file(str(pricer), default_timeout=120).run()
     assert not at2.exception, [e.value for e in at2.exception]
+
+
+def test_pages_survive_without_openpyxl(monkeypatch):
+    """Si openpyxl manque, le modèle passe en CSV et l'import Excel renvoie un message clair."""
+    pytest.importorskip("streamlit")
+    import sys
+
+    from streamlit.testing.v1 import AppTest
+
+    buf = io.BytesIO()
+    template_frame().to_excel(buf)  # vrai fichier Excel, créé avant de bloquer openpyxl
+    monkeypatch.setitem(sys.modules, "openpyxl", None)
+    with pytest.raises(ValueError, match="csv"):
+        read_table_file(buf.getvalue(), "comptes.xlsx")
+    at = AppTest.from_file(str(PAGE), default_timeout=120).run()
+    next(r for r in at.radio if r.label == "Source des comptes").set_value("Saisie ou import Excel")
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
