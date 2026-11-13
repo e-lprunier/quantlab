@@ -270,6 +270,37 @@ def accounts_table(
 # ----------------------------------------------------------------------------- client INPI
 
 
+def _is_confidential(b: dict) -> bool:
+    c = str(b.get("confidentiality") or "").lower()
+    return "confidentiel" in c and "non" not in c
+
+
+def describe_filings(siren: str, pdfs: list[dict], saisis: list[dict]) -> str:
+    """Résumé des comptes déposés au greffe, pour expliquer ce qui est disponible."""
+    link = f"Fiche : https://data.inpi.fr/entreprises/{siren}"
+    if not pdfs and not saisis:
+        return f"Aucun compte annuel déposé au registre pour ce SIREN. {link}"
+    years = sorted({str(b.get("dateCloture") or "")[:4] for b in pdfs + saisis} - {""})
+    conf = sum(_is_confidential(b) for b in pdfs)
+    parts = [f"{len(pdfs)} dépôt(s) de comptes"]
+    if years:
+        parts.append(
+            f"exercices {years[0]} à {years[-1]}" if len(years) > 1 else f"exercice {years[0]}"
+        )
+    if conf:
+        parts.append(f"dont {conf} confidentiel(s)")
+    parts.append(f"{len(saisis)} disponible(s) en données chiffrées")
+    hint = ""
+    if pdfs and not saisis:
+        hint = (
+            " Les comptes n'existent qu'en PDF (ou sont confidentiels) : saisis les chiffres "
+            "à la main depuis la fiche."
+        )
+    elif conf and conf >= len(pdfs):
+        hint = " La société a choisi la confidentialité de ses comptes."
+    return f"{', '.join(parts)}.{hint} {link}"
+
+
 class INPIClient:
     def __init__(
         self,
@@ -303,36 +334,40 @@ class INPIClient:
             f"{self.base}{path}", params=params, headers={"Authorization": f"Bearer {self.token}"}
         )
 
-    def bilans_saisis(self, siren: str) -> list[dict]:
+    def bilans_saisis(self, siren: str, limit: int = 6) -> tuple[list[dict], str]:
+        """Bilans saisis exploitables (les plus récents) et un diagnostic lisible des dépôts."""
         siren = re.sub(r"\D", "", siren)
         if len(siren) != 9:
             raise INPIError("Le SIREN doit compter 9 chiffres.")
         att = self.get(f"/companies/{siren}/attachments") or {}
-        items = [b for b in att.get("bilansSaisis") or [] if not b.get("deleted")]
+        pdfs = [b for b in att.get("bilans") or [] if not b.get("deleted")]
+        saisis = [b for b in att.get("bilansSaisis") or [] if not b.get("deleted")]
+        saisis.sort(key=lambda b: str(b.get("dateCloture") or ""), reverse=True)
         docs = []
-        for b in items:
-            conf = str(b.get("confidentiality", "")).lower()
-            if conf.startswith("confidentiel") and "partiel" not in conf:
+        for b in saisis[:limit]:
+            try:
+                doc = (
+                    b
+                    if (b.get("bilanSaisi") or {}).get("bilan")
+                    else self.get(f"/bilans-saisis/{b['id']}")
+                )
+            except INPIError:
                 continue
-            doc = (
-                b
-                if (b.get("bilanSaisi") or {}).get("bilan")
-                else self.get(f"/bilans-saisis/{b['id']}")
-            )
             docs.append(doc)
-        return docs
+        return docs, describe_filings(siren, pdfs, saisis)
 
     def accounts(self, siren: str) -> tuple[pd.DataFrame, dict[str, float], list[str]]:
-        docs = self.bilans_saisis(siren)
-        if not docs:
-            raise INPIError(
-                "Aucun compte annuel public pour cette société (comptes confidentiels ou non "
-                "déposés)."
-            )
+        docs, diag = self.bilans_saisis(siren)
         parsed = []
         for d in docs:
             try:
                 parsed.append(parse_bilan_saisi(d))
             except INPIError:
                 continue
-        return accounts_table(parsed)
+        if not parsed:
+            raise INPIError(f"Pas de comptes chiffrés exploitables. {diag}")
+        try:
+            table, bal, notes = accounts_table(parsed)
+        except INPIError as exc:
+            raise INPIError(f"{exc} {diag}") from exc
+        return table, bal, notes + [diag]

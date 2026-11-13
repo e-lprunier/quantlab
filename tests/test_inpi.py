@@ -164,12 +164,15 @@ class FakeINPI:
         assert headers == {"Authorization": "Bearer T0K"}
         if url.endswith("/attachments"):
             return {
+                "bilans": [
+                    {"id": "p1", "dateCloture": "2024-12-31", "confidentiality": "Public"},
+                    {"id": "p2", "dateCloture": "2023-12-31", "confidentiality": "Public"},
+                ],
                 "bilansSaisis": [
-                    {"id": "c2024", "deleted": False, "confidentiality": "Public"},
-                    {"id": "c2023", "deleted": False, "confidentiality": "Public"},
-                    {"id": "old", "deleted": True},
-                    {"id": "secret", "deleted": False, "confidentiality": "Confidentiel"},
-                ]
+                    {"id": "c2024", "deleted": False, "dateCloture": "2024-12-31"},
+                    {"id": "c2023", "deleted": False, "dateCloture": "2023-12-31"},
+                    {"id": "old", "deleted": True, "dateCloture": "2019-12-31"},
+                ],
             }
         if url.endswith("/bilans-saisis/c2024"):
             return doc_c(2024)
@@ -180,11 +183,37 @@ class FakeINPI:
 
 def test_client_logs_in_lists_and_parses():
     http = FakeINPI()
-    table, bal, _ = INPIClient("me@x.fr", "pwd", http=http).accounts("552 032 534")
+    table, bal, notes = INPIClient("me@x.fr", "pwd", http=http).accounts("552 032 534")
     assert list(table.columns) == ["2022", "2023", "2024"]
     urls = [c[1] for c in http.calls]
     assert urls[0].endswith("/sso/login") and "/companies/552032534/attachments" in urls[1]
-    assert not any("old" in u or "secret" in u for u in urls)
+    assert not any(u.endswith("/old") for u in urls)
+    assert any("2 dépôt(s)" in n and "data.inpi.fr/entreprises/552032534" in n for n in notes)
+
+
+def test_confidential_or_pdf_only_filings_explained():
+    def http(url, params=None, headers=None, method="GET", json=None, timeout=20):
+        if url.endswith("/sso/login"):
+            return {"token": "T"}
+        return {
+            "bilans": [
+                {"id": "a", "dateCloture": "2023-12-31", "confidentiality": "Confidentiel"},
+                {"id": "b", "dateCloture": "2024-12-31", "confidentiality": "Confidentiel"},
+            ],
+            "bilansSaisis": [],
+        }
+
+    with pytest.raises(INPIError) as e:
+        INPIClient("u", "p", http=http).accounts("123456789")
+    msg = str(e.value)
+    assert "2 dépôt(s)" in msg and "2023 à 2024" in msg and "dont 2 confidentiel(s)" in msg
+    assert "0 disponible(s)" in msg and "data.inpi.fr/entreprises/123456789" in msg
+
+    def none(url, params=None, headers=None, method="GET", json=None, timeout=20):
+        return {"token": "T"} if url.endswith("/sso/login") else {}
+
+    with pytest.raises(INPIError, match="Aucun compte annuel déposé"):
+        INPIClient("u", "p", http=none).accounts("123456789")
 
 
 def test_client_validation():
