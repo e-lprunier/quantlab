@@ -12,7 +12,8 @@ Backtesting de stratégies et optimisation de portefeuille, en Python, reproduct
 - [x] Black-Litterman (vues absolues/relatives avec niveau de confiance, stratégie glissante)
 - [ ] Validation hors échantillon (walk-forward)
 - [x] Charte graphique (`DESIGN.md`, `.streamlit/config.toml`) : encre bleu de Prusse sur papier froid, titres Newsreader, texte IBM Plex Sans
-- [x] Interface Streamlit à 5 onglets : Backtest, Méthode Buffett, Scénarios, Opportunités, quantlab tool (univers, stratégies comparées, coûts, frontière efficiente, vues Black-Litterman)
+- [x] Interface Streamlit à 6 onglets : Backtest, Méthode Buffett, Scénarios, Opportunités, Pricer d'options, quantlab tool (univers, stratégies comparées, coûts, frontière efficiente, vues Black-Litterman)
+- [x] Onglet « Pricer d'options » : Black-Scholes-Merton, arbre binomial (européenne et américaine), Monte-Carlo et Longstaff-Schwartz, grecques, volatilité implicite
 - [x] Onglet « quantlab tool » (bonnes affaires du jour) : chaque matin, les meilleures actions PEA selon toutes les méthodes (Buffett, technique, scénarios, backtest, risque, actualités Google News), avec prix médian à 1 an et explications
 - [x] Page « Opportunités » : scanner PEA (CAC 40, zone euro, moyennes valeurs FR) qui combine méthode Buffett (prix d'achat max) et analyse technique (moyennes mobiles, momentum, MACD, RSI, Bollinger, stochastique, volume)
 - [x] Page « Scénarios » : avenirs possibles (bootstrap par blocs) à 6 mois, 1 an et 5 ans pour chaque stratégie
@@ -54,6 +55,23 @@ Un test raté force « Éviter », quel que soit le prix. Les banques et assuran
 cash flow et la dette n'y ont pas le même sens). Outil pédagogique, pas un conseil en investissement.
 Utilisable aussi en code : `from quantlab.buffett import analyze` et
 `quantlab.buffett.provider.fetch_fundamentals("MC.PA")`.
+
+### Onglet « Pricer d'options » (`quantlab.options`)
+
+Prix et sensibilités d'une option sur action (call ou put, européenne ou américaine, position
+acheteuse ou vendeuse), avec trois méthodes qui se vérifient entre elles :
+
+- **Black-Scholes-Merton** (avec dividende continu) : prix exact et grecques analytiques ;
+- **arbre binomial** de Cox-Ross-Rubinstein, avec exercice anticipé pour l'américaine (bascule sur
+  Jarrow-Rudd si la volatilité est trop faible pour que l'arbre reste stable) ;
+- **Monte-Carlo** avec variables antithétiques et variable de contrôle (erreur type et intervalle
+  à 95 %), et **Longstaff-Schwartz** pour l'américaine.
+
+Grecques (delta, gamma, vega par point, theta par jour, rho par point), **volatilité implicite**
+(bissection sécurisée + Newton, refus des prix hors bornes de non-arbitrage), parité call-put
+vérifiée, profil de gain, grecques selon le cours, sensibilité à la volatilité, convergence des
+méthodes. Le cours, la volatilité historique et le rendement du dividende d'une action peuvent être
+récupérés sur Yahoo Finance. Les options ne sont pas éligibles au PEA : outil pour apprendre.
 
 ### Scores de santé financière (`quantlab.quality`)
 

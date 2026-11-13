@@ -114,7 +114,14 @@ def test_entrypoint_navigation_opens_backtest_by_default():
 
 def test_entrypoint_declares_tab_names():
     src = ENTRY.read_text(encoding="utf-8")
-    for name in ["Backtest", "Méthode Buffett", "Scénarios", "Opportunités", "quantlab tool"]:
+    for name in [
+        "Backtest",
+        "Méthode Buffett",
+        "Scénarios",
+        "Opportunités",
+        "Pricer d'options",
+        "quantlab tool",
+    ]:
         assert f'title="{name}"' in src
     for page in re.findall(r'"(\d_[A-Za-z_]+\.py)"', src):
         assert (ENTRY.parent / "views" / page).exists(), page
