@@ -38,6 +38,7 @@ from quantlab.valuation import (
     transaction_multiples,
     transactions_template,
 )
+from quantlab.valuation.inpi import INPIClient, INPIError, search_companies_fr
 
 st.set_page_config(page_title="M&A · quantlab", page_icon=":material/handshake:", layout="wide")
 
@@ -55,6 +56,27 @@ def cached_company(ticker: str):
 @st.cache_data(ttl=900, show_spinner="Recherche…")
 def cached_search(q: str):
     return search_companies(q)
+
+
+def inpi_credentials() -> tuple[str, str] | None:
+    """Identifiants INPI lus dans les secrets Streamlit (jamais dans le code)."""
+    try:
+        sec = st.secrets["inpi"]
+        user, pwd = sec.get("username", ""), sec.get("password", "")
+    except Exception:  # noqa: BLE001 - pas de fichier de secrets
+        return None
+    return (user, pwd) if user and pwd else None
+
+
+@st.cache_data(ttl=3600, show_spinner="Recherche des sociétés…")
+def cached_fr_search(q: str):
+    return search_companies_fr(q)
+
+
+@st.cache_data(ttl=86400, show_spinner="Récupération des comptes à l'INPI…")
+def cached_inpi_accounts(siren: str):
+    user, pwd = inpi_credentials() or ("", "")
+    return INPIClient(user, pwd).accounts(siren)
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
@@ -170,11 +192,90 @@ elif source == SOURCES[1]:
         st.error(f"Tableau incomplet : {exc}")
 
 else:
-    st.info(
-        "Bientôt : retrouver une PME ou une ETI française par son SIREN ou son nom, à partir de "
-        "ses comptes annuels publics de l'INPI. En attendant, saisis ses comptes (onglet "
-        "« Saisie ou import Excel ») : on les trouve sur data.inpi.fr ou sur Pappers."
-    )
+    creds = inpi_credentials()
+    with st.form("ma_inpi"):
+        fq_in = st.text_input(
+            "Société française (nom ou SIREN)", placeholder="ex. Bonne Maman, 552032534"
+        )
+        go_fr = st.form_submit_button("Rechercher")
+    if go_fr:
+        st.session_state["ma_fr_query"] = fq_in.strip()
+    fq = st.session_state.get("ma_fr_query", "")
+    if not fq:
+        st.info(
+            "Recherche une PME ou une ETI française par son nom ou son SIREN : ses comptes annuels "
+            "publics (déposés depuis 2017) sont récupérés à l'INPI."
+            + ("" if creds else " Ajoute d'abord tes identifiants INPI dans les secrets Streamlit.")
+        )
+    else:
+        try:
+            hits = cached_fr_search(fq)
+        except INPIError as exc:
+            st.error(str(exc))
+            hits = []
+        if not hits and fq:
+            st.warning("Aucune société trouvée : essaie le SIREN (9 chiffres).")
+        if hits:
+
+            def hit_label(h) -> str:
+                extra = (
+                    f", CA {m(h.revenue)} en {h.revenue_year}" if math.isfinite(h.revenue) else ""
+                )
+                closed = " (fermée)" if not h.active else ""
+                return f"{h.name}{closed} — SIREN {h.siren}, {h.city}{extra}"
+
+            labels = [hit_label(h) for h in hits]
+            hit = hits[labels.index(st.selectbox("Résultats", labels))]
+            if not creds:
+                st.warning(
+                    "Identifiants INPI absents : ajoute-les dans les secrets Streamlit (section "
+                    "[inpi], username et password) pour récupérer les comptes."
+                )
+            else:
+                table0 = None
+                try:
+                    table0, bal, notes = cached_inpi_accounts(hit.siren)
+                except INPIError as exc:
+                    st.error(str(exc))
+                if table0 is not None:
+                    for note in notes:
+                        st.caption(note)
+                    st.markdown("Comptes publiés (en millions), modifiables avant valorisation :")
+                    table = st.data_editor(table0, width="stretch", key=f"inpi_{hit.siren}")
+                    b1, b2, b3, b4 = st.columns(4)
+
+                    def nz(x: float) -> float:
+                        return 0.0 if x is None or not math.isfinite(x) else round(float(x), 3)
+
+                    debt = b1.number_input(
+                        "Dette financière (M)",
+                        min_value=0.0,
+                        value=nz(bal.get("debt")),
+                        step=0.1,
+                        key=f"id_{hit.siren}",
+                    )
+                    cash = b2.number_input(
+                        "Trésorerie (M)",
+                        min_value=0.0,
+                        value=nz(bal.get("cash")),
+                        step=0.1,
+                        key=f"ic_{hit.siren}",
+                    )
+                    minor = b3.number_input(
+                        "Minoritaires (M)",
+                        min_value=0.0,
+                        value=0.0,
+                        step=0.1,
+                        key=f"im_{hit.siren}",
+                    )
+                    tax = b4.number_input(
+                        "Taux d'impôt (%)", 0.0, 60.0, 25.0, 0.5, key=f"it_{hit.siren}"
+                    )
+                    try:
+                        fin = from_table(table, hit.name, debt, cash, minor, math.nan, tax / 100)
+                        fin.industry = f"SIREN {hit.siren}, code NAF {hit.naf}".strip(", ")
+                    except (ValueError, KeyError) as exc:
+                        st.error(f"Comptes incomplets : {exc}")
 
 if fin is None:
     st.stop()

@@ -9,3 +9,6 @@ dist/
 build/
 data_cache/
 .env
+
+# Identifiants (API INPI…) : ne jamais versionner
+.streamlit/secrets.toml

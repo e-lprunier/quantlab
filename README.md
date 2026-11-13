@@ -75,8 +75,19 @@ comparables suggérés via Yahoo Finance, petites valeurs comprises) ou n'import
 - **football field** et fourchette centrale de valeur des fonds propres, prix d'acquisition indicatif
   avec prime de contrôle.
 
-Prochaine étape : comptes annuels des sociétés non cotées françaises via l'API Entreprises de
-l'INPI (data.inpi.fr).
+**Sociétés non cotées françaises** (`quantlab.valuation.inpi`) : recherche par nom ou SIREN via l'API
+publique Recherche d'entreprises, puis comptes annuels publics (bilans saisis depuis 2017) via l'API
+Entreprises de l'INPI. Les codes de la liasse fiscale (comptes complets et simplifiés) sont
+convertis en chiffre d'affaires, EBITDA, résultat net, dette et trésorerie ; le capex est approché
+par les amortissements et le BFR mis à 0 (non publiés), modifiables avant valorisation.
+Identifiants dans les secrets Streamlit (jamais dans le code) :
+
+```toml
+# Streamlit Cloud : Settings > Secrets ; en local : .streamlit/secrets.toml (ignoré par Git)
+[inpi]
+username = "email-du-compte-data.inpi.fr"
+password = "mot-de-passe"
+```
 
 ### Onglet « Pricer d'options » (`quantlab.options`)
 
