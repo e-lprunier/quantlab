@@ -159,4 +159,5 @@ def fetch_fundamentals(ticker: str, ticker_factory: Callable | None = None) -> F
         currency=price_ccy or fin_ccy,
         sector=info.get("sector", "") or "",
         fx_note=fx_note,
+        website=info.get("website", "") or "",
     )

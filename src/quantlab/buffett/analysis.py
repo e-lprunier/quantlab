@@ -52,6 +52,7 @@ class Fundamentals:
     currency: str = ""
     sector: str = ""
     fx_note: str = ""
+    website: str = ""
 
 
 @dataclass

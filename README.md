@@ -12,6 +12,7 @@ Backtesting de stratégies et optimisation de portefeuille, en Python, reproduct
 - [x] Black-Litterman (vues absolues/relatives avec niveau de confiance, stratégie glissante)
 - [ ] Validation hors échantillon (walk-forward)
 - [x] Interface Streamlit (univers, stratégies comparées, coûts, frontière efficiente, vues Black-Litterman)
+- [x] Page « Bonnes affaires du jour » : chaque matin, les meilleures actions PEA selon toutes les méthodes (Buffett, technique, scénarios, backtest, risque, actualités Google News), avec prix médian à 1 an et explications
 - [x] Page « Opportunités » : scanner PEA (CAC 40, zone euro, moyennes valeurs FR) qui combine méthode Buffett (prix d'achat max) et analyse technique (moyennes mobiles, momentum, MACD, RSI, Bollinger, stochastique, volume)
 - [x] Page « Scénarios » : avenirs possibles (bootstrap par blocs) à 6 mois, 1 an et 5 ans pour chaque stratégie
 - [x] Page « Méthode Buffett » : 3 tests (bénéfices, cash, dette) + vraie valeur + score /100, données Yahoo Finance à la demande
@@ -52,6 +53,22 @@ Un test raté force « Éviter », quel que soit le prix. Les banques et assuran
 cash flow et la dette n'y ont pas le même sens). Outil pédagogique, pas un conseil en investissement.
 Utilisable aussi en code : `from quantlab.buffett import analyze` et
 `quantlab.buffett.provider.fetch_fundamentals("MC.PA")`.
+
+### Page « Bonnes affaires du jour »
+
+La page qui combine tout. Chaque matin de semaine, une tâche GitHub Actions
+(`.github/workflows/daily-deals.yml`) lance `python -m quantlab.deals` et enregistre le résultat
+dans `data/deals/latest.json` ; la page l'affiche instantanément (sinon elle calcule à la première
+visite du jour, 1 à 3 minutes, et garde le résultat pour la journée).
+
+Pour chaque action éligible PEA : filtre Buffett (3 tests + sous la vraie valeur), puis
+**score /100 = 40 % Buffett + 25 % technique + 25 % scénarios + 10 % actualités**. La page affiche
+les actions au-dessus d'un seuil (60 par défaut) avec logo, cours, prix d'achat max, prix médian
+des scénarios à 1 an (et sa fourchette), les raisons d'acheter maintenant, les points de vigilance,
+un backtest « suivre la tendance vs garder », les mesures de risque (volatilité, pire baisse, bêta,
+Sharpe, rendement du cash) et les titres Google News des 7 derniers jours avec leur ton.
+
+Ce sont des pistes à étudier, pas des conseils en investissement.
 
 ### Page « Opportunités »
 

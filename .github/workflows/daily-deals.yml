@@ -1,0 +1,41 @@
+name: Bonnes affaires du jour
+
+# Calcule chaque matin de semaine les bonnes affaires PEA et enregistre le résultat
+# dans data/deals/latest.json : la page Streamlit le lit directement (affichage instantané).
+on:
+  schedule:
+    - cron: "17 5 * * 1-5" # 6h17 (heure d'hiver) / 7h17 (heure d'été) à Paris, avant l'ouverture
+  workflow_dispatch: {} # bouton « Run workflow » pour lancer à la main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-deals
+  cancel-in-progress: false
+
+jobs:
+  deals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installer quantlab
+        run: pip install -e ".[app]"
+      - name: Calculer les bonnes affaires
+        run: python -m quantlab.deals --out data/deals/latest.json
+      - name: Enregistrer le résultat
+        run: |
+          git config user.name "quantlab-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/deals/latest.json
+          if git diff --cached --quiet; then
+            echo "Aucun changement."
+          else
+            git commit -m "Bonnes affaires du $(TZ=Europe/Paris date +%d/%m/%Y)"
+            git push
+          fi
