@@ -17,7 +17,7 @@ from quantlab.opportunities import (
     screen,
 )
 
-PAGE = Path(__file__).parents[1] / "src" / "quantlab" / "app" / "pages" / "3_Opportunites.py"
+PAGE = Path(__file__).parents[1] / "src" / "quantlab" / "app" / "views" / "3_Opportunites.py"
 M = 1e6
 
 

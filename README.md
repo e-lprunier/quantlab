@@ -11,8 +11,8 @@ Backtesting de stratégies et optimisation de portefeuille, en Python, reproduct
 - [x] Optimisation : min-variance, max-Sharpe, frontière efficiente, risk parity, covariance Ledoit-Wolf
 - [x] Black-Litterman (vues absolues/relatives avec niveau de confiance, stratégie glissante)
 - [ ] Validation hors échantillon (walk-forward)
-- [x] Interface Streamlit (univers, stratégies comparées, coûts, frontière efficiente, vues Black-Litterman)
-- [x] Page « Bonnes affaires du jour » : chaque matin, les meilleures actions PEA selon toutes les méthodes (Buffett, technique, scénarios, backtest, risque, actualités Google News), avec prix médian à 1 an et explications
+- [x] Interface Streamlit à 5 onglets : Backtest, Méthode Buffett, Scénarios, Opportunités, quantlab tool (univers, stratégies comparées, coûts, frontière efficiente, vues Black-Litterman)
+- [x] Onglet « quantlab tool » (bonnes affaires du jour) : chaque matin, les meilleures actions PEA selon toutes les méthodes (Buffett, technique, scénarios, backtest, risque, actualités Google News), avec prix médian à 1 an et explications
 - [x] Page « Opportunités » : scanner PEA (CAC 40, zone euro, moyennes valeurs FR) qui combine méthode Buffett (prix d'achat max) et analyse technique (moyennes mobiles, momentum, MACD, RSI, Bollinger, stochastique, volume)
 - [x] Page « Scénarios » : avenirs possibles (bootstrap par blocs) à 6 mois, 1 an et 5 ans pour chaque stratégie
 - [x] Page « Méthode Buffett » : 3 tests (bénéfices, cash, dette) + vraie valeur + score /100, données Yahoo Finance à la demande
@@ -39,7 +39,7 @@ frontière efficiente et corrélations. Les vues Black-Litterman se saisissent d
 
 ### Page « Méthode Buffett »
 
-Dans la barre latérale de l'app, la page **Methode Buffett** permet de chercher une entreprise par
+Dans la barre latérale de l'app, l'onglet **Méthode Buffett** permet de chercher une entreprise par
 son nom (ou ticker), de récupérer ses états financiers sur Yahoo Finance à ce moment-là, puis
 d'afficher un score /100 et une décision (Acheter / Surveiller / Éviter) :
 
@@ -54,9 +54,9 @@ cash flow et la dette n'y ont pas le même sens). Outil pédagogique, pas un con
 Utilisable aussi en code : `from quantlab.buffett import analyze` et
 `quantlab.buffett.provider.fetch_fundamentals("MC.PA")`.
 
-### Page « Bonnes affaires du jour »
+### Onglet « quantlab tool » (bonnes affaires du jour)
 
-La page qui combine tout. Chaque matin de semaine, une tâche GitHub Actions
+L'onglet qui combine tout. Chaque matin de semaine, une tâche GitHub Actions
 (`.github/workflows/daily-deals.yml`) lance `python -m quantlab.deals` et enregistre le résultat
 dans `data/deals/latest.json` ; la page l'affiche instantanément (sinon elle calcule à la première
 visite du jour, 1 à 3 minutes, et garde le résultat pour la journée).

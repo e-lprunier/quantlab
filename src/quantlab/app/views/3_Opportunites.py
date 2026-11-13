@@ -364,6 +364,6 @@ if frames:
         mime="text/csv",
     )
 st.caption(
-    "Pour creuser une entreprise, ouvre la page « Methode Buffett ». Hypothèses par défaut "
+    "Pour creuser une entreprise, ouvre la page « Méthode Buffett ». Hypothèses par défaut "
     "prudentes (croissance nulle) : les entreprises en forte croissance paraîtront chères."
 )

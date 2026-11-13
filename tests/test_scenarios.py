@@ -13,7 +13,7 @@ from quantlab.scenarios import (
     trim_warmup,
 )
 
-PAGE = Path(__file__).parents[1] / "src" / "quantlab" / "app" / "pages" / "2_Scenarios.py"
+PAGE = Path(__file__).parents[1] / "src" / "quantlab" / "app" / "views" / "2_Scenarios.py"
 
 
 def noisy(n=1500, mu=0.0004, sigma=0.01, seed=0) -> pd.Series:

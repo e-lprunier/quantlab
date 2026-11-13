@@ -251,5 +251,5 @@ du jour (1 à 3 minutes) et reste en mémoire pour la journée.
     )
 st.caption(
     "Les marchés peuvent évoluer très différemment des scénarios. Vérifie toujours une entreprise "
-    "(page « Methode Buffett ») et l'éligibilité PEA auprès de ton courtier avant d'acheter."
+    "(page « Méthode Buffett ») et l'éligibilité PEA auprès de ton courtier avant d'acheter."
 )

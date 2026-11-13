@@ -8,7 +8,7 @@ from quantlab.buffett import DCFParams, Fundamentals, Status, analyze, intrinsic
 from quantlab.buffett.analysis import check_cash, check_debt, check_earnings
 from quantlab.buffett.provider import DataUnavailable, fetch_fundamentals, search_companies
 
-PAGE = Path(__file__).parents[1] / "src" / "quantlab" / "app" / "pages" / "1_Methode_Buffett.py"
+PAGE = Path(__file__).parents[1] / "src" / "quantlab" / "app" / "views" / "1_Methode_Buffett.py"
 M = 1e6
 
 

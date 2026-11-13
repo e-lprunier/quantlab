@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import numpy as np
@@ -17,7 +18,8 @@ from quantlab.app.services import (
 from quantlab.backtest.engine import BacktestConfig
 from quantlab.data.synthetic import simulate_prices
 
-APP = Path(__file__).parents[1] / "src" / "quantlab" / "app" / "streamlit_app.py"
+APP = Path(__file__).parents[1] / "src" / "quantlab" / "app" / "backtest.py"
+ENTRY = Path(__file__).parents[1] / "src" / "quantlab" / "app" / "streamlit_app.py"
 
 
 def test_get_prices_simulated_is_reproducible():
@@ -99,3 +101,20 @@ def test_streamlit_app_smoke():
     multiselect = at.sidebar.multiselect[0]
     multiselect.set_value(["Équi-pondéré", "Variance minimale"]).run()
     assert not at.exception, [e.value for e in at.exception]
+
+
+def test_entrypoint_navigation_opens_backtest_by_default():
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(ENTRY), default_timeout=120).run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert any("Backtest et optimisation" in t.value for t in at.title)
+
+
+def test_entrypoint_declares_tab_names():
+    src = ENTRY.read_text(encoding="utf-8")
+    for name in ["Backtest", "Méthode Buffett", "Scénarios", "Opportunités", "quantlab tool"]:
+        assert f'title="{name}"' in src
+    for page in re.findall(r'"(\d_[A-Za-z_]+\.py)"', src):
+        assert (ENTRY.parent / "views" / page).exists(), page

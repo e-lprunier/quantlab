@@ -24,7 +24,7 @@ from quantlab.deals.news import (
     search_query,
 )
 
-PAGE = Path(__file__).parents[1] / "src" / "quantlab" / "app" / "pages" / "4_Bonnes_affaires.py"
+PAGE = Path(__file__).parents[1] / "src" / "quantlab" / "app" / "views" / "4_Bonnes_affaires.py"
 
 RSS = """<?xml version="1.0"?><rss><channel>
 <item><title>LVMH bondit après des ventes record - Les Echos</title><link>https://a</link>
