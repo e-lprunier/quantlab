@@ -12,7 +12,7 @@ Backtesting de stratégies et optimisation de portefeuille, en Python, reproduct
 - [x] Black-Litterman (vues absolues/relatives avec niveau de confiance, stratégie glissante)
 - [ ] Validation hors échantillon (walk-forward)
 - [x] Interface Streamlit (univers, stratégies comparées, coûts, frontière efficiente, vues Black-Litterman)
-- [x] Page « Opportunités » : scanner PEA (CAC 40, zone euro, moyennes valeurs FR) avec prix d'achat max par action
+- [x] Page « Opportunités » : scanner PEA (CAC 40, zone euro, moyennes valeurs FR) qui combine méthode Buffett (prix d'achat max) et analyse technique (moyennes mobiles, momentum, MACD, RSI, Bollinger, stochastique, volume)
 - [x] Page « Scénarios » : avenirs possibles (bootstrap par blocs) à 6 mois, 1 an et 5 ans pour chaque stratégie
 - [x] Page « Méthode Buffett » : 3 tests (bénéfices, cash, dette) + vraie valeur + score /100, données Yahoo Finance à la demande
 
@@ -55,12 +55,19 @@ Utilisable aussi en code : `from quantlab.buffett import analyze` et
 
 ### Page « Opportunités »
 
-Scanne un univers d'actions éligibles au PEA (CAC 40, grandes valeurs zone euro, moyennes valeurs
-françaises, ou ta propre liste) avec la méthode Buffett, à la demande. Pour chaque action, elle
-calcule un **prix d'achat max** = vraie valeur x (1 - marge de sécurité, 30 % par défaut) et classe :
-🟢 opportunité (cours sous le prix d'achat max), 🟠 à surveiller, 🔵 trop chère, 🔴 écartée
-(test raté), ⚪ non applicable (banques, assurances). Une colonne de tendance (cours vs moyenne
-200 jours) signale les couteaux qui tombent. Récap téléchargeable en CSV.
+Scanne à la demande un univers d'actions éligibles au PEA (CAC 40, grandes valeurs zone euro,
+moyennes valeurs françaises, ou ta propre liste) et combine deux analyses :
+
+- **Fondamentaux (méthode Buffett)** : quoi acheter et à quel prix. Prix d'achat max = vraie valeur
+  x (1 - marge de sécurité, 30 % par défaut). Catégories : 🟢 opportunité, 🟠 à surveiller,
+  🔵 trop chère, 🔴 écartée, ⚪ banques/assurances (score technique seul).
+- **Analyse technique** (`quantlab.indicators`) : quand acheter. Score /100 = tendance /40
+  (moyennes 50/200 j, momentum 12-1), MACD /20, timing /30 (RSI, Bollinger, stochastique, divisé
+  par deux en tendance baissière), volume /10. Fibonacci et supports/résistances tracés à la main
+  sont exclus (peu de preuves, très subjectifs).
+
+Score global = poids x Buffett + (1 - poids) x technique (60/40 par défaut, réglable). Un graphique
+par action affiche cours, moyennes mobiles, Bollinger, RSI et MACD. Récap téléchargeable en CSV.
 
 Listes indicatives (la composition des indices change). Outil de tri pour savoir quoi étudier,
 pas un conseil en investissement.

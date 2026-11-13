@@ -6,14 +6,15 @@ import pandas as pd
 import pytest
 
 from quantlab.buffett import Fundamentals, analyze
+from quantlab.indicators import technical_report
 from quantlab.opportunities import (
     UNIVERSES,
     Category,
     buy_price,
     classify,
     fetch_all,
+    global_score,
     screen,
-    trend_signals,
 )
 
 PAGE = Path(__file__).parents[1] / "src" / "quantlab" / "app" / "pages" / "3_Opportunites.py"
@@ -85,21 +86,30 @@ def test_margin_changes_the_verdict():
     assert classify(analyze(f), margin=0.1).category == Category.OPPORTUNITY
 
 
-def test_trend_signals():
-    up = pd.Series(np.linspace(50, 100, 260))
-    down = pd.Series(np.linspace(100, 50, 260))
-    tu, td = trend_signals(up), trend_signals(down)
-    assert tu.above_ma200 is True and tu.momentum_6m > 0 and tu.from_high_52w == pytest.approx(0)
-    assert td.above_ma200 is False and td.momentum_6m < 0 and td.from_high_52w < -0.4
-    assert trend_signals(pd.Series(np.ones(50))) is None
+def uptrend_ohlcv(n=300, down=False) -> pd.DataFrame:
+    c = pd.Series(np.linspace(100, 50, n) if down else np.linspace(50, 100, n))
+    return pd.DataFrame({"Close": c, "High": c * 1.01, "Low": c * 0.99, "Volume": 1e6})
+
+
+def test_global_score_weights_and_fallbacks():
+    assert global_score(80, 40, 0.6) == pytest.approx(64)
+    assert global_score(None, 40, 0.6) == 40 and global_score(80, None, 0.6) == 80
+    assert math.isnan(global_score(None, None, 0.6))
 
 
 def test_downtrend_is_flagged_on_opportunities():
     iv = value_of(company())
-    o = classify(
-        analyze(company(price=0.5 * iv)), trend=trend_signals(pd.Series(np.linspace(100, 50, 260)))
-    )
+    tech = technical_report(uptrend_ohlcv(down=True)["Close"])
+    o = classify(analyze(company(price=0.5 * iv)), tech=tech)
     assert o.category == Category.OPPORTUNITY and "baissière" in o.reason
+    assert o.global_score < o.fundamental_score  # la technique tire le score vers le bas
+
+
+def test_banks_get_a_technical_score_only():
+    tech = technical_report(uptrend_ohlcv()["Close"])
+    o = classify(analyze(company(sector="Financial Services")), tech=tech)
+    assert o.category == Category.NOT_APPLICABLE and o.fundamental_score is None
+    assert o.global_score == tech.score
 
 
 def test_fetch_all_survives_errors_and_reports_progress():
@@ -115,16 +125,18 @@ def test_fetch_all_survives_errors_and_reports_progress():
     assert calls[-1] == (3, 3)
 
 
-def test_screen_sorts_opportunities_first_by_upside():
+def test_screen_sorts_by_category_then_global_score():
     iv = value_of(company())
     funds = {
         "DEAR": company("DEAR", price=2 * iv),
-        "OK1": company("OK1", price=0.6 * iv),
-        "OK2": company("OK2", price=0.4 * iv),
+        "OK_DOWN": company("OK_DOWN", price=0.4 * iv),
+        "OK_UP": company("OK_UP", price=0.6 * iv),
         "BAD": company("BAD", net_income=[1e9, 1e9, 1e9, -1e9]),
     }
-    res = screen(funds, margin=0.3)
-    assert [o.ticker for o in res] == ["OK2", "OK1", "DEAR", "BAD"]
+    ohlcv = {t: uptrend_ohlcv(down=(t == "OK_DOWN")) for t in funds}
+    res = screen(funds, ohlcv, margin=0.3)
+    assert [o.ticker for o in res] == ["OK_UP", "OK_DOWN", "DEAR", "BAD"]
+    assert all(o.tech is not None for o in res)
 
 
 def test_page_smoke_offline(monkeypatch):
@@ -143,11 +155,7 @@ def test_page_smoke_offline(monkeypatch):
         return company(t, price=prices[t])
 
     monkeypatch.setattr(prov, "fetch_fundamentals", fake_fetch)
-    monkeypatch.setattr(
-        opp,
-        "fetch_closes",
-        lambda ts: pd.DataFrame({t: np.linspace(50, 100, 260) for t in ts}),
-    )
+    monkeypatch.setattr(opp, "fetch_ohlcv", lambda ts: {t: uptrend_ohlcv() for t in ts})
     at = AppTest.from_file(str(PAGE), default_timeout=60).run()
     assert not at.exception, [e.value for e in at.exception]
     assert len(at.info) >= 1  # invite à lancer le scan, pas de requête automatique
@@ -158,3 +166,5 @@ def test_page_smoke_offline(monkeypatch):
     assert not at.exception, [e.value for e in at.exception]
     metrics = {m.label: m.value for m in at.metric}
     assert metrics["🟢 Opportunités"] == "1" and metrics["🔵 Trop chères"] == "1"
+    assert metrics["⏱️ Bon moment technique"] == "1"
+    assert len(at.selectbox) >= 2  # sélecteur du détail technique

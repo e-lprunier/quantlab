@@ -1,15 +1,17 @@
-"""Scanner d'opportunités.
+"""Scanner d'opportunités : fondamentaux (méthode Buffett) + analyse technique.
 
-Pour chaque action : méthode Buffett (3 tests + vraie valeur), puis un « prix d'achat max »
-= vraie valeur x (1 - marge de sécurité). Un signal de tendance (cours vs moyenne 200 jours)
-aide à ne pas acheter un couteau qui tombe.
+Fondamentaux = « quoi acheter » : 3 tests + vraie valeur, et un prix d'achat max
+= vraie valeur x (1 - marge de sécurité).
+Technique = « quand acheter » : tendance, momentum, timing (RSI, Bollinger, stochastique), volume.
 
-Catégories :
+Score global = poids x score Buffett + (1 - poids) x score technique.
+
+Catégories (décidées par les fondamentaux, qui restent le filtre principal) :
 - OPPORTUNITÉ : tests OK et cours <= prix d'achat max ;
 - À SURVEILLER : tests OK, cours entre le prix d'achat max et la vraie valeur ;
 - TROP CHÈRE : tests OK mais cours au-dessus de la vraie valeur ;
 - ÉCARTÉE : un test raté ou valeur nulle/négative ;
-- NON APPLICABLE : banques et assurances.
+- NON APPLICABLE : banques et assurances (seul le score technique est calculé).
 
 Outil de tri pour savoir quoi étudier, pas un conseil en investissement.
 """
@@ -22,10 +24,10 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Callable
 
-import numpy as np
 import pandas as pd
 
 from quantlab.buffett import DCFParams, Fundamentals, Report, Status, analyze
+from quantlab.indicators import TechnicalReport, technical_report
 
 
 class Category(str, Enum):
@@ -34,13 +36,6 @@ class Category(str, Enum):
     EXPENSIVE = "TROP CHÈRE"
     REJECTED = "ÉCARTÉE"
     NOT_APPLICABLE = "NON APPLICABLE"
-
-
-@dataclass(frozen=True)
-class TrendSignals:
-    above_ma200: bool | None  # cours au-dessus de sa moyenne 200 jours ?
-    momentum_6m: float  # performance sur ~6 mois
-    from_high_52w: float  # écart au plus haut sur 1 an (négatif)
 
 
 @dataclass
@@ -53,10 +48,15 @@ class Opportunity:
     buy_price: float
     intrinsic_value: float
     upside: float  # (valeur - cours) / cours
-    score: int
+    fundamental_score: int | None
+    tech: TechnicalReport | None
+    global_score: float
     reason: str
-    trend: TrendSignals | None
     data_gaps: bool
+
+    @property
+    def tech_score(self) -> int | None:
+        return None if self.tech is None else self.tech.score
 
 
 def buy_price(intrinsic_value: float, margin: float) -> float:
@@ -66,30 +66,31 @@ def buy_price(intrinsic_value: float, margin: float) -> float:
     return intrinsic_value * (1.0 - margin)
 
 
-def trend_signals(close: pd.Series) -> TrendSignals | None:
-    """Signaux simples sur un historique de cours quotidien (~1 an)."""
-    c = close.dropna()
-    if len(c) < 130:
-        return None
-    last = float(c.iloc[-1])
-    above = bool(last > c.iloc[-200:].mean()) if len(c) >= 200 else None
-    mom = last / float(c.iloc[-126]) - 1.0
-    high = last / float(c.iloc[-252:].max()) - 1.0
-    return TrendSignals(above_ma200=above, momentum_6m=mom, from_high_52w=high)
+def global_score(fundamental: int | None, tech: int | None, weight: float) -> float:
+    """Moyenne pondérée ; si une partie manque, l'autre seule (NaN si les deux manquent)."""
+    if fundamental is None and tech is None:
+        return math.nan
+    if fundamental is None:
+        return float(tech)
+    if tech is None:
+        return float(fundamental)
+    return weight * fundamental + (1 - weight) * tech
 
 
 def classify(
     report: Report,
     margin: float = 0.30,
-    trend: TrendSignals | None = None,
+    tech: TechnicalReport | None = None,
+    weight: float = 0.6,
 ) -> Opportunity:
     bp = buy_price(report.intrinsic_value, margin)
     iv = report.intrinsic_value
     upside = (iv - report.price) / report.price if report.price > 0 and iv and iv > 0 else math.nan
     gaps = any(t.status == Status.NA for t in report.tests)
+    fund = None if report.decision == "NON APPLICABLE" else report.score
 
-    if report.decision == "NON APPLICABLE":
-        cat, reason = Category.NOT_APPLICABLE, "Banque / assurance : méthode non applicable"
+    if fund is None:
+        cat, reason = Category.NOT_APPLICABLE, "Banque / assurance : seul le score technique compte"
     elif any(t.status == Status.FAIL for t in report.tests):
         failed = ", ".join(t.name for t in report.tests if t.status == Status.FAIL)
         cat, reason = Category.REJECTED, f"Test(s) raté(s) : {failed}"
@@ -101,14 +102,14 @@ def classify(
             f"Cours sous le prix d'achat max ({margin:.0%} de marge)",
         )
     elif report.price <= iv:
-        cat, reason = Category.WATCH, "Sous la vraie valeur mais marge de sécurité insuffisante"
+        cat, reason = Category.WATCH, "Sous la vraie valeur, marge de sécurité insuffisante"
     else:
         cat, reason = Category.EXPENSIVE, "Cours au-dessus de la vraie valeur"
 
     warned = [t.name for t in report.tests if t.status == Status.WARN]
     if warned and cat in (Category.OPPORTUNITY, Category.WATCH):
         reason += f" · à surveiller : {', '.join(warned)}"
-    if trend is not None and trend.above_ma200 is False and cat == Category.OPPORTUNITY:
+    if tech is not None and not tech.above_ma200 and cat == Category.OPPORTUNITY:
         reason += " · tendance baissière (sous la moyenne 200 j)"
 
     return Opportunity(
@@ -120,9 +121,10 @@ def classify(
         buy_price=bp,
         intrinsic_value=iv,
         upside=upside,
-        score=report.score,
+        fundamental_score=fund,
+        tech=tech,
+        global_score=global_score(fund, None if tech is None else tech.score, weight),
         reason=reason,
-        trend=trend,
         data_gaps=gaps,
     )
 
@@ -154,32 +156,49 @@ def fetch_all(
     return ok, errors
 
 
+def tech_for(ohlcv: dict[str, pd.DataFrame] | None, ticker: str) -> TechnicalReport | None:
+    if not ohlcv or ticker not in ohlcv:
+        return None
+    df = ohlcv[ticker]
+    return technical_report(df["Close"], df.get("High"), df.get("Low"), df.get("Volume"))
+
+
 def screen(
     fundamentals: dict[str, Fundamentals],
-    closes: pd.DataFrame | None = None,
+    ohlcv: dict[str, pd.DataFrame] | None = None,
     margin: float = 0.30,
     dcf: DCFParams | None = None,
+    weight: float = 0.6,
 ) -> list[Opportunity]:
-    """Analyse + classement. Tri : catégorie, puis potentiel décroissant."""
+    """Analyse + classement : catégorie, puis score global décroissant."""
     order = list(Category)
-    out = []
-    for t, f in fundamentals.items():
-        trend = None
-        if closes is not None and t in closes.columns:
-            trend = trend_signals(closes[t])
-        out.append(classify(analyze(f, dcf), margin, trend))
+    out = [
+        classify(analyze(f, dcf), margin, tech_for(ohlcv, t), weight)
+        for t, f in fundamentals.items()
+    ]
     out.sort(
-        key=lambda o: (order.index(o.category), -(o.upside if not np.isnan(o.upside) else -9e9))
+        key=lambda o: (
+            order.index(o.category),
+            -(o.global_score if not math.isnan(o.global_score) else -1),
+        )
     )
     return out
 
 
-def fetch_closes(tickers: list[str], period: str = "1y") -> pd.DataFrame:
-    """Cours de clôture ajustés (une colonne par ticker, trous conservés)."""
+def fetch_ohlcv(tickers: list[str], period: str = "2y") -> dict[str, pd.DataFrame]:
+    """Cours quotidiens (Open/High/Low/Close/Volume) par ticker, via Yahoo Finance."""
     import yfinance as yf
 
-    raw = yf.download(tickers, period=period, auto_adjust=True, progress=False, threads=True)
-    closes = raw["Close"]
-    if isinstance(closes, pd.Series):
-        closes = closes.to_frame(tickers[0])
-    return closes.dropna(how="all")
+    raw = yf.download(
+        tickers, period=period, auto_adjust=True, progress=False, threads=True, group_by="ticker"
+    )
+    out: dict[str, pd.DataFrame] = {}
+    if isinstance(raw.columns, pd.MultiIndex):
+        for t in tickers:
+            if t in raw.columns.get_level_values(0):
+                df = raw[t].dropna(how="all")
+                if not df.empty:
+                    out[t] = df
+    elif not raw.empty:
+        out[tickers[0]] = raw.dropna(how="all")
+    return out
