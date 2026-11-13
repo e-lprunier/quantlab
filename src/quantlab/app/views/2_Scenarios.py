@@ -19,7 +19,9 @@ from quantlab.scenarios import (
     trim_warmup,
 )
 
-st.set_page_config(page_title="Scénarios · quantlab", page_icon="🔮", layout="wide")
+st.set_page_config(
+    page_title="Scénarios · quantlab", page_icon=":material/ssid_chart:", layout="wide"
+)
 
 STRATEGIES = [
     "Équi-pondéré",
@@ -74,7 +76,7 @@ def fan_chart(fan: pd.DataFrame, capital: float) -> go.Figure:
         x=x,
         y=f["p10"],
         fill="tonexty",
-        fillcolor="rgba(37,99,235,0.12)",
+        fillcolor="rgba(31,78,121,0.10)",
         line_width=0,
         name="80 % des scénarios (10e à 90e centile)",
     )
@@ -83,13 +85,13 @@ def fan_chart(fan: pd.DataFrame, capital: float) -> go.Figure:
         x=x,
         y=f["p25"],
         fill="tonexty",
-        fillcolor="rgba(37,99,235,0.25)",
+        fillcolor="rgba(31,78,121,0.22)",
         line_width=0,
         name="50 % des scénarios (25e à 75e centile)",
     )
-    fig.add_scatter(x=x, y=f["p50"], line=dict(color="#1d4ed8", width=2.5), name="Scénario médian")
+    fig.add_scatter(x=x, y=f["p50"], line=dict(color="#1F4E79", width=2.5), name="Scénario médian")
     fig.add_hline(
-        y=capital, line_dash="dot", line_color="#6b7280", annotation_text="Mise de départ"
+        y=capital, line_dash="dot", line_color="#5E6B78", annotation_text="Mise de départ"
     )
     fig.update_layout(
         height=420,
@@ -103,7 +105,7 @@ def fan_chart(fan: pd.DataFrame, capital: float) -> go.Figure:
 
 # ----------------------------------------------------------------------------- page
 
-st.title("🔮 Scénarios")
+st.title("Scénarios")
 st.caption(
     "Des milliers d'avenirs possibles pour tes stratégies, à 6 mois, 1 an et 5 ans. "
     "**Ce ne sont pas des prédictions** : on suppose seulement que l'avenir ressemble au passé. "

@@ -11,6 +11,7 @@ Backtesting de stratégies et optimisation de portefeuille, en Python, reproduct
 - [x] Optimisation : min-variance, max-Sharpe, frontière efficiente, risk parity, covariance Ledoit-Wolf
 - [x] Black-Litterman (vues absolues/relatives avec niveau de confiance, stratégie glissante)
 - [ ] Validation hors échantillon (walk-forward)
+- [x] Charte graphique (`DESIGN.md`, `.streamlit/config.toml`) : encre bleu de Prusse sur papier froid, titres Newsreader, texte IBM Plex Sans
 - [x] Interface Streamlit à 5 onglets : Backtest, Méthode Buffett, Scénarios, Opportunités, quantlab tool (univers, stratégies comparées, coûts, frontière efficiente, vues Black-Litterman)
 - [x] Onglet « quantlab tool » (bonnes affaires du jour) : chaque matin, les meilleures actions PEA selon toutes les méthodes (Buffett, technique, scénarios, backtest, risque, actualités Google News), avec prix médian à 1 an et explications
 - [x] Page « Opportunités » : scanner PEA (CAC 40, zone euro, moyennes valeurs FR) qui combine méthode Buffett (prix d'achat max) et analyse technique (moyennes mobiles, momentum, MACD, RSI, Bollinger, stochastique, volume)

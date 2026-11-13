@@ -16,7 +16,9 @@ from quantlab.buffett.provider import fetch_fundamentals
 from quantlab.indicators import bollinger, macd, rsi, sma
 from quantlab.opportunities import UNIVERSES, Category, fetch_all, fetch_ohlcv, screen
 
-st.set_page_config(page_title="Opportunités · quantlab", page_icon="🎯", layout="wide")
+st.set_page_config(
+    page_title="Opportunités · quantlab", page_icon=":material/radar:", layout="wide"
+)
 
 SCAN_TTL_SECONDS = 6 * 3600
 SIGNAL_ICON = {"Bon moment": "🟢 Bon moment", "Neutre": "🟡 Neutre", "Attendre": "🔴 Attendre"}
@@ -134,20 +136,20 @@ def detail_chart(df: pd.DataFrame, name: str) -> go.Figure:
         x=c.index,
         y=bb["lower"],
         fill="tonexty",
-        fillcolor="rgba(99,102,241,0.10)",
+        fillcolor="rgba(31,78,121,0.08)",
         line=dict(width=0),
         name="Bandes de Bollinger",
         row=1,
         col=1,
     )
     fig.add_scatter(
-        x=c.index, y=c, name="Cours", line=dict(color="#111827", width=1.8), row=1, col=1
+        x=c.index, y=c, name="Cours", line=dict(color="#16243A", width=1.8), row=1, col=1
     )
     fig.add_scatter(
         x=c.index,
         y=sma(full, 50).reindex(c.index),
         name="Moyenne 50 j",
-        line=dict(color="#2563eb", width=1.3),
+        line=dict(color="#1F4E79", width=1.3),
         row=1,
         col=1,
     )
@@ -155,7 +157,7 @@ def detail_chart(df: pd.DataFrame, name: str) -> go.Figure:
         x=c.index,
         y=sma(full, 200).reindex(c.index),
         name="Moyenne 200 j",
-        line=dict(color="#d97706", width=1.3),
+        line=dict(color="#A86A12", width=1.3),
         row=1,
         col=1,
     )
@@ -163,25 +165,25 @@ def detail_chart(df: pd.DataFrame, name: str) -> go.Figure:
         x=c.index,
         y=rsi(full).reindex(c.index),
         name="RSI",
-        line=dict(color="#7c3aed"),
+        line=dict(color="#6B4C8A"),
         row=2,
         col=1,
     )
     for lvl in (30, 70):
-        fig.add_hline(y=lvl, line_dash="dot", line_color="#9ca3af", row=2, col=1)
+        fig.add_hline(y=lvl, line_dash="dot", line_color="#9AA5A0", row=2, col=1)
     fig.add_bar(
         x=c.index,
         y=m["hist"],
         name="Histogramme MACD",
-        marker_color=["#16a34a" if v >= 0 else "#dc2626" for v in m["hist"].fillna(0)],
+        marker_color=["#1D7A4E" if v >= 0 else "#B3261E" for v in m["hist"].fillna(0)],
         row=3,
         col=1,
     )
     fig.add_scatter(
-        x=c.index, y=m["macd"], name="MACD", line=dict(color="#111827", width=1), row=3, col=1
+        x=c.index, y=m["macd"], name="MACD", line=dict(color="#16243A", width=1), row=3, col=1
     )
     fig.add_scatter(
-        x=c.index, y=m["signal"], name="Signal", line=dict(color="#f59e0b", width=1), row=3, col=1
+        x=c.index, y=m["signal"], name="Signal", line=dict(color="#A86A12", width=1), row=3, col=1
     )
     fig.update_layout(
         height=680, margin=dict(l=10, r=10, t=40, b=10), legend=dict(orientation="h", y=-0.05)
@@ -192,7 +194,7 @@ def detail_chart(df: pd.DataFrame, name: str) -> go.Figure:
 
 # ----------------------------------------------------------------------------- page
 
-st.title("🎯 Opportunités")
+st.title("Opportunités")
 st.caption(
     "Scanne un univers d'actions éligibles au PEA. Les **fondamentaux** (méthode Buffett) disent "
     "quoi acheter et à quel prix maximum ; l'**analyse technique** (moyennes mobiles, MACD, RSI, "
@@ -249,7 +251,7 @@ with st.sidebar:
     discount = st.slider("Taux d'actualisation (%)", 6.0, 15.0, 10.0, 0.5) / 100
     growth = st.slider("Croissance annuelle du cash (%)", -5.0, 10.0, 0.0, 0.5) / 100
     terminal = st.slider("Croissance à l'infini (%)", 0.0, 3.0, 2.0, 0.25) / 100
-    if st.button("🔄 Forcer un nouveau scan"):
+    if st.button("Forcer un nouveau scan"):
         st.session_state.pop("scan_cache", None)
 
 if not tickers:
@@ -258,14 +260,14 @@ if not tickers:
 
 if "scan_requested" not in st.session_state:
     st.session_state.scan_requested = False
-if st.button(f"🔍 Scanner {len(tickers)} actions", type="primary"):
+if st.button(f"Scanner {len(tickers)} actions", type="primary"):
     st.session_state.scan_requested = True
 if not st.session_state.scan_requested:
     st.info(
         "Lance le scan quand tu veux : il interroge Yahoo Finance pour chaque action "
         "(environ 1 minute pour 40 actions). Les résultats restent en mémoire 6 heures."
     )
-    with st.expander("📘 Les indicateurs expliqués"):
+    with st.expander("Les indicateurs expliqués"):
         st.markdown(INDICATORS_HELP)
     st.stop()
 
@@ -293,7 +295,7 @@ m1, m2, m3, m4, m5 = st.columns(5)
 m1.metric("🟢 Opportunités", len(by_cat[Category.OPPORTUNITY]))
 m2.metric("🟠 À surveiller", len(by_cat[Category.WATCH]))
 m3.metric(
-    "⏱️ Bon moment technique",
+    "Bon moment technique",
     len(good_timing),
     help="Opportunités ou actions à surveiller avec un score technique ≥ 65.",
 )
@@ -337,7 +339,7 @@ if errors:
         for t, e in errors.items():
             st.caption(f"**{t}** : {e}")
 
-st.subheader("🔎 Détail d'une action")
+st.subheader("Détail d'une action")
 detailed = [o for o in results if o.ticker in ohlcv]
 if detailed:
     labels = [f"{o.name} ({o.ticker}) · {o.category.value}" for o in detailed]
@@ -365,13 +367,13 @@ if detailed:
 else:
     st.caption("Cours indisponibles : pas d'analyse technique pour ce scan.")
 
-with st.expander("📘 Les indicateurs expliqués"):
+with st.expander("Les indicateurs expliqués"):
     st.markdown(INDICATORS_HELP)
 
 frames = [to_frame(by_cat[c]).assign(Catégorie=c.value) for c in Category if by_cat[c]]
 if frames:
     st.download_button(
-        "📥 Télécharger le récap (CSV)",
+        "Télécharger le récap (CSV)",
         pd.concat(frames).to_csv().encode("utf-8-sig"),
         file_name=f"opportunites_{datetime.now():%Y%m%d}.csv",
         mime="text/csv",

@@ -15,7 +15,9 @@ from quantlab.deals import WEIGHTS, DealsResult, build_deals
 from quantlab.deals.engine import PARIS
 from quantlab.opportunities import UNIVERSES
 
-st.set_page_config(page_title="Bonnes affaires · quantlab", page_icon="💎", layout="wide")
+st.set_page_config(
+    page_title="Bonnes affaires · quantlab", page_icon=":material/verified:", layout="wide"
+)
 
 DEFAULT_UNIVERSE = "Tout (CAC 40 + zone euro + moyennes FR)"
 PRECOMPUTED = Path(__file__).resolve().parents[4] / "data" / "deals" / "latest.json"
@@ -67,18 +69,18 @@ def fmt(x, spec: str, suffix: str = "") -> str:
 
 
 def score_color(s: float) -> str:
-    return "#16a34a" if s >= 70 else "#65a30d" if s >= 60 else "#d97706" if s >= 50 else "#6b7280"
+    return "#1D7A4E" if s >= 70 else "#4C8B62" if s >= 60 else "#A86A12" if s >= 50 else "#5E6B78"
 
 
 def logo_html(d) -> str:
     """Logo en image de fond : s'il ne charge pas, la case reste simplement vide."""
     box = (
-        "width:56px;height:56px;border-radius:12px;border:1px solid #e5e7eb;"
+        "width:56px;height:56px;border-radius:12px;border:1px solid #CBD3CC;"
         "display:flex;align-items:center;justify-content:center;font-weight:700;"
     )
     if not d.logo_url:
         initials = html.escape("".join(w[0] for w in d.name.split()[:2]).upper() or d.ticker[:2])
-        return f"<div style='{box}background:#e0e7ff;color:#3730a3'>{initials}</div>"
+        return f"<div style='{box}background:#E8ECE8;color:#1F4E79'>{initials}</div>"
     url = html.escape(d.logo_url, quote=True)
     return f"<div style='{box}background:white url(\"{url}\") center/40px no-repeat'></div>"
 
@@ -179,7 +181,7 @@ def deal_card(d) -> None:
                         "distributeurs."
                     )
             if d.headlines:
-                st.markdown("**📰 Actualités des 7 derniers jours**")
+                st.markdown("**Actualités des 7 derniers jours**")
                 tone = {1: "🟢", 0: "⚪", -1: "🔴"}
                 for h in d.headlines:
                     src = f" · {h['source']}" if h.get("source") else ""
@@ -190,7 +192,7 @@ def deal_card(d) -> None:
 
 # ----------------------------------------------------------------------------- page
 
-st.title("💎 Bonnes affaires du jour")
+st.title("Bonnes affaires du jour")
 st.caption(
     "Chaque jour, quantlab passe au crible les actions éligibles au PEA avec toutes ses méthodes : "
     "méthode Buffett, analyse technique, scénarios simulés, backtest, risque et "
@@ -208,7 +210,7 @@ with st.sidebar:
         value=True,
         help="Actions solides sous leur vraie valeur, mais pas encore sous le prix d'achat max.",
     )
-    force = st.button("🔄 Recalculer maintenant", help="Relance l'analyse complète (1 à 3 min).")
+    force = st.button("Recalculer maintenant", help="Relance l'analyse complète (1 à 3 min).")
 
 result = get_deals(universe, force=force)
 deals = [
@@ -224,7 +226,7 @@ st.caption(
 )
 c = result.category_counts
 m1, m2, m3, m4 = st.columns(4)
-m1.metric("💎 Bonnes affaires (score ≥ seuil)", len(deals))
+m1.metric("Bonnes affaires (score ≥ seuil)", len(deals))
 m2.metric("🟢 Opportunités", c.get("OPPORTUNITÉ", 0))
 m3.metric("🟠 À surveiller", c.get("À SURVEILLER", 0))
 m4.metric("🔵 Trop chères / 🔴 écartées", c.get("TROP CHÈRE", 0) + c.get("ÉCARTÉE", 0))
@@ -245,7 +247,7 @@ if result.errors:
         for t, e in result.errors.items():
             st.caption(f"**{t}** : {e}")
 
-with st.expander("🧠 Comment est calculé le score ?"):
+with st.expander("Comment est calculé le score ?"):
     st.markdown(
         f"""
 1. **Filtre Buffett** : seules les entreprises qui passent les 3 tests (bénéfices, cash, dette)

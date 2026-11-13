@@ -237,5 +237,5 @@ def test_page_smoke_offline(monkeypatch):
     at.run()
     assert not at.exception, [e.value for e in at.exception]
     labels = [m.label for m in at.metric]
-    assert "💎 Bonnes affaires (score ≥ seuil)" in labels
+    assert "Bonnes affaires (score ≥ seuil)" in labels
     assert any("Pourquoi maintenant" in m.value for m in at.markdown)

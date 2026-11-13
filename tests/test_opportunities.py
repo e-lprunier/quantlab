@@ -161,10 +161,10 @@ def test_page_smoke_offline(monkeypatch):
     assert len(at.info) >= 1  # invite à lancer le scan, pas de requête automatique
     at.text_area[0].set_value("CHEAP, DEAR, NOPE")
     at.run()
-    next(b for b in at.button if b.label.startswith("🔍 Scanner")).click()
+    next(b for b in at.button if b.label.startswith("Scanner")).click()
     at.run()
     assert not at.exception, [e.value for e in at.exception]
     metrics = {m.label: m.value for m in at.metric}
     assert metrics["🟢 Opportunités"] == "1" and metrics["🔵 Trop chères"] == "1"
-    assert metrics["⏱️ Bon moment technique"] == "1"
+    assert metrics["Bon moment technique"] == "1"
     assert len(at.selectbox) >= 2  # sélecteur du détail technique

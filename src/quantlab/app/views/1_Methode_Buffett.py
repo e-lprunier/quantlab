@@ -12,13 +12,15 @@ from quantlab.buffett import DCFParams, Report, Status, analyze
 from quantlab.buffett.provider import DataUnavailable, fetch_fundamentals, search_companies
 from quantlab.quality import quality_report
 
-st.set_page_config(page_title="Méthode Buffett · quantlab", page_icon="🧮", layout="wide")
+st.set_page_config(
+    page_title="Méthode Buffett · quantlab", page_icon=":material/account_balance:", layout="wide"
+)
 
 DECISION_STYLE = {
-    "ACHETER": ("#16a34a", "✅"),
-    "SURVEILLER": ("#d97706", "👀"),
-    "ÉVITER": ("#dc2626", "⛔"),
-    "NON APPLICABLE": ("#6b7280", "➖"),
+    "ACHETER": ("#1D7A4E", "✅"),
+    "SURVEILLER": ("#A86A12", "👀"),
+    "ÉVITER": ("#B3261E", "⛔"),
+    "NON APPLICABLE": ("#5E6B78", "➖"),
 }
 STATUS_ICON = {Status.PASS: "🟢", Status.WARN: "🟠", Status.FAIL: "🔴", Status.NA: "⚪"}
 
@@ -43,7 +45,7 @@ def fmt(v: float, suffix: str = "", digits: int = 2) -> str:
 
 def history_chart(report: Report) -> go.Figure:
     fig = go.Figure()
-    colors = {"Bénéfice net": "#2563eb", "Free cash flow": "#16a34a"}
+    colors = {"Bénéfice net": "#1F4E79", "Free cash flow": "#A86A12"}
     for label, values in report.history.items():
         fig.add_bar(
             x=report.years,
@@ -51,7 +53,7 @@ def history_chart(report: Report) -> go.Figure:
             name=label,
             marker_color=colors.get(label),
         )
-    fig.add_hline(y=0, line_color="#6b7280", line_width=1)
+    fig.add_hline(y=0, line_color="#5E6B78", line_width=1)
     fig.update_layout(
         barmode="group",
         height=340,
@@ -68,12 +70,12 @@ def price_vs_value_chart(report: Report) -> go.Figure:
         go.Bar(
             x=["Cours", "Valeur Buffett"],
             y=[report.price, report.intrinsic_value],
-            marker_color=["#6b7280", "#16a34a" if report.intrinsic_value > 0 else "#dc2626"],
+            marker_color=["#5E6B78", "#1D7A4E" if report.intrinsic_value > 0 else "#B3261E"],
             text=[fmt(report.price), fmt(report.intrinsic_value)],
             textposition="outside",
         )
     )
-    fig.add_hline(y=0, line_color="#6b7280", line_width=1)
+    fig.add_hline(y=0, line_color="#5E6B78", line_width=1)
     fig.update_layout(
         height=340,
         margin=dict(l=10, r=10, t=30, b=10),
@@ -84,7 +86,7 @@ def price_vs_value_chart(report: Report) -> go.Figure:
 
 
 def render(report: Report) -> None:
-    color, icon = DECISION_STYLE.get(report.decision, ("#6b7280", ""))
+    color, icon = DECISION_STYLE.get(report.decision, ("#5E6B78", ""))
     st.markdown(f"### {report.name} · `{report.ticker}`")
 
     head_l, head_r = st.columns([1, 3])
@@ -143,7 +145,7 @@ def render(report: Report) -> None:
 
 # ----------------------------------------------------------------------------- page
 
-st.title("🧮 Méthode Buffett")
+st.title("Méthode Buffett")
 st.caption(
     "Trois tests (bénéfices, cash, dette), puis la valeur de l'entreprise comparée à son cours. "
     "Données Yahoo Finance récupérées au moment de la recherche. "
@@ -156,7 +158,7 @@ with st.sidebar:
     growth = st.slider("Croissance annuelle du cash (%)", -5.0, 10.0, 0.0, 0.5) / 100
     terminal = st.slider("Croissance à l'infini (%)", 0.0, 3.0, 2.0, 0.25) / 100
     fcf_years = st.slider("Années de FCF moyennées", 1, 4, 3)
-    if st.button("🔄 Rafraîchir les données"):
+    if st.button("Rafraîchir les données"):
         st.cache_data.clear()
 
 with st.form("search"):

@@ -23,7 +23,7 @@ from quantlab.app.services import (
 from quantlab.backtest.engine import BacktestConfig
 from quantlab.metrics.performance import drawdown_series
 
-st.set_page_config(page_title="quantlab", page_icon="📈", layout="wide")
+st.set_page_config(page_title="quantlab", page_icon=":material/query_stats:", layout="wide")
 
 REBALANCE_OPTIONS = {"Mensuel": "ME", "Hebdomadaire": "W", "Quotidien": None}
 
@@ -45,7 +45,7 @@ def cached_comparison(prices, selection_json, config_json, value_scores):
 
 # ----------------------------------------------------------------------------- sidebar
 
-st.sidebar.title("📈 quantlab")
+st.sidebar.title("Réglages")
 
 st.sidebar.header("1. Univers et données")
 source = st.sidebar.radio("Source", ["Simulé", "Yahoo Finance"], horizontal=True)
