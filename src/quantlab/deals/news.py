@@ -16,6 +16,10 @@ from typing import Callable
 from urllib.parse import quote_plus
 
 GOOGLE_NEWS_RSS = "https://news.google.com/rss/search?q={q}&hl=fr&gl=FR&ceid=FR:fr"
+# Restreint aux articles financiers (évite par exemple la ville d'Orange ou les forfaits mobiles).
+FINANCE_HINT = "(bourse OR action OR actionnaires OR résultats OR analystes)"
+# Pages de cotation et autres titres qui ne sont pas des actualités.
+NOISE = re.compile(r"cours action|cotation bourse|cours de bourse|stock price|share price", re.I)
 
 POSITIVE = {
     "hausse",
@@ -34,6 +38,7 @@ POSITIVE = {
     "contrat",
     "commande",
     "rachat",
+    "rachats",
     "dividende",
     "beneficiaire",
     "rebond",
@@ -192,7 +197,7 @@ def parse_rss(xml_text: str, limit: int = 8) -> list[Headline]:
     out = []
     for item in root.iter("item"):
         title = (item.findtext("title") or "").strip()
-        if not title:
+        if not title or NOISE.search(title):
             continue
         source = (item.findtext("source") or "").strip()
         if source and title.endswith(f" - {source}"):
@@ -225,7 +230,7 @@ def fetch_news(
 ) -> NewsSummary:
     """Titres récents (sur `days` jours) et ton moyen. Ne lève jamais : renvoie vide si échec."""
     get = get or _http_get
-    q = quote_plus(f"{search_query(name, ticker)} when:{days}d")
+    q = quote_plus(f"{search_query(name, ticker)} {FINANCE_HINT} when:{days}d")
     try:
         heads = parse_rss(get(GOOGLE_NEWS_RSS.format(q=q)), limit=limit)
     except Exception:  # noqa: BLE001 - les actus sont un bonus

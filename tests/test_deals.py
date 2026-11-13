@@ -33,6 +33,7 @@ RSS = """<?xml version="1.0"?><rss><channel>
 <item><title>LVMH : avertissement sur la Chine, le titre chute - BFM</title><link>https://b</link>
 <source url="https://bfm.fr">BFM</source><pubDate>bad date</pubDate></item>
 <item><title>LVMH nomme un nouveau directeur</title><link>https://c</link></item>
+<item><title>LVMH Cours Action MC, Cotation Bourse Euronext Paris - Boursorama</title></item>
 </channel></rss>"""
 
 
@@ -106,7 +107,7 @@ def test_fetch_news_uses_query_and_never_raises():
     seen = []
     n = fetch_news("LVMH SE", "MC.PA", get=lambda url: seen.append(url) or RSS)
     assert n.available and len(n.headlines) == 3 and n.sentiment == pytest.approx(0)
-    assert "LVMH" in seen[0] and "when%3A7d" in seen[0]
+    assert "LVMH" in seen[0] and "when%3A7d" in seen[0] and "bourse" in seen[0]
 
     def boom(url):
         raise ConnectionError("offline")
