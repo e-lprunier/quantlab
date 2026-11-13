@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import math
 
+import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -106,6 +107,24 @@ def per_share(x: float, fin) -> str:
     if not (fin.shares and math.isfinite(fin.shares) and fin.shares > 0 and math.isfinite(x)):
         return ""
     return f"{x / fin.shares:,.2f}".replace(",", " ") + f" {fin.currency}"
+
+
+def shade_table(df: pd.DataFrame) -> pd.DataFrame:
+    """Dégradé papier -> bleu de Prusse, sans matplotlib (absent sur Streamlit Cloud)."""
+    vals = df.to_numpy(dtype=float)
+    finite = vals[np.isfinite(vals)]
+    lo, hi = (finite.min(), finite.max()) if finite.size else (0.0, 1.0)
+    span = hi - lo if hi > lo else 1.0
+    paper, ink = np.array([244, 246, 244]), np.array([31, 78, 121])
+
+    def css(v: float) -> str:
+        if not np.isfinite(v):
+            return ""
+        t = (v - lo) / span
+        r, g, b = (paper + t * (ink - paper)).round().astype(int)
+        return f"background-color: rgb({r},{g},{b}); color: {'white' if t > 0.55 else '#16243A'}"
+
+    return pd.DataFrame([[css(v) for v in row] for row in vals], index=df.index, columns=df.columns)
 
 
 def template_excel() -> bytes:
@@ -586,7 +605,7 @@ with tabs[1]:
         st.dataframe(
             (sens / 1e6)
             .style.format(lambda v: "n/d" if pd.isna(v) else f"{v:,.1f}".replace(",", " "))
-            .background_gradient(cmap="Blues", axis=None),
+            .apply(shade_table, axis=None),
             width="stretch",
         )
         if bridge.per_share == bridge.per_share:

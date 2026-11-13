@@ -371,3 +371,20 @@ def test_page_listed_company_with_peers(monkeypatch):
     labels = [mt.label for mt in at.metric]
     assert "Capitalisation actuelle" in labels
     assert any("Comparables VE/EBITDA" in str(df.value.index.tolist()) for df in at.dataframe)
+
+
+def test_pages_render_without_matplotlib(monkeypatch):
+    """Streamlit Cloud n'installe pas matplotlib : aucun onglet ne doit en dépendre."""
+    pytest.importorskip("streamlit")
+    import sys
+
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.setitem(sys.modules, "matplotlib", None)
+    at = AppTest.from_file(str(PAGE), default_timeout=120).run()
+    next(r for r in at.radio if r.label == "Source des comptes").set_value("Saisie ou import Excel")
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    pricer = PAGE.parent / "5_Pricer.py"
+    at2 = AppTest.from_file(str(pricer), default_timeout=120).run()
+    assert not at2.exception, [e.value for e in at2.exception]
