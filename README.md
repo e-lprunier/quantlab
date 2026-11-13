@@ -12,6 +12,7 @@ Backtesting de stratégies et optimisation de portefeuille, en Python, reproduct
 - [x] Black-Litterman (vues absolues/relatives avec niveau de confiance, stratégie glissante)
 - [ ] Validation hors échantillon (walk-forward)
 - [x] Interface Streamlit (univers, stratégies comparées, coûts, frontière efficiente, vues Black-Litterman)
+- [x] Page « Opportunités » : scanner PEA (CAC 40, zone euro, moyennes valeurs FR) avec prix d'achat max par action
 - [x] Page « Scénarios » : avenirs possibles (bootstrap par blocs) à 6 mois, 1 an et 5 ans pour chaque stratégie
 - [x] Page « Méthode Buffett » : 3 tests (bénéfices, cash, dette) + vraie valeur + score /100, données Yahoo Finance à la demande
 
@@ -51,6 +52,18 @@ Un test raté force « Éviter », quel que soit le prix. Les banques et assuran
 cash flow et la dette n'y ont pas le même sens). Outil pédagogique, pas un conseil en investissement.
 Utilisable aussi en code : `from quantlab.buffett import analyze` et
 `quantlab.buffett.provider.fetch_fundamentals("MC.PA")`.
+
+### Page « Opportunités »
+
+Scanne un univers d'actions éligibles au PEA (CAC 40, grandes valeurs zone euro, moyennes valeurs
+françaises, ou ta propre liste) avec la méthode Buffett, à la demande. Pour chaque action, elle
+calcule un **prix d'achat max** = vraie valeur x (1 - marge de sécurité, 30 % par défaut) et classe :
+🟢 opportunité (cours sous le prix d'achat max), 🟠 à surveiller, 🔵 trop chère, 🔴 écartée
+(test raté), ⚪ non applicable (banques, assurances). Une colonne de tendance (cours vs moyenne
+200 jours) signale les couteaux qui tombent. Récap téléchargeable en CSV.
+
+Listes indicatives (la composition des indices change). Outil de tri pour savoir quoi étudier,
+pas un conseil en investissement.
 
 ### Page « Scénarios »
 
