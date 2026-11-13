@@ -54,15 +54,29 @@ cash flow et la dette n'y ont pas le même sens). Outil pédagogique, pas un con
 Utilisable aussi en code : `from quantlab.buffett import analyze` et
 `quantlab.buffett.provider.fetch_fundamentals("MC.PA")`.
 
+### Scores de santé financière (`quantlab.quality`)
+
+- **Piotroski (F-score, /9)** : 9 critères comparés à l'année précédente. Rentabilité (ROA > 0,
+  cash d'exploitation > 0, ROA en hausse, cash > bénéfice), structure (dette long terme en baisse,
+  liquidité en hausse, pas de dilution), efficacité (marge brute et rotation de l'actif en hausse).
+  Critères sans données ignorés, score ramené sur 9 si au moins 6 sont calculables.
+- **Altman (Z-score)** : risque de faillite. > 2,99 zone sûre, 1,81-2,99 zone grise, < 1,81 zone
+  de détresse. Conçu pour l'industrie, souvent bas pour les services aux collectivités, télécoms
+  et distributeurs.
+
+Affichés dans les onglets Méthode Buffett, Opportunités et quantlab tool. Un Piotroski de 2/9 ou
+moins écarte l'action ; une zone de détresse Altman est signalée comme point de vigilance.
+
 ### Onglet « quantlab tool » (bonnes affaires du jour)
 
 L'onglet qui combine tout. Chaque matin de semaine, une tâche GitHub Actions
 (`.github/workflows/daily-deals.yml`) lance `python -m quantlab.deals` et enregistre le résultat
-dans `data/deals/latest.json` ; la page l'affiche instantanément (sinon elle calcule à la première
+dans `data/deals/latest.json` (plus une copie datée dans `data/deals/history/` pour mesurer
+plus tard ce que sont devenues les recommandations) ; la page l'affiche instantanément (sinon elle calcule à la première
 visite du jour, 1 à 3 minutes, et garde le résultat pour la journée).
 
 Pour chaque action éligible PEA : filtre Buffett (3 tests + sous la vraie valeur), puis
-**score /100 = 40 % Buffett + 25 % technique + 25 % scénarios + 10 % actualités**. La page affiche
+**score /100 = 35 % Buffett + 15 % qualité (Piotroski + Altman) + 20 % technique + 20 % scénarios + 10 % actualités**. La page affiche
 les actions au-dessus d'un seuil (60 par défaut) avec logo, cours, prix d'achat max, prix médian
 des scénarios à 1 an (et sa fourchette), les raisons d'acheter maintenant, les points de vigilance,
 un backtest « suivre la tendance vs garder », les mesures de risque (volatilité, pire baisse, bêta,

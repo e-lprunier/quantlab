@@ -53,6 +53,17 @@ class Fundamentals:
     sector: str = ""
     fx_note: str = ""
     website: str = ""
+    # Postes supplémentaires (scores de Piotroski et d'Altman), alignés sur `years`.
+    revenue: list[float] = field(default_factory=list)
+    gross_profit: list[float] = field(default_factory=list)
+    operating_cash_flow: list[float] = field(default_factory=list)
+    total_assets: list[float] = field(default_factory=list)
+    current_assets: list[float] = field(default_factory=list)
+    current_liabilities: list[float] = field(default_factory=list)
+    long_term_debt: list[float] = field(default_factory=list)
+    shares_issued: list[float] = field(default_factory=list)
+    retained_earnings: float = math.nan  # dernier bilan
+    total_liabilities: float = math.nan  # dernier bilan
 
 
 @dataclass

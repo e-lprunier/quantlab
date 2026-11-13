@@ -2,6 +2,7 @@
 
 Pour chaque action de l'univers (éligible PEA) :
 1. Méthode Buffett : 3 tests + vraie valeur + prix d'achat max (filtre principal).
+1 bis. Qualité : score de Piotroski (santé qui s'améliore) et d'Altman (risque de faillite).
 2. Analyse technique : tendance, momentum, MACD, RSI, Bollinger, stochastique, volume.
 3. Scénarios : bootstrap par blocs des rendements de l'action -> fourchette de prix à 6 mois et
    1 an, probabilité de gain, risque de baisse de 20 %.
@@ -9,7 +10,8 @@ Pour chaque action de l'univers (éligible PEA) :
 5. Risque : volatilité, pire baisse, bêta vs Euro Stoxx 50, Sharpe, rendement du cash (FCF).
 6. Actualités : titres Google News des 7 derniers jours et leur ton.
 
-Score bonne affaire /100 = 40 % Buffett + 25 % technique + 25 % scénarios + 10 % actualités.
+Score bonne affaire /100 = 35 % Buffett + 15 % qualité (Piotroski + Altman) + 20 % technique
++ 20 % scénarios + 10 % actualités.
 Seules les actions qui passent les tests Buffett et se paient sous leur vraie valeur sont gardées.
 Ce sont des pistes à étudier, pas des conseils en investissement.
 """
@@ -33,12 +35,19 @@ from quantlab.deals.news import NewsSummary, fetch_news
 from quantlab.indicators import TechnicalReport
 from quantlab.metrics.performance import max_drawdown, sharpe_ratio
 from quantlab.opportunities import Category, classify, fetch_all, tech_for
+from quantlab.quality import QualityReport, quality_report
 from quantlab.scenarios import DriftMode, simulate_equity_paths, summarize_horizon
 from quantlab.strategies import EqualWeight, MovingAverageCrossover
 
 PARIS = ZoneInfo("Europe/Paris")
 BENCHMARK = "^STOXX50E"
-WEIGHTS = {"Buffett": 0.40, "Technique": 0.25, "Scénarios": 0.25, "Actualités": 0.10}
+WEIGHTS = {
+    "Buffett": 0.35,
+    "Qualité": 0.15,
+    "Technique": 0.20,
+    "Scénarios": 0.20,
+    "Actualités": 0.10,
+}
 
 
 @dataclass
@@ -77,6 +86,10 @@ class Deal:
     news_sentiment: float = 0.0
     news_available: bool = False
     tests: list[dict] = field(default_factory=list)
+    piotroski: int | None = None
+    piotroski_criteria: list[dict] = field(default_factory=list)
+    altman_z: float = math.nan
+    altman_zone: str = "n/d"
 
 
 @dataclass
@@ -162,11 +175,34 @@ def _pct(x: float, fmt: str = "+.0%") -> str:
 
 
 def explain(
-    o, tech: TechnicalReport | None, scen: dict, risk: dict, bt: dict, news: NewsSummary, f
+    o,
+    tech: TechnicalReport | None,
+    scen: dict,
+    risk: dict,
+    bt: dict,
+    news: NewsSummary,
+    f,
+    quality: QualityReport | None = None,
 ) -> tuple[list[str], list[str]]:
     reasons, risks = [], []
     ccy = o.currency
     reasons.append("Passe les 3 tests Buffett : bénéfices et cash positifs, dette maîtrisée.")
+    if quality is not None:
+        p = quality.piotroski.score
+        if p is not None and p >= 7:
+            reasons.append(f"Santé financière solide et en amélioration (Piotroski {p}/9).")
+        elif p is not None and p <= 4:
+            risks.append(
+                f"Santé financière qui se dégrade sur plusieurs critères (Piotroski {p}/9)."
+            )
+        z = quality.altman
+        if z.zone == "Sûre":
+            reasons.append(f"Risque de faillite faible (Altman Z = {z.z:.1f}, zone sûre).")
+        elif z.zone == "Détresse":
+            risks.append(
+                f"Altman Z = {z.z:.1f} (zone de détresse). Peu fiable pour les services aux "
+                "collectivités, télécoms et distributeurs, mais à vérifier."
+            )
     if o.category == Category.OPPORTUNITY:
         reasons.append(
             f"Se paie {o.price:.2f} {ccy} pour une vraie valeur estimée à {o.intrinsic_value:.2f} "
@@ -270,14 +306,15 @@ def build_deals(
     candidates = []
     for t, f in funds.items():
         tech = tech_for(ohlcv, t)
-        o = classify(analyze(f, dcf), margin, tech)
+        q = quality_report(f)
+        o = classify(analyze(f, dcf), margin, tech, quality=q)
         counts[o.category.value] += 1
         if o.category in (Category.OPPORTUNITY, Category.WATCH):
-            candidates.append((t, f, o, tech))
+            candidates.append((t, f, o, tech, q))
 
     progress(0.7, "Scénarios, backtests et risques…")
     pre = []
-    for t, f, o, tech in candidates:
+    for t, f, o, tech, q in candidates:
         close = ohlcv[t]["Close"].dropna() if t in ohlcv else pd.Series(dtype=float)
         scen = {"median": math.nan, "prob_gain": math.nan, "prob_dd20": math.nan}
         target = {"6m": math.nan, "1y": math.nan, "low": math.nan, "high": math.nan}
@@ -309,21 +346,22 @@ def build_deals(
         bt = trend_backtest(close)
         comps = {
             "Buffett": float(o.fundamental_score or 0),
+            "Qualité": q.score,
             "Technique": float(tech.score) if tech else 50.0,
             "Scénarios": scenario_score(scen["prob_gain"], scen["prob_dd20"]),
             "Actualités": 50.0,
         }
-        pre.append([t, f, o, tech, scen, target, risk, bt, roe, comps])
+        pre.append([t, f, o, tech, q, scen, target, risk, bt, roe, comps])
 
     pre.sort(key=lambda x: -combine(x[-1]))
     deals: list[Deal] = []
-    for i, (t, f, o, tech, scen, target, risk, bt, roe, comps) in enumerate(pre):
+    for i, (t, f, o, tech, q, scen, target, risk, bt, roe, comps) in enumerate(pre):
         news = NewsSummary()
         if i < top_news:
             progress(0.85 + 0.15 * i / max(len(pre), 1), f"Actualités : {f.name}")
             news = fetch_news_fn(f.name, t)
             comps["Actualités"] = news_score(news)
-        reasons, risks = explain(o, tech, scen, risk, bt, news, analyze(f, dcf))
+        reasons, risks = explain(o, tech, scen, risk, bt, news, analyze(f, dcf), q)
         deals.append(
             Deal(
                 ticker=t,
@@ -363,6 +401,10 @@ def build_deals(
                     {"name": x.name, "status": x.status.value, "detail": x.detail}
                     for x in analyze(f, dcf).tests
                 ],
+                piotroski=q.piotroski.score,
+                piotroski_criteria=[asdict(c) for c in q.piotroski.criteria],
+                altman_z=q.altman.z,
+                altman_zone=q.altman.zone,
             )
         )
     deals.sort(key=lambda d: -d.score)

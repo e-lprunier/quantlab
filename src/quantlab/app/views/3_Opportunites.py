@@ -10,6 +10,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
+from quantlab.app.components import ZONE_ICON, render_quality
 from quantlab.buffett import DCFParams
 from quantlab.buffett.provider import fetch_fundamentals
 from quantlab.indicators import bollinger, macd, rsi, sma
@@ -99,6 +100,16 @@ def to_frame(rows) -> pd.DataFrame:
                 "Potentiel": num(o.upside, "+.0%"),
                 "RSI": "n/d" if t is None else num(t.rsi, ".0f"),
                 "Tendance": "n/d" if t is None else ("↗" if t.above_ma200 else "↘"),
+                "Piotroski": (
+                    "n/d"
+                    if o.quality is None or o.quality.piotroski.score is None
+                    else f"{o.quality.piotroski.score}/9"
+                ),
+                "Altman": (
+                    "n/d"
+                    if o.quality is None or math.isnan(o.quality.altman.z)
+                    else f"{ZONE_ICON[o.quality.altman.zone]} {o.quality.altman.z:.1f}"
+                ),
                 "Commentaire": o.reason + (" · données incomplètes" if o.data_gaps else ""),
             }
         )
@@ -349,6 +360,8 @@ if detailed:
         else:
             st.caption("Historique trop court pour l'analyse technique (moins de 200 séances).")
         st.caption(f"Prix d'achat max : {money(pick.buy_price, pick.currency)}")
+    if pick.quality is not None and pick.fundamental_score is not None:
+        render_quality(pick.quality)
 else:
     st.caption("Cours indisponibles : pas d'analyse technique pour ce scan.")
 

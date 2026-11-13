@@ -10,6 +10,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from quantlab.app.components import ZONE_ICON, piotroski_lines
 from quantlab.deals import WEIGHTS, DealsResult, build_deals
 from quantlab.deals.engine import PARIS
 from quantlab.opportunities import UNIVERSES
@@ -160,6 +161,22 @@ def deal_card(d) -> None:
                     st.caption("Historique trop court.")
                 st.markdown("**Tests Buffett**")
                 st.markdown("\n".join(f"- {t['name']} : {t['status']}" for t in d.tests))
+            if d.piotroski_criteria or d.altman_zone != "n/d":
+                q1, q2 = st.columns(2)
+                with q1:
+                    p = "n/d" if d.piotroski is None else f"{d.piotroski}/9"
+                    st.markdown(f"**Santé financière : Piotroski {p}**")
+                    st.markdown(piotroski_lines(d.piotroski_criteria))
+                with q2:
+                    z = "n/d" if math.isnan(d.altman_z) else f"{d.altman_z:.2f}"
+                    st.markdown(
+                        f"**Risque de faillite : Altman {z}** "
+                        f"({ZONE_ICON.get(d.altman_zone, '⚪')} zone {d.altman_zone.lower()})"
+                    )
+                    st.caption(
+                        "> 2,99 zone sûre · 1,81 à 2,99 zone grise · < 1,81 zone de détresse. "
+                        "Peu fiable pour les services aux collectivités, télécoms et distributeurs."
+                    )
             if d.headlines:
                 st.markdown("**📰 Actualités des 7 derniers jours**")
                 tone = {1: "🟢", 0: "⚪", -1: "🔴"}
@@ -231,10 +248,13 @@ with st.expander("🧠 Comment est calculé le score ?"):
     st.markdown(
         f"""
 1. **Filtre Buffett** : seules les entreprises qui passent les 3 tests (bénéfices, cash, dette)
-   et se paient sous leur vraie valeur estimée sont gardées. Prix d'achat max = vraie valeur
-   moins 30 % de marge de sécurité.
-2. **Score /100** = {WEIGHTS["Buffett"]:.0%} Buffett + {WEIGHTS["Technique"]:.0%} technique +
-   {WEIGHTS["Scénarios"]:.0%} scénarios + {WEIGHTS["Actualités"]:.0%} actualités.
+   et se paient sous leur vraie valeur estimée sont gardées (et Piotroski supérieur à 2/9).
+   Prix d'achat max = vraie valeur moins 30 % de marge de sécurité.
+2. **Score /100** = {WEIGHTS["Buffett"]:.0%} Buffett + {WEIGHTS["Qualité"]:.0%} qualité +
+   {WEIGHTS["Technique"]:.0%} technique + {WEIGHTS["Scénarios"]:.0%} scénarios +
+   {WEIGHTS["Actualités"]:.0%} actualités.
+   - *Qualité* : score de Piotroski (9 critères : la santé financière s'améliore-t-elle ?) et
+     score d'Altman (risque de faillite). Un Piotroski de 2/9 ou moins écarte l'action.
    - *Technique* : tendance (moyennes 50/200 j, momentum 12-1), MACD, RSI, Bollinger,
      stochastique, volume (voir la page Opportunités).
    - *Scénarios* : 2 000 avenirs simulés à partir des 5 dernières années de l'action (bootstrap par

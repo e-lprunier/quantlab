@@ -18,6 +18,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--universe", default=DEFAULT_UNIVERSE, choices=list(UNIVERSES))
     p.add_argument("--out", default="data/deals/latest.json")
+    p.add_argument("--history-dir", default="", help="Dossier où garder une copie datée")
     args = p.parse_args()
 
     result = build_deals(
@@ -26,6 +27,10 @@ def main() -> None:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(result.to_json(), encoding="utf-8")
+    if args.history_dir:
+        hist = Path(args.history_dir)
+        hist.mkdir(parents=True, exist_ok=True)
+        (hist / f"{result.date}.json").write_text(result.to_json(), encoding="utf-8")
     n, a, u = len(result.deals), result.analysed, result.universe_size
     print(f"{n} candidates, {a}/{u} analysées -> {out}")
 

@@ -4,13 +4,14 @@ Fondamentaux = « quoi acheter » : 3 tests + vraie valeur, et un prix d'achat m
 = vraie valeur x (1 - marge de sécurité).
 Technique = « quand acheter » : tendance, momentum, timing (RSI, Bollinger, stochastique), volume.
 
-Score global = poids x score Buffett + (1 - poids) x score technique.
+Qualité = Piotroski (santé financière qui s'améliore) + Altman (risque de faillite).
+Score global = poids x (70 % Buffett + 30 % qualité) + (1 - poids) x score technique.
 
 Catégories (décidées par les fondamentaux, qui restent le filtre principal) :
 - OPPORTUNITÉ : tests OK et cours <= prix d'achat max ;
 - À SURVEILLER : tests OK, cours entre le prix d'achat max et la vraie valeur ;
 - TROP CHÈRE : tests OK mais cours au-dessus de la vraie valeur ;
-- ÉCARTÉE : un test raté ou valeur nulle/négative ;
+- ÉCARTÉE : un test raté, valeur nulle/négative, ou Piotroski <= 2/9 ;
 - NON APPLICABLE : banques et assurances (seul le score technique est calculé).
 
 Outil de tri pour savoir quoi étudier, pas un conseil en investissement.
@@ -28,6 +29,9 @@ import pandas as pd
 
 from quantlab.buffett import DCFParams, Fundamentals, Report, Status, analyze
 from quantlab.indicators import TechnicalReport, technical_report
+from quantlab.quality import QualityReport, quality_report
+
+PIOTROSKI_REJECT = 2  # F-score <= 2/9 : santé financière en nette dégradation
 
 
 class Category(str, Enum):
@@ -53,6 +57,7 @@ class Opportunity:
     global_score: float
     reason: str
     data_gaps: bool
+    quality: QualityReport | None = None
 
     @property
     def tech_score(self) -> int | None:
@@ -66,7 +71,7 @@ def buy_price(intrinsic_value: float, margin: float) -> float:
     return intrinsic_value * (1.0 - margin)
 
 
-def global_score(fundamental: int | None, tech: int | None, weight: float) -> float:
+def global_score(fundamental: float | None, tech: int | None, weight: float) -> float:
     """Moyenne pondérée ; si une partie manque, l'autre seule (NaN si les deux manquent)."""
     if fundamental is None and tech is None:
         return math.nan
@@ -77,11 +82,19 @@ def global_score(fundamental: int | None, tech: int | None, weight: float) -> fl
     return weight * fundamental + (1 - weight) * tech
 
 
+def fundamental_part(buffett: int | None, quality: QualityReport | None) -> float | None:
+    """Partie fondamentale du score : 70 % Buffett, 30 % qualité (Piotroski + Altman)."""
+    if buffett is None:
+        return None
+    return float(buffett) if quality is None else 0.7 * buffett + 0.3 * quality.score
+
+
 def classify(
     report: Report,
     margin: float = 0.30,
     tech: TechnicalReport | None = None,
     weight: float = 0.6,
+    quality: QualityReport | None = None,
 ) -> Opportunity:
     bp = buy_price(report.intrinsic_value, margin)
     iv = report.intrinsic_value
@@ -94,6 +107,13 @@ def classify(
     elif any(t.status == Status.FAIL for t in report.tests):
         failed = ", ".join(t.name for t in report.tests if t.status == Status.FAIL)
         cat, reason = Category.REJECTED, f"Test(s) raté(s) : {failed}"
+    elif (
+        quality is not None
+        and quality.piotroski.score is not None
+        and quality.piotroski.score <= PIOTROSKI_REJECT
+    ):
+        cat = Category.REJECTED
+        reason = f"Santé financière en nette dégradation (Piotroski {quality.piotroski.score}/9)"
     elif math.isnan(iv) or iv <= 0:
         cat, reason = Category.REJECTED, "Valeur Buffett nulle ou négative"
     elif report.price <= bp:
@@ -111,6 +131,16 @@ def classify(
         reason += f" · à surveiller : {', '.join(warned)}"
     if tech is not None and not tech.above_ma200 and cat == Category.OPPORTUNITY:
         reason += " · tendance baissière (sous la moyenne 200 j)"
+    if (
+        quality is not None
+        and quality.altman.zone == "Détresse"
+        and cat
+        in (
+            Category.OPPORTUNITY,
+            Category.WATCH,
+        )
+    ):
+        reason += " · Altman en zone de détresse"
 
     return Opportunity(
         ticker=report.ticker,
@@ -123,9 +153,12 @@ def classify(
         upside=upside,
         fundamental_score=fund,
         tech=tech,
-        global_score=global_score(fund, None if tech is None else tech.score, weight),
+        global_score=global_score(
+            fundamental_part(fund, quality), None if tech is None else tech.score, weight
+        ),
         reason=reason,
         data_gaps=gaps,
+        quality=quality,
     )
 
 
@@ -173,7 +206,7 @@ def screen(
     """Analyse + classement : catégorie, puis score global décroissant."""
     order = list(Category)
     out = [
-        classify(analyze(f, dcf), margin, tech_for(ohlcv, t), weight)
+        classify(analyze(f, dcf), margin, tech_for(ohlcv, t), weight, quality_report(f))
         for t, f in fundamentals.items()
     ]
     out.sort(

@@ -27,12 +27,12 @@ jobs:
       - name: Installer quantlab
         run: pip install -e ".[app]"
       - name: Calculer les bonnes affaires
-        run: python -m quantlab.deals --out data/deals/latest.json
+        run: python -m quantlab.deals --out data/deals/latest.json --history-dir data/deals/history
       - name: Enregistrer le résultat
         run: |
           git config user.name "quantlab-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/deals/latest.json
+          git add data/deals
           if git diff --cached --quiet; then
             echo "Aucun changement."
           else

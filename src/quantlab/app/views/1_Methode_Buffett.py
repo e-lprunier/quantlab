@@ -7,8 +7,10 @@ import math
 import plotly.graph_objects as go
 import streamlit as st
 
+from quantlab.app.components import render_quality
 from quantlab.buffett import DCFParams, Report, Status, analyze
 from quantlab.buffett.provider import DataUnavailable, fetch_fundamentals, search_companies
+from quantlab.quality import quality_report
 
 st.set_page_config(page_title="Méthode Buffett · quantlab", page_icon="🧮", layout="wide")
 
@@ -194,5 +196,7 @@ if q:
                 ),
             )
         )
+        if "financial" not in fundamentals.sector.lower():
+            render_quality(quality_report(fundamentals))
 else:
     st.info("Saisis le nom d'une entreprise pour lancer l'analyse.")

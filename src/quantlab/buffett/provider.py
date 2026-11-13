@@ -160,4 +160,18 @@ def fetch_fundamentals(ticker: str, ticker_factory: Callable | None = None) -> F
         sector=info.get("sector", "") or "",
         fx_note=fx_note,
         website=info.get("website", "") or "",
+        revenue=align(_row(inc, ["Total Revenue", "Operating Revenue"])),
+        gross_profit=align(_row(inc, ["Gross Profit"])),
+        operating_cash_flow=align(
+            _row(cf, ["Operating Cash Flow", "Cash Flow From Continuing Operating Activities"])
+        ),
+        total_assets=align(_row(bs, ["Total Assets"])),
+        current_assets=align(_row(bs, ["Current Assets"])),
+        current_liabilities=align(_row(bs, ["Current Liabilities"])),
+        long_term_debt=align(
+            _row(bs, ["Long Term Debt", "Long Term Debt And Capital Lease Obligation"])
+        ),
+        shares_issued=align(_row(bs, ["Ordinary Shares Number", "Share Issued"])),
+        retained_earnings=bs_val(["Retained Earnings"]),
+        total_liabilities=bs_val(["Total Liabilities Net Minority Interest", "Total Liabilities"]),
     )
