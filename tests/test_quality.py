@@ -184,3 +184,14 @@ def test_provider_maps_extra_statement_rows():
     assert f.total_assets == [60e9, 62e9] and f.gross_profit == [16e9, 19e9]
     assert f.retained_earnings == 15e9 and f.total_liabilities == 37e9
     assert piotroski(f).available == 9
+
+
+def test_altman_alert_only_when_piotroski_is_weak():
+    weak = quality_report(company(False, market_cap=5e9, retained_earnings=-10e9))
+    assert weak.altman.zone == "Détresse" and weak.piotroski.score <= 4 and weak.altman_alert
+    healthy_but_low_z = quality_report(
+        company(True, market_cap=1e9, retained_earnings=-20e9, current_assets=[10e9, 10e9])
+    )
+    assert healthy_but_low_z.altman.zone == "Détresse"
+    assert healthy_but_low_z.piotroski.score >= 7 and not healthy_but_low_z.altman_alert
+    assert healthy_but_low_z.score == pytest.approx(healthy_but_low_z.piotroski.score / 9 * 100)

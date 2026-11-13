@@ -2,7 +2,7 @@
 
 Pour chaque action de l'univers (éligible PEA) :
 1. Méthode Buffett : 3 tests + vraie valeur + prix d'achat max (filtre principal).
-1 bis. Qualité : score de Piotroski (santé qui s'améliore) et d'Altman (risque de faillite).
+1 bis. Qualité : score de Piotroski (santé qui s'améliore) ; Altman (faillite) à titre indicatif.
 2. Analyse technique : tendance, momentum, MACD, RSI, Bollinger, stochastique, volume.
 3. Scénarios : bootstrap par blocs des rendements de l'action -> fourchette de prix à 6 mois et
    1 an, probabilité de gain, risque de baisse de 20 %.
@@ -10,7 +10,7 @@ Pour chaque action de l'univers (éligible PEA) :
 5. Risque : volatilité, pire baisse, bêta vs Euro Stoxx 50, Sharpe, rendement du cash (FCF).
 6. Actualités : titres Google News des 7 derniers jours et leur ton.
 
-Score bonne affaire /100 = 35 % Buffett + 15 % qualité (Piotroski + Altman) + 20 % technique
+Score bonne affaire /100 = 35 % Buffett + 15 % qualité (Piotroski) + 20 % technique
 + 20 % scénarios + 10 % actualités.
 Seules les actions qui passent les tests Buffett et se paient sous leur vraie valeur sont gardées.
 Ce sont des pistes à étudier, pas des conseils en investissement.
@@ -90,6 +90,7 @@ class Deal:
     piotroski_criteria: list[dict] = field(default_factory=list)
     altman_z: float = math.nan
     altman_zone: str = "n/d"
+    altman_partial: bool = False
 
 
 @dataclass
@@ -198,10 +199,10 @@ def explain(
         z = quality.altman
         if z.zone == "Sûre":
             reasons.append(f"Risque de faillite faible (Altman Z = {z.z:.1f}, zone sûre).")
-        elif z.zone == "Détresse":
+        elif quality.altman_alert:
             risks.append(
-                f"Altman Z = {z.z:.1f} (zone de détresse). Peu fiable pour les services aux "
-                "collectivités, télécoms et distributeurs, mais à vérifier."
+                f"Altman Z = {z.z:.1f} (zone de détresse) et santé financière faible : "
+                "risque financier à vérifier de près."
             )
     if o.category == Category.OPPORTUNITY:
         reasons.append(
@@ -405,6 +406,7 @@ def build_deals(
                 piotroski_criteria=[asdict(c) for c in q.piotroski.criteria],
                 altman_z=q.altman.z,
                 altman_zone=q.altman.zone,
+                altman_partial=q.altman.partial,
             )
         )
     deals.sort(key=lambda d: -d.score)

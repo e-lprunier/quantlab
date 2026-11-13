@@ -89,9 +89,7 @@ def make_strategy(
             "min_variance", int(p["lookback"]), int(p["step"]), p["shrinkage"], p["max_weight"]
         )
     if name == "Risk parity":
-        return OptimizedPortfolio(
-            "risk_parity", int(p["lookback"]), int(p["step"]), p["shrinkage"]
-        )
+        return OptimizedPortfolio("risk_parity", int(p["lookback"]), int(p["step"]), p["shrinkage"])
     if name == "Max Sharpe":
         return OptimizedPortfolio(
             "max_sharpe", int(p["lookback"]), int(p["step"]), p["shrinkage"], p["max_weight"]

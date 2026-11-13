@@ -65,7 +65,10 @@ Utilisable aussi en code : `from quantlab.buffett import analyze` et
   et distributeurs.
 
 Affichés dans les onglets Méthode Buffett, Opportunités et quantlab tool. Un Piotroski de 2/9 ou
-moins écarte l'action ; une zone de détresse Altman est signalée comme point de vigilance.
+moins écarte l'action. Sur les données réelles, la plupart des grandes valeurs européennes
+(services aux collectivités, BTP, télécoms, distribution) tombent sous 1,81 avec Altman : il est
+donc affiché à titre indicatif, ne compte pas dans le score et n'alerte que s'il confirme un
+Piotroski de 4/9 ou moins.
 
 ### Onglet « quantlab tool » (bonnes affaires du jour)
 
@@ -76,7 +79,7 @@ plus tard ce que sont devenues les recommandations) ; la page l'affiche instanta
 visite du jour, 1 à 3 minutes, et garde le résultat pour la journée).
 
 Pour chaque action éligible PEA : filtre Buffett (3 tests + sous la vraie valeur), puis
-**score /100 = 35 % Buffett + 15 % qualité (Piotroski + Altman) + 20 % technique + 20 % scénarios + 10 % actualités**. La page affiche
+**score /100 = 35 % Buffett + 15 % qualité (Piotroski) + 20 % technique + 20 % scénarios + 10 % actualités**. La page affiche
 les actions au-dessus d'un seuil (60 par défaut) avec logo, cours, prix d'achat max, prix médian
 des scénarios à 1 an (et sa fourchette), les raisons d'acheter maintenant, les points de vigilance,
 un backtest « suivre la tendance vs garder », les mesures de risque (volatilité, pire baisse, bêta,

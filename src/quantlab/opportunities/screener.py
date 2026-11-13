@@ -4,7 +4,8 @@ Fondamentaux = « quoi acheter » : 3 tests + vraie valeur, et un prix d'achat m
 = vraie valeur x (1 - marge de sécurité).
 Technique = « quand acheter » : tendance, momentum, timing (RSI, Bollinger, stochastique), volume.
 
-Qualité = Piotroski (santé financière qui s'améliore) + Altman (risque de faillite).
+Qualité = Piotroski (santé financière qui s'améliore) ; Altman (risque de faillite) n'alerte
+que s'il confirme un Piotroski faible.
 Score global = poids x (70 % Buffett + 30 % qualité) + (1 - poids) x score technique.
 
 Catégories (décidées par les fondamentaux, qui restent le filtre principal) :
@@ -133,14 +134,10 @@ def classify(
         reason += " · tendance baissière (sous la moyenne 200 j)"
     if (
         quality is not None
-        and quality.altman.zone == "Détresse"
-        and cat
-        in (
-            Category.OPPORTUNITY,
-            Category.WATCH,
-        )
+        and quality.altman_alert
+        and cat in (Category.OPPORTUNITY, Category.WATCH)
     ):
-        reason += " · Altman en zone de détresse"
+        reason += " · Altman en zone de détresse et Piotroski faible"
 
     return Opportunity(
         ticker=report.ticker,

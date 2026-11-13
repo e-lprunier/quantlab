@@ -12,7 +12,10 @@ Altman (1968) : Z = 1,2 X1 + 1,4 X2 + 3,3 X3 + 0,6 X4 + 1,0 X5
   X4 capitalisation / dettes totales, X5 chiffre d'affaires / actif.
   > 2,99 zone sûre, 1,81-2,99 zone grise, < 1,81 zone de détresse (risque de faillite).
   Conçu pour les entreprises industrielles : souvent bas pour les services aux collectivités,
-  télécoms ou distributeurs (beaucoup d'actifs et de dettes) sans que ce soit alarmant.
+  BTP, télécoms ou distributeurs (beaucoup d'actifs et de dettes) sans que ce soit alarmant, et
+  Yahoo Finance ne fournit pas toujours les bénéfices accumulés des sociétés européennes.
+  Il est donc affiché à titre indicatif : il ne compte pas dans le score qualité et n'alerte que
+  s'il confirme un Piotroski faible (voir `QualityReport.altman_alert`).
 """
 
 from __future__ import annotations
@@ -23,7 +26,7 @@ from dataclasses import dataclass, field
 from quantlab.buffett import Fundamentals
 
 ALTMAN_SAFE, ALTMAN_DISTRESS = 2.99, 1.81
-QUALITY_WEIGHTS = {"Piotroski": 0.7, "Altman": 0.3}
+ALTMAN_ALERT_MAX_PIOTROSKI = 4  # Altman n'alerte que si Piotroski <= 4/9
 
 
 def _ok(*xs: float) -> bool:
@@ -85,11 +88,15 @@ class QualityReport:
 
     @property
     def score(self) -> float:
-        """Score qualité /100 : 70 % Piotroski, 30 % zone d'Altman (50 si inconnu)."""
+        """Score qualité /100 = Piotroski ramené sur 100 (50 si données insuffisantes)."""
         p = self.piotroski.score
-        p_pts = 50.0 if p is None else p / 9 * 100
-        a_pts = {"Sûre": 100.0, "Grise": 50.0, "Détresse": 0.0}.get(self.altman.zone, 50.0)
-        return QUALITY_WEIGHTS["Piotroski"] * p_pts + QUALITY_WEIGHTS["Altman"] * a_pts
+        return 50.0 if p is None else p / 9 * 100
+
+    @property
+    def altman_alert(self) -> bool:
+        """Zone de détresse d'Altman confirmée par un Piotroski faible."""
+        p = self.piotroski.score
+        return self.altman.zone == "Détresse" and p is not None and p <= ALTMAN_ALERT_MAX_PIOTROSKI
 
 
 def piotroski(f: Fundamentals) -> PiotroskiResult:

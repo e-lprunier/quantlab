@@ -107,18 +107,26 @@ for name in chosen:
             params["quantile"] = st.slider("Part d'actifs achetés", 0.1, 1.0, 0.3, key=f"{name}_q")
         elif name in ("Variance minimale", "Risk parity", "Max Sharpe", "Black-Litterman"):
             params["lookback"] = st.number_input("Fenêtre (jours)", 60, 750, 252, key=f"{name}_lb")
-            params["step"] = st.number_input("Ré-optimisation (jours)", 5, 126, 21, key=f"{name}_st")
+            params["step"] = st.number_input(
+                "Ré-optimisation (jours)", 5, 126, 21, key=f"{name}_st"
+            )
             if name != "Risk parity":
                 cap = st.slider("Poids max par actif (%)", 10, 100, 100, 5, key=f"{name}_cap")
                 params["max_weight"] = None if cap == 100 else cap / 100
             if name == "Black-Litterman":
                 params["tau"] = st.number_input("τ (incertitude du prior)", 0.01, 0.5, 0.05, 0.01)
-                params["risk_aversion"] = st.number_input("Aversion au risque δ", 0.5, 10.0, 2.5, 0.5)
+                params["risk_aversion"] = st.number_input(
+                    "Aversion au risque δ", 0.5, 10.0, 2.5, 0.5
+                )
                 st.caption("Vues absolues (rendement annualisé). Marché supposé équi-pondéré.")
                 views_df = st.data_editor(
-                    pd.DataFrame({"asset": pd.Series(dtype="object"),
-                                  "q (%)": pd.Series(dtype="float"),
-                                  "confidence": pd.Series(dtype="float")}),
+                    pd.DataFrame(
+                        {
+                            "asset": pd.Series(dtype="object"),
+                            "q (%)": pd.Series(dtype="float"),
+                            "confidence": pd.Series(dtype="float"),
+                        }
+                    ),
                     num_rows="dynamic",
                     column_config={
                         "asset": st.column_config.SelectboxColumn(
@@ -142,7 +150,9 @@ for name in chosen:
         elif name == "Value (CSV)":
             params["publication_lag"] = st.number_input("Délai de publication (jours)", 0, 252, 63)
             params["quantile"] = st.slider("Part d'actifs achetés", 0.1, 1.0, 0.3, key="value_q")
-            upload = st.file_uploader("Scores value (CSV : date en 1re colonne, un ticker par colonne)")
+            upload = st.file_uploader(
+                "Scores value (CSV : date en 1re colonne, un ticker par colonne)"
+            )
             if upload is not None:
                 value_scores = pd.read_csv(upload, index_col=0, parse_dates=True)
     selection.append({"name": name, "params": params})
@@ -217,16 +227,25 @@ with tab_frontier:
         fd = frontier_data(prices)
         fig = go.Figure()
         fig.add_scatter(
-            x=fd["frontier"]["volatility"], y=fd["frontier"]["return"],
-            mode="lines", name="Frontière efficiente",
+            x=fd["frontier"]["volatility"],
+            y=fd["frontier"]["return"],
+            mode="lines",
+            name="Frontière efficiente",
         )
         fig.add_scatter(
-            x=fd["assets"]["volatility"], y=fd["assets"]["return"], mode="markers+text",
-            text=fd["assets"].index, textposition="top center", name="Actifs",
+            x=fd["assets"]["volatility"],
+            y=fd["assets"]["return"],
+            mode="markers+text",
+            text=fd["assets"].index,
+            textposition="top center",
+            name="Actifs",
         )
         for label, pt in fd["special"].items():
             fig.add_scatter(
-                x=[pt["volatility"]], y=[pt["return"]], mode="markers", name=label,
+                x=[pt["volatility"]],
+                y=[pt["return"]],
+                mode="markers",
+                name=label,
                 marker={"size": 12, "symbol": "diamond"},
             )
         fig.update_layout(xaxis_title="Volatilité annualisée", yaxis_title="Rendement annualisé")

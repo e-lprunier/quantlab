@@ -175,7 +175,8 @@ def deal_card(d) -> None:
                     )
                     st.caption(
                         "> 2,99 zone sûre · 1,81 à 2,99 zone grise · < 1,81 zone de détresse. "
-                        "Peu fiable pour les services aux collectivités, télécoms et distributeurs."
+                        "Indicatif : peu adapté aux services aux collectivités, BTP, télécoms et "
+                        "distributeurs."
                     )
             if d.headlines:
                 st.markdown("**📰 Actualités des 7 derniers jours**")
@@ -253,8 +254,10 @@ with st.expander("🧠 Comment est calculé le score ?"):
 2. **Score /100** = {WEIGHTS["Buffett"]:.0%} Buffett + {WEIGHTS["Qualité"]:.0%} qualité +
    {WEIGHTS["Technique"]:.0%} technique + {WEIGHTS["Scénarios"]:.0%} scénarios +
    {WEIGHTS["Actualités"]:.0%} actualités.
-   - *Qualité* : score de Piotroski (9 critères : la santé financière s'améliore-t-elle ?) et
-     score d'Altman (risque de faillite). Un Piotroski de 2/9 ou moins écarte l'action.
+   - *Qualité* : score de Piotroski (9 critères : la santé financière s'améliore-t-elle ?).
+     Un Piotroski de 2/9 ou moins écarte l'action. Le score d'Altman (risque de faillite) est
+     affiché à titre indicatif : peu adapté à beaucoup de secteurs européens, il n'alerte que
+     s'il confirme un Piotroski faible.
    - *Technique* : tendance (moyennes 50/200 j, momentum 12-1), MACD, RSI, Bollinger,
      stochastique, volume (voir la page Opportunités).
    - *Scénarios* : 2 000 avenirs simulés à partir des 5 dernières années de l'action (bootstrap par

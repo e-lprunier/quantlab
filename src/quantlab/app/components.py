@@ -41,8 +41,9 @@ def render_quality(q: QualityReport) -> None:
             "Score d'Altman (risque de faillite)",
             "n/d" if math.isnan(z.z) else f"{z.z:.2f}",
             help="> 2,99 zone sûre · 1,81 à 2,99 zone grise · < 1,81 zone de détresse. "
-            "Conçu pour l'industrie : souvent bas pour les services aux collectivités, télécoms "
-            "et distributeurs sans que ce soit alarmant.",
+            "Conçu pour l'industrie : souvent bas pour les services aux collectivités, le BTP, "
+            "les télécoms et les distributeurs sans que ce soit alarmant. Affiché à titre "
+            "indicatif, il ne compte pas dans les scores.",
         )
         st.caption(
             f"{ZONE_ICON[z.zone]} Zone {z.zone.lower()}"
@@ -52,3 +53,10 @@ def render_quality(q: QualityReport) -> None:
             st.markdown(f"- {name} : {v:.2f}")
         if z.partial:
             st.caption("Un poste manquait chez Yahoo Finance et a été compté à 0.")
+        if q.altman_alert:
+            st.warning("Zone de détresse confirmée par un Piotroski faible : risque à vérifier.")
+        elif z.zone == "Détresse":
+            st.caption(
+                "Zone de détresse mais Piotroski correct : souvent un effet du secteur "
+                "(beaucoup d'actifs et de dettes), pas forcément un danger."
+            )
