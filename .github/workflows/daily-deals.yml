@@ -1,11 +1,18 @@
 name: Bonnes affaires du jour
 
-# Calcule chaque matin de semaine les bonnes affaires PEA et enregistre le résultat
-# dans data/deals/latest.json : la page Streamlit le lit directement (affichage instantané).
+# Chaque soir de semaine, après la clôture de la Bourse de Paris (17h30) :
+#   1. calcule les bonnes affaires PEA avec les cours de clôture du jour ;
+#   2. enregistre le résultat dans data/deals/ (la page Streamlit l'affiche instantanément) ;
+#   3. envoie le récapitulatif par e-mail.
 on:
   schedule:
-    - cron: "17 5 * * 1-5" # 6h17 (heure d'hiver) / 7h17 (heure d'été) à Paris, avant l'ouverture
-  workflow_dispatch: {} # bouton « Run workflow » pour lancer à la main
+    - cron: "12 18 * * 1-5" # 19h12 à Paris en hiver, 20h12 en été (GitHub planifie en UTC)
+  workflow_dispatch: # bouton « Run workflow » pour lancer à la main
+    inputs:
+      send_email:
+        description: "Envoyer aussi l'e-mail"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -26,8 +33,26 @@ jobs:
           cache: pip
       - name: Installer quantlab
         run: pip install -e ".[app]"
-      - name: Calculer les bonnes affaires
-        run: python -m quantlab.deals --out data/deals/latest.json --history-dir data/deals/history
+
+      - name: Calculer les bonnes affaires et envoyer l'e-mail
+        env:
+          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+        run: |
+          EMAIL=""
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] \
+             || [ "${{ inputs.send_email }}" = "true" ]; then
+            if [ -n "$MAIL_USERNAME" ] && [ -n "$MAIL_PASSWORD" ]; then
+              EMAIL="--email"
+            else
+              echo "::notice::Secrets d'envoi absents : e-mail ignoré, le calcul continue."
+            fi
+          fi
+          python -m quantlab.deals \
+            --out data/deals/latest.json \
+            --history-dir data/deals/history $EMAIL
+
       - name: Enregistrer le résultat
         run: |
           git config user.name "quantlab-bot"
