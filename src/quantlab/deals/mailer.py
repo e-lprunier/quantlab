@@ -302,7 +302,8 @@ def render_html(
         Ouvrir quantlab</a>
     </td></tr>
     <tr><td style="padding:22px 14px 24px">
-      <p style="font-size:11px;color:{INK_MUTED};line-height:1.6;margin:14px 0 0;border-top:1px solid {RULE};padding-top:16px">
+      <p style="font-size:11px;color:{INK_MUTED};line-height:1.6;margin:14px 0 0;
+                border-top:1px solid {RULE};padding-top:16px">
         Score sur 100 : {methods}. Seules les entreprises qui passent les trois tests Buffett et
         se paient sous leur vraie valeur estimée sont retenues. Le prix médian à 1 an vient de
         2 000 scénarios simulés : c'est une fourchette, pas une prévision.<br><br>
