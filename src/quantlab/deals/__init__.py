@@ -2,6 +2,7 @@
 
 from quantlab.deals.engine import WEIGHTS, Deal, DealsResult, build_deals
 from quantlab.deals.mailer import (
+    APIConfig,
     MailError,
     SMTPConfig,
     render_html,
@@ -13,6 +14,7 @@ from quantlab.deals.news import NewsSummary, fetch_news
 
 __all__ = [
     "WEIGHTS",
+    "APIConfig",
     "Deal",
     "DealsResult",
     "MailError",

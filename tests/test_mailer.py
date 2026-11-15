@@ -6,16 +6,18 @@ from email.parser import BytesParser
 
 import pytest
 
-from quantlab.deals import DealsResult, MailError, SMTPConfig
+from quantlab.deals import APIConfig, DealsResult, MailError, SMTPConfig
 from quantlab.deals.engine import Deal
 from quantlab.deals.mailer import (
     DEFAULT_APP_URL,
     MAX_DEALS,
+    api_payload,
     build_message,
     render_html,
     render_text,
     select_deals,
     send_daily_email,
+    send_via_api,
     subject,
 )
 
@@ -250,8 +252,9 @@ def test_workflow_runs_in_the_evening_and_sends_mail():
     hour = int(cron.group(2))
     assert 17 <= hour <= 19, f"{hour}h UTC n'est pas une heure de soirée à Paris"
     assert "--email" in wf
-    for secret in ("MAIL_USERNAME", "MAIL_PASSWORD", "MAIL_TO"):
+    for secret in ("MAIL_API_KEY", "MAIL_FROM", "MAIL_USERNAME", "MAIL_PASSWORD", "MAIL_TO"):
         assert f"secrets.{secret}" in wf
+    assert "$MAIL_API_KEY" in wf, "l'envoi doit s'activer avec la seule clé d'API"
     assert "password" not in wf.lower().replace("mail_password", "")
 
 
@@ -336,3 +339,118 @@ def test_connect_builds_starttls_session(monkeypatch):
     )
     mailer.connect("smtp.test", 465, use_ssl=True)
     assert ssl_steps == [(465, True)]
+
+
+# ----------------------------------------------------------------------------- envoi HTTPS
+
+
+API = APIConfig("clef-secrete", "moi@gmail.com", ("moi@exemple.fr", "autre@exemple.fr"))
+
+
+class FakeResponse:
+    def __init__(self, status_code=201, body=None, text=""):
+        self.status_code = status_code
+        self._body = body
+        self.text = text
+
+    def json(self):
+        if self._body is None:
+            raise ValueError("pas de JSON")
+        return self._body
+
+
+def test_api_config_from_env_and_fallback():
+    assert APIConfig.from_env({"MAIL_USERNAME": "a@x.fr"}) is None  # pas de clé : SMTP
+    cfg = APIConfig.from_env(
+        {"MAIL_API_KEY": " k ", "MAIL_FROM": "envoi@x.fr", "MAIL_TO": "un@y.fr, deux@z.fr"}
+    )
+    assert cfg.api_key == "k" and cfg.sender == "envoi@x.fr"
+    assert cfg.recipients == ("un@y.fr", "deux@z.fr") and cfg.endpoint.startswith("https://")
+    # À défaut de MAIL_FROM, l'adresse SMTP sert d'expéditeur et de destinataire.
+    solo = APIConfig.from_env({"MAIL_API_KEY": "k", "MAIL_USERNAME": "a@x.fr"})
+    assert solo.sender == "a@x.fr" and solo.recipients == ("a@x.fr",)
+    with pytest.raises(MailError, match="MAIL_FROM"):
+        APIConfig.from_env({"MAIL_API_KEY": "k"})
+
+
+def test_api_payload_carries_both_formats():
+    payload = api_payload(result([deal()]), API, 60, DEFAULT_APP_URL)
+    assert payload["sender"] == {"email": "moi@gmail.com", "name": "quantlab"}
+    assert payload["to"] == [{"email": "moi@exemple.fr"}, {"email": "autre@exemple.fr"}]
+    assert "Veolia" in payload["subject"]
+    assert payload["htmlContent"].lstrip().startswith("<!doctype html>")
+    assert "BONNES AFFAIRES" in payload["textContent"]
+
+
+def test_api_send_sets_key_header_and_reports():
+    seen = {}
+
+    def post(url, json=None, headers=None, timeout=None):
+        seen.update(url=url, json=json, headers=headers)
+        return FakeResponse(201, {"messageId": "abc"})
+
+    out = send_via_api(result([deal()]), API, 60, post=post)
+    assert seen["headers"]["api-key"] == "clef-secrete"
+    assert seen["url"].startswith("https://")
+    assert "moi@exemple.fr" in out and "1 action" in out
+
+
+@pytest.mark.parametrize(
+    "code,body,expected",
+    [
+        (401, {"message": "Key not found"}, "Clé d'API refusée"),
+        (403, {"message": "forbidden"}, "Clé d'API refusée"),
+        (400, {"message": "Sender not valid"}, "n'est pas encore validée"),
+        (500, None, "Envoi refusé par le service"),
+    ],
+)
+def test_api_errors_are_explained(code, body, expected):
+    def post(url, json=None, headers=None, timeout=None):
+        return FakeResponse(code, body, text="détail brut")
+
+    with pytest.raises(MailError, match=expected):
+        send_via_api(result([deal()]), API, 60, post=post)
+
+
+def test_api_never_leaks_the_key_in_errors():
+    def post(url, json=None, headers=None, timeout=None):
+        return FakeResponse(401, {"message": "Key not found"})
+
+    with pytest.raises(MailError) as exc:
+        send_via_api(result([deal()]), API, 60, post=post)
+    assert "clef-secrete" not in str(exc.value)
+
+    def boom(url, json=None, headers=None, timeout=None):
+        raise ConnectionError("clef-secrete leaked in transport error")
+
+    with pytest.raises(MailError) as exc2:
+        send_via_api(result([deal()]), API, 60, post=boom)
+    assert "clef-secrete" not in str(exc2.value) and "injoignable" in str(exc2.value)
+
+
+def test_send_daily_email_prefers_the_api(monkeypatch):
+    monkeypatch.setenv("MAIL_API_KEY", "k")
+    monkeypatch.setenv("MAIL_FROM", "envoi@x.fr")
+    monkeypatch.setenv("MAIL_TO", "moi@y.fr")
+    FakeSMTP.instances.clear()
+    logs = []
+    out = send_daily_email(
+        result([deal()]),
+        None,
+        60,
+        post=lambda url, json=None, headers=None, timeout=None: FakeResponse(201, {}),
+        smtp_factory=FakeSMTP,
+        on_log=logs.append,
+    )
+    assert "moi@y.fr" in out and FakeSMTP.instances == []
+    assert any("API HTTPS" in line for line in logs)
+
+
+def test_send_daily_email_uses_smtp_without_api_key(monkeypatch):
+    monkeypatch.delenv("MAIL_API_KEY", raising=False)
+    monkeypatch.setenv("MAIL_USERNAME", "me@gmail.com")
+    monkeypatch.setenv("MAIL_PASSWORD", "pwd")
+    monkeypatch.setenv("MAIL_TO", "moi@y.fr")
+    FakeSMTP.instances.clear()
+    out = send_daily_email(result([deal()]), None, 60, smtp_factory=FakeSMTP)
+    assert FakeSMTP.instances and "E-mail envoyé" in out

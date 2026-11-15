@@ -25,6 +25,7 @@ from typing import Callable
 
 from quantlab.deals.engine import WEIGHTS, Deal, DealsResult
 
+DEFAULT_API_URL = "https://api.brevo.com/v3/smtp/email"  # Brevo : 300 envois/jour gratuits
 DEFAULT_THRESHOLD = 60.0
 DEFAULT_APP_URL = "https://quantlab-ds.streamlit.app/quantlab-tool"
 MAX_DEALS = 8  # au-delà, le message devient trop long : les autres sont listés en une ligne
@@ -95,6 +96,92 @@ class SMTPConfig:
             recipients=tuple(to),
             use_ssl=port != 587,
         )
+
+
+@dataclass(frozen=True)
+class APIConfig:
+    """Envoi par API HTTPS. GitHub Actions bloque le SMTP sortant, pas le port 443."""
+
+    api_key: str
+    sender: str
+    recipients: tuple[str, ...]
+    endpoint: str = DEFAULT_API_URL
+    sender_name: str = "quantlab"
+
+    @classmethod
+    def from_env(cls, env: dict[str, str] | None = None) -> APIConfig | None:
+        """Renvoie None si aucune clé d'API n'est configurée (on retombe sur le SMTP)."""
+        env = os.environ if env is None else env
+        key = (env.get("MAIL_API_KEY") or "").strip()
+        if not key:
+            return None
+        sender = (env.get("MAIL_FROM") or env.get("MAIL_USERNAME") or "").strip()
+        to = [x.strip() for x in (env.get("MAIL_TO") or sender).split(",") if x.strip()]
+        if not sender or not to:
+            raise MailError(
+                "Avec MAIL_API_KEY, il faut aussi MAIL_FROM (l'adresse d'envoi validée chez le "
+                "fournisseur) et MAIL_TO (le ou les destinataires)."
+            )
+        return cls(
+            api_key=key,
+            sender=sender,
+            recipients=tuple(to),
+            endpoint=(env.get("MAIL_API_URL") or DEFAULT_API_URL).strip(),
+        )
+
+
+def api_payload(result: DealsResult, cfg: APIConfig, threshold: float, app_url: str) -> dict:
+    deals = select_deals(result, threshold)
+    return {
+        "sender": {"email": cfg.sender, "name": cfg.sender_name},
+        "to": [{"email": r} for r in cfg.recipients],
+        "subject": subject(result, deals),
+        "htmlContent": render_html(result, threshold, app_url),
+        "textContent": render_text(result, threshold, app_url),
+    }
+
+
+def send_via_api(
+    result: DealsResult,
+    cfg: APIConfig,
+    threshold: float = DEFAULT_THRESHOLD,
+    app_url: str = DEFAULT_APP_URL,
+    post: Callable | None = None,
+) -> str:
+    """Envoi par API HTTPS. La clé n'apparaît jamais dans les messages d'erreur."""
+    payload = api_payload(result, cfg, threshold, app_url)
+    headers = {
+        "api-key": cfg.api_key,
+        "accept": "application/json",
+        "content-type": "application/json",
+    }
+    if post is None:
+        import requests
+
+        post = requests.post
+    try:
+        response = post(cfg.endpoint, json=payload, headers=headers, timeout=30)
+    except Exception as exc:  # noqa: BLE001
+        raise MailError(f"Service d'envoi injoignable : {type(exc).__name__}.") from exc
+
+    code = getattr(response, "status_code", 0)
+    if code in (200, 201, 202):
+        kept = len(select_deals(result, threshold))
+        return f"E-mail envoyé à {', '.join(cfg.recipients)} ({kept} action(s))."
+    detail = ""
+    try:
+        body = response.json()
+        detail = str(body.get("message") or body)[:200]
+    except Exception:  # noqa: BLE001
+        detail = str(getattr(response, "text", ""))[:200]
+    if code in (401, 403):
+        raise MailError(f"Clé d'API refusée par le service d'envoi ({code}). {detail}")
+    if code == 400:
+        raise MailError(
+            "Envoi refusé (400). Le plus souvent, l'adresse d'envoi (MAIL_FROM) n'est pas encore "
+            f"validée chez le fournisseur. {detail}"
+        )
+    raise MailError(f"Envoi refusé par le service ({code}). {detail}")
 
 
 # ----------------------------------------------------------------------------- mise en forme
@@ -365,19 +452,31 @@ def auth_error_message(exc: smtplib.SMTPAuthenticationError) -> str:
 
 def send_daily_email(
     result: DealsResult,
-    cfg: SMTPConfig | None = None,
+    cfg: SMTPConfig | APIConfig | None = None,
     threshold: float = DEFAULT_THRESHOLD,
     app_url: str = DEFAULT_APP_URL,
     smtp_factory: Callable | None = None,
     on_log: Callable[[str], None] | None = None,
+    post: Callable | None = None,
 ) -> str:
     """Envoie le message et renvoie une ligne de compte rendu.
+
+    Deux chemins : une API HTTPS si MAIL_API_KEY est configurée (seule option quand l'hébergeur
+    bloque le SMTP sortant, ce que fait GitHub Actions), sinon le SMTP classique.
 
     Certains hébergeurs bloquent un port SMTP mais pas l'autre : on essaie le port configuré,
     puis l'autre mode (465 en TLS direct, 587 en STARTTLS). Un refus d'identifiants arrête tout
     de suite, puisque réessayer ne changerait rien.
     """
-    cfg = cfg or SMTPConfig.from_env()
+    if isinstance(cfg, APIConfig):
+        return send_via_api(result, cfg, threshold, app_url, post=post)
+    if cfg is None:
+        api = APIConfig.from_env()
+        if api is not None:
+            if on_log:
+                on_log(f"Envoi via l'API HTTPS ({api.endpoint})…")
+            return send_via_api(result, api, threshold, app_url, post=post)
+        cfg = SMTPConfig.from_env()
     msg = build_message(result, cfg, threshold, app_url)
     failures: list[str] = []
 

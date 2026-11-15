@@ -140,6 +140,25 @@ moins écarte l'action. Sur les données réelles, la plupart des grandes valeur
 donc affiché à titre indicatif, ne compte pas dans le score et n'alerte que s'il confirme un
 Piotroski de 4/9 ou moins.
 
+### Envoi par e-mail (`quantlab.deals.mailer`)
+
+Chaque soir de semaine, après la clôture, la tâche GitHub envoie le récapitulatif (HTML + texte
+brut, mêmes informations que l'onglet). **GitHub Actions bloque le SMTP sortant** : l'envoi passe
+donc par une API HTTPS (Brevo par défaut, 300 messages/jour gratuits). Le SMTP reste disponible
+pour un lancement depuis un poste local, avec bascule automatique 465 ↔ 587.
+
+Secrets GitHub (Settings → Secrets and variables → Actions) :
+
+| Secret | Rôle |
+|---|---|
+| `MAIL_API_KEY` | clé d'API du service d'envoi (active le mode HTTPS) |
+| `MAIL_FROM` | adresse d'expédition, validée chez le fournisseur |
+| `MAIL_TO` | destinataire(s), séparés par des virgules |
+| `MAIL_USERNAME` / `MAIL_PASSWORD` | identifiants SMTP, pour un envoi hors GitHub |
+
+`MAIL_API_URL` permet de viser un autre fournisseur compatible. La clé n'apparaît jamais dans les
+journaux ni dans les messages d'erreur.
+
 ### Onglet « quantlab tool » (bonnes affaires du jour)
 
 L'onglet qui combine tout. Chaque matin de semaine, une tâche GitHub Actions

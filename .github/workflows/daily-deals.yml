@@ -36,6 +36,10 @@ jobs:
 
       - name: Calculer les bonnes affaires et envoyer l'e-mail
         env:
+          # GitHub Actions bloque le SMTP sortant : l'envoi passe par une API HTTPS (MAIL_API_KEY).
+          # Les variables SMTP restent utiles pour un lancement depuis un poste local.
+          MAIL_API_KEY: ${{ secrets.MAIL_API_KEY }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
           MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
           MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
@@ -43,7 +47,7 @@ jobs:
           EMAIL=""
           if [ "${{ github.event_name }}" != "workflow_dispatch" ] \
              || [ "${{ inputs.send_email }}" = "true" ]; then
-            if [ -n "$MAIL_USERNAME" ] && [ -n "$MAIL_PASSWORD" ]; then
+            if [ -n "$MAIL_API_KEY" ] || { [ -n "$MAIL_USERNAME" ] && [ -n "$MAIL_PASSWORD" ]; }; then
               EMAIL="--email"
             else
               echo "::notice::Secrets d'envoi absents : e-mail ignoré, le calcul continue."
