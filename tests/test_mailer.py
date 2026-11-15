@@ -253,3 +253,86 @@ def test_workflow_runs_in_the_evening_and_sends_mail():
     for secret in ("MAIL_USERNAME", "MAIL_PASSWORD", "MAIL_TO"):
         assert f"secrets.{secret}" in wf
     assert "password" not in wf.lower().replace("mail_password", "")
+
+
+# ----------------------------------------------------------------------------- secours de port
+
+
+def test_attempts_order_and_fallback_mode():
+    ssl_cfg = SMTPConfig("h", 465, "u", "p", "u", ("x@y.fr",), use_ssl=True)
+    tls_cfg = SMTPConfig("h", 587, "u", "p", "u", ("x@y.fr",), use_ssl=False)
+    assert ssl_cfg.attempts() == [(465, True), (587, False)]
+    assert tls_cfg.attempts() == [(587, False), (465, True)]
+
+
+def test_falls_back_to_the_other_port():
+    FakeSMTP.instances.clear()
+    calls = []
+
+    def factory(host, port):
+        calls.append(port)
+        # le port 465 est bloqué, le 587 répond
+        return FakeSMTP(
+            host, port, fail=OSError("Connection unexpectedly closed") if port == 465 else None
+        )
+
+    logs = []
+    out = send_daily_email(result([deal()]), CFG, 60, smtp_factory=factory, on_log=logs.append)
+    assert calls == [465, 587]
+    assert "587" in out and "STARTTLS" in out and "E-mail envoyé" in out
+    assert len(FakeSMTP.instances[-1].sent) == 1
+    assert len(logs) == 2 and "465" in logs[0] and "587" in logs[1]
+
+
+def test_authentication_error_stops_immediately():
+    calls = []
+    err = smtplib.SMTPAuthenticationError(535, b"Username and Password not accepted")
+
+    def factory(host, port):
+        calls.append(port)
+        return FakeSMTP(host, port, fail=err)
+
+    with pytest.raises(MailError, match="mot de passe d'application"):
+        send_daily_email(result([deal()]), CFG, 60, smtp_factory=factory)
+    assert calls == [465], "un refus d'identifiants ne doit pas déclencher de seconde tentative"
+
+
+def test_both_ports_failing_reports_each_attempt():
+    def factory(host, port):
+        return FakeSMTP(host, port, fail=OSError("Connection unexpectedly closed"))
+
+    with pytest.raises(MailError) as exc:
+        send_daily_email(result([deal()]), CFG, 60, smtp_factory=factory)
+    msg = str(exc.value)
+    assert "smtp.test:465" in msg and "smtp.test:587" in msg
+    assert "OSError" in msg and "SMTP sortant" in msg
+
+
+def test_connect_builds_starttls_session(monkeypatch):
+    """Sur le port 587, il faut EHLO, STARTTLS puis EHLO à nouveau."""
+    import quantlab.deals.mailer as mailer
+
+    steps = []
+
+    class Server:
+        def __init__(self, host, port, timeout=None):
+            steps.append(("connect", port))
+
+        def ehlo(self):
+            steps.append(("ehlo", None))
+
+        def starttls(self, context=None):
+            steps.append(("starttls", bool(context)))
+
+    monkeypatch.setattr(mailer.smtplib, "SMTP", Server)
+    mailer.connect("smtp.test", 587, use_ssl=False)
+    assert steps == [("connect", 587), ("ehlo", None), ("starttls", True), ("ehlo", None)]
+
+    ssl_steps = []
+    monkeypatch.setattr(
+        mailer.smtplib,
+        "SMTP_SSL",
+        lambda host, port, context=None, timeout=None: ssl_steps.append((port, bool(context))),
+    )
+    mailer.connect("smtp.test", 465, use_ssl=True)
+    assert ssl_steps == [(465, True)]

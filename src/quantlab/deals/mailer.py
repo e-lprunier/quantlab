@@ -59,6 +59,12 @@ class SMTPConfig:
     sender_name: str = "quantlab"
     use_ssl: bool = True
 
+    def attempts(self) -> list[tuple[int, bool]]:
+        """Port configuré d'abord, puis l'autre mode chiffré en secours."""
+        first = (self.port, self.use_ssl)
+        other = (587, False) if self.use_ssl else (465, True)
+        return [first] if first == other else [first, other]
+
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> SMTPConfig:
         """Lit la configuration dans l'environnement (secrets GitHub Actions).
@@ -337,37 +343,68 @@ def build_message(
     return msg
 
 
+def connect(host: str, port: int, use_ssl: bool, timeout: int = 30):
+    """Ouvre une connexion SMTP chiffrée : TLS direct (465) ou STARTTLS (587)."""
+    context = ssl.create_default_context()
+    if use_ssl:
+        return smtplib.SMTP_SSL(host, port, context=context, timeout=timeout)
+    server = smtplib.SMTP(host, port, timeout=timeout)
+    server.ehlo()
+    server.starttls(context=context)
+    server.ehlo()
+    return server
+
+
+def auth_error_message(exc: smtplib.SMTPAuthenticationError) -> str:
+    return (
+        "Identifiants refusés par le serveur de messagerie. Pour Gmail, il faut la validation en "
+        "deux étapes activée et un mot de passe d'application (16 caractères), pas le mot de "
+        f"passe habituel. Détail : {exc.smtp_code}."
+    )
+
+
 def send_daily_email(
     result: DealsResult,
     cfg: SMTPConfig | None = None,
     threshold: float = DEFAULT_THRESHOLD,
     app_url: str = DEFAULT_APP_URL,
     smtp_factory: Callable | None = None,
+    on_log: Callable[[str], None] | None = None,
 ) -> str:
-    """Envoie le message et renvoie une ligne de compte rendu. Lève MailError en cas d'échec."""
+    """Envoie le message et renvoie une ligne de compte rendu.
+
+    Certains hébergeurs bloquent un port SMTP mais pas l'autre : on essaie le port configuré,
+    puis l'autre mode (465 en TLS direct, 587 en STARTTLS). Un refus d'identifiants arrête tout
+    de suite, puisque réessayer ne changerait rien.
+    """
     cfg = cfg or SMTPConfig.from_env()
     msg = build_message(result, cfg, threshold, app_url)
-    try:
-        if smtp_factory is not None:
-            server = smtp_factory(cfg.host, cfg.port)
-        elif cfg.use_ssl:
-            server = smtplib.SMTP_SSL(
-                cfg.host, cfg.port, context=ssl.create_default_context(), timeout=30
+    failures: list[str] = []
+
+    for port, use_ssl in cfg.attempts():
+        label = f"{cfg.host}:{port} ({'TLS direct' if use_ssl else 'STARTTLS'})"
+        if on_log:
+            on_log(f"Tentative d'envoi via {label}…")
+        try:
+            server = (
+                smtp_factory(cfg.host, port)
+                if smtp_factory is not None
+                else connect(cfg.host, port, use_ssl)
             )
-        else:
-            server = smtplib.SMTP(cfg.host, cfg.port, timeout=30)
-        with server:
-            if not cfg.use_ssl:
-                server.starttls(context=ssl.create_default_context())
-            server.login(cfg.username, cfg.password)
-            server.send_message(msg)
-    except smtplib.SMTPAuthenticationError as exc:
-        raise MailError(
-            "Connexion au serveur de messagerie refusée. Pour Gmail, il faut la validation en "
-            "deux étapes et un mot de passe d'application (16 caractères), pas le mot de passe "
-            f"habituel. Détail : {exc.smtp_code}."
-        ) from exc
-    except (smtplib.SMTPException, OSError) as exc:
-        raise MailError(f"Envoi impossible : {exc}") from exc
-    kept = len(select_deals(result, threshold))
-    return f"E-mail envoyé à {', '.join(cfg.recipients)} ({kept} action(s))."
+            with server:
+                server.login(cfg.username, cfg.password)
+                server.send_message(msg)
+        except smtplib.SMTPAuthenticationError as exc:
+            raise MailError(auth_error_message(exc)) from exc
+        except (smtplib.SMTPException, OSError) as exc:
+            failures.append(f"{label} → {type(exc).__name__}: {exc}")
+            continue
+        kept = len(select_deals(result, threshold))
+        return f"E-mail envoyé à {', '.join(cfg.recipients)} via {label} ({kept} action(s))."
+
+    raise MailError(
+        "Envoi impossible, aucun port n'a abouti. "
+        + " ; ".join(failures)
+        + ". Si les deux échouent sur une connexion fermée, l'hébergeur bloque sans doute le "
+        "SMTP sortant : il faudra passer par un service d'envoi en HTTPS."
+    )

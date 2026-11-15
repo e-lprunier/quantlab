@@ -63,7 +63,14 @@ def main() -> None:
             print(f"Aperçu de l'e-mail ({kept} action(s)) -> {preview}")
         else:
             try:
-                print(send_daily_email(result, threshold=args.threshold, app_url=args.app_url))
+                print(
+                    send_daily_email(
+                        result,
+                        threshold=args.threshold,
+                        app_url=args.app_url,
+                        on_log=lambda line: print(line, flush=True),
+                    )
+                )
             except MailError as exc:
                 # Le calcul a réussi : on signale l'échec d'envoi sans perdre le résultat du jour.
                 print(f"::warning::E-mail non envoyé — {exc}")
