@@ -454,3 +454,39 @@ def test_send_daily_email_uses_smtp_without_api_key(monkeypatch):
     FakeSMTP.instances.clear()
     out = send_daily_email(result([deal()]), None, 60, smtp_factory=FakeSMTP)
     assert FakeSMTP.instances and "E-mail envoyé" in out
+
+
+RESEND = APIConfig(
+    "re_secret",
+    "quantlab@resend.dev",
+    ("moi@exemple.fr",),
+    endpoint="https://api.resend.com/emails",
+)
+
+
+def test_provider_detected_from_endpoint():
+    assert API.provider == "brevo" and RESEND.provider == "resend"
+    assert API.headers()["api-key"] == "clef-secrete"
+    assert "Authorization" not in API.headers()
+    assert RESEND.headers()["Authorization"] == "Bearer re_secret"
+    assert "api-key" not in RESEND.headers()
+
+
+def test_resend_payload_shape():
+    payload = api_payload(result([deal()]), RESEND, 60, DEFAULT_APP_URL)
+    assert payload["from"] == "quantlab <quantlab@resend.dev>"
+    assert payload["to"] == ["moi@exemple.fr"]
+    assert payload["html"].lstrip().startswith("<!doctype html>")
+    assert "BONNES AFFAIRES" in payload["text"]
+    assert "sender" not in payload and "htmlContent" not in payload
+
+
+def test_resend_send_succeeds_on_200():
+    seen = {}
+
+    def post(url, json=None, headers=None, timeout=None):
+        seen.update(url=url, headers=headers)
+        return FakeResponse(200, {"id": "abc"})
+
+    out = send_via_api(result([deal()]), RESEND, 60, post=post)
+    assert "moi@exemple.fr" in out and seen["headers"]["Authorization"].startswith("Bearer ")

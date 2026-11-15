@@ -156,8 +156,9 @@ Secrets GitHub (Settings → Secrets and variables → Actions) :
 | `MAIL_TO` | destinataire(s), séparés par des virgules |
 | `MAIL_USERNAME` / `MAIL_PASSWORD` | identifiants SMTP, pour un envoi hors GitHub |
 
-`MAIL_API_URL` permet de viser un autre fournisseur compatible. La clé n'apparaît jamais dans les
-journaux ni dans les messages d'erreur.
+`MAIL_API_URL` choisit le fournisseur : Brevo par défaut, ou `https://api.resend.com/emails` pour
+Resend (le format de requête et l'en-tête d'authentification s'adaptent automatiquement). La clé
+n'apparaît jamais dans les journaux ni dans les messages d'erreur.
 
 ### Onglet « quantlab tool » (bonnes affaires du jour)
 

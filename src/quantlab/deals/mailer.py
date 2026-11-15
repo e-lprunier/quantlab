@@ -108,6 +108,19 @@ class APIConfig:
     endpoint: str = DEFAULT_API_URL
     sender_name: str = "quantlab"
 
+    @property
+    def provider(self) -> str:
+        """Déduit le fournisseur de l'URL : chacun attend un format de requête différent."""
+        return "resend" if "resend." in self.endpoint else "brevo"
+
+    def headers(self) -> dict[str, str]:
+        auth = (
+            {"Authorization": f"Bearer {self.api_key}"}
+            if self.provider == "resend"
+            else {"api-key": self.api_key}
+        )
+        return {"accept": "application/json", "content-type": "application/json", **auth}
+
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> APIConfig | None:
         """Renvoie None si aucune clé d'API n'est configurée (on retombe sur le SMTP)."""
@@ -132,12 +145,23 @@ class APIConfig:
 
 def api_payload(result: DealsResult, cfg: APIConfig, threshold: float, app_url: str) -> dict:
     deals = select_deals(result, threshold)
+    title = subject(result, deals)
+    html = render_html(result, threshold, app_url)
+    text = render_text(result, threshold, app_url)
+    if cfg.provider == "resend":
+        return {
+            "from": f"{cfg.sender_name} <{cfg.sender}>",
+            "to": list(cfg.recipients),
+            "subject": title,
+            "html": html,
+            "text": text,
+        }
     return {
         "sender": {"email": cfg.sender, "name": cfg.sender_name},
         "to": [{"email": r} for r in cfg.recipients],
-        "subject": subject(result, deals),
-        "htmlContent": render_html(result, threshold, app_url),
-        "textContent": render_text(result, threshold, app_url),
+        "subject": title,
+        "htmlContent": html,
+        "textContent": text,
     }
 
 
@@ -150,11 +174,7 @@ def send_via_api(
 ) -> str:
     """Envoi par API HTTPS. La clé n'apparaît jamais dans les messages d'erreur."""
     payload = api_payload(result, cfg, threshold, app_url)
-    headers = {
-        "api-key": cfg.api_key,
-        "accept": "application/json",
-        "content-type": "application/json",
-    }
+    headers = cfg.headers()
     if post is None:
         import requests
 
