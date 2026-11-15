@@ -50,7 +50,11 @@ from quantlab.valuation.inpi import INPIClient, INPIError, search_companies_fr
 
 st.set_page_config(page_title="M&A · quantlab", page_icon=":material/handshake:", layout="wide")
 
-SOURCES = ["Société cotée (Yahoo Finance)", "Saisie ou import Excel", "Société non cotée (INPI)"]
+SOURCES = [
+    "Société cotée (Yahoo Finance)",
+    "Saisie ou import Excel",
+    "Société non cotée (INPI + BODACC)",
+]
 
 
 # ----------------------------------------------------------------------------- cache
@@ -259,9 +263,15 @@ else:
     fq = st.session_state.get("ma_fr_query", "")
     if not fq:
         st.info(
-            "Recherche une PME ou une ETI française par son nom ou son SIREN : ses comptes annuels "
-            "publics (déposés depuis 2017) sont récupérés à l'INPI."
-            + ("" if creds else " Ajoute d'abord tes identifiants INPI dans les secrets Streamlit.")
+            "Recherche une PME ou une ETI française par son nom ou son SIREN : ses comptes "
+            "annuels publics (déposés depuis 2017) viennent de l'INPI, et ses annonces légales "
+            "du BODACC (procédures collectives, dépôts de comptes)."
+            + (
+                ""
+                if creds
+                else " Le BODACC fonctionne sans rien configurer ; pour les comptes chiffrés, "
+                "ajoute tes identifiants INPI dans les secrets Streamlit."
+            )
         )
     else:
         try:
@@ -310,7 +320,7 @@ else:
                 try:
                     table0, bal, notes = cached_inpi_accounts(hit.siren)
                 except INPIError as exc:
-                    extra = f" {notices.filings_sentence}" if notices is not None else ""
+                    extra = f"\n\n{notices.filings_sentence}" if notices is not None else ""
                     st.error(f"{exc}{extra}")
                 if table0 is not None:
                     for note in notes:

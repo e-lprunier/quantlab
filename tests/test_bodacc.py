@@ -396,9 +396,8 @@ def test_page_shows_collective_banner_and_filing_reason(monkeypatch):
     at = AppTest.from_file(str(PAGE), default_timeout=120)
     at.secrets["inpi"] = {"username": "u", "password": "p"}
     at.run()
-    next(r for r in at.radio if r.label == "Source des comptes").set_value(
-        "Société non cotée (INPI)"
-    )
+    source = next(r for r in at.radio if r.label == "Source des comptes")
+    source.set_value(next(o for o in source.options if "INPI" in o))
     at.run()
     at.text_input[0].set_value("demo")
     next(b for b in at.button if b.label == "Rechercher").click()
@@ -429,9 +428,8 @@ def test_page_survives_bodacc_outage(monkeypatch):
 
     monkeypatch.setattr(bod, "company_notices", boom)
     at = AppTest.from_file(str(PAGE), default_timeout=120).run()
-    next(r for r in at.radio if r.label == "Source des comptes").set_value(
-        "Société non cotée (INPI)"
-    )
+    source = next(r for r in at.radio if r.label == "Source des comptes")
+    source.set_value(next(o for o in source.options if "INPI" in o))
     at.run()
     at.text_input[0].set_value("demo")
     next(b for b in at.button if b.label == "Rechercher").click()
