@@ -39,6 +39,13 @@ from quantlab.valuation import (
     transaction_multiples,
     transactions_template,
 )
+from quantlab.valuation.bodacc import (
+    BodaccError,
+    company_notices,
+    default_since,
+    price_summary,
+    search_sales,
+)
 from quantlab.valuation.inpi import INPIClient, INPIError, search_companies_fr
 
 st.set_page_config(page_title="M&A · quantlab", page_icon=":material/handshake:", layout="wide")
@@ -74,6 +81,16 @@ def cached_fr_search(q: str):
     return search_companies_fr(q)
 
 
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def cached_bodacc(siren: str):
+    return company_notices(siren)
+
+
+@st.cache_data(ttl=6 * 3600, show_spinner="Recherche des cessions au BODACC…")
+def cached_sales(keywords: str, department: str, since: str):
+    return search_sales(keywords, department, since)
+
+
 @st.cache_data(ttl=86400, show_spinner="Récupération des comptes à l'INPI…")
 def cached_inpi_accounts(siren: str):
     user, pwd = inpi_credentials() or ("", "")
@@ -97,6 +114,22 @@ def m(x: float, ccy: str = "", digits: int = 1) -> str:
     if x is None or not math.isfinite(x):
         return "n/d"
     return f"{x / 1e6:,.{digits}f}".replace(",", " ") + f" M{(' ' + ccy) if ccy else ''}"
+
+
+def euros(x: float, ccy: str = "") -> str:
+    """Montant en unités (les cessions de fonds se comptent en milliers, pas en millions)."""
+    if x is None or not math.isfinite(x):
+        return "n/d"
+    return f"{x:,.0f}".replace(",", " ") + (f" {ccy}" if ccy else " €")
+
+
+def short_euros(x: float) -> str:
+    """Montant abrégé, pour tenir dans une métrique étroite : 126 k€, 1,3 M€."""
+    if x is None or not math.isfinite(x):
+        return "n/d"
+    if abs(x) >= 1e6:
+        return f"{x / 1e6:,.1f} M€".replace(",", " ").replace(".", ",")
+    return f"{x / 1e3:,.0f} k€".replace(",", " ")
 
 
 def pct(x: float, digits: int = 1) -> str:
@@ -249,6 +282,24 @@ else:
 
             labels = [hit_label(h) for h in hits]
             hit = hits[labels.index(st.selectbox("Résultats", labels))]
+
+            notices = None
+            try:
+                notices = cached_bodacc(hit.siren)
+            except BodaccError as exc:
+                st.caption(f"Annonces légales non vérifiées : {exc}")
+            if notices is not None and notices.collective.alert:
+                last = notices.collective.latest
+                detail = f" {last.detail}" if last and last.detail else ""
+                tribunal = f" ({last.tribunal})" if last and last.tribunal else ""
+                warn = st.error if notices.collective.severe else st.warning
+                warn(
+                    f"**Procédure collective publiée au BODACC** — "
+                    f"{notices.collective.headline}{tribunal}{detail} "
+                    "Une valorisation classique (DCF, multiples) n'a plus de sens dans cette "
+                    "situation : la valeur dépend de l'issue de la procédure."
+                )
+
             if not creds:
                 st.warning(
                     "Identifiants INPI absents : ajoute-les dans les secrets Streamlit (section "
@@ -259,7 +310,8 @@ else:
                 try:
                     table0, bal, notes = cached_inpi_accounts(hit.siren)
                 except INPIError as exc:
-                    st.error(str(exc))
+                    extra = f" {notices.filings_sentence}" if notices is not None else ""
+                    st.error(f"{exc}{extra}")
                 if table0 is not None:
                     for note in notes:
                         st.caption(note)
@@ -696,6 +748,60 @@ with tabs[3]:
             f"- **{r.metric}** : {r.n} transaction(s), médiane {r.median:.1f}x, valeur "
             f"d'entreprise implicite {m(r.ev_mid, ccy)}."
         )
+
+    st.subheader("Cessions de fonds de commerce (BODACC)")
+    st.markdown(
+        "Les cessions de fonds de commerce sont publiées au BODACC avec leur prix. Ce sont de "
+        "vraies transactions françaises, utiles pour situer une petite affaire. **L'annonce ne "
+        "publie ni le chiffre d'affaires ni l'EBITDA de la cible** : on en tire une fourchette de "
+        "prix, pas des multiples."
+    )
+    s1, s2, s3 = st.columns([3, 1, 1])
+    kw = s1.text_input(
+        "Activité ou enseigne", value="", placeholder="ex. boulangerie, garage", key=f"bod_kw_{key}"
+    )
+    dept = s2.text_input("Département", value="", placeholder="ex. 75", key=f"bod_dep_{key}")
+    nb_years = s3.number_input("Années", 1, 10, 5, key=f"bod_y_{key}")
+    if st.button("Chercher les cessions", key=f"bod_go_{key}"):
+        st.session_state[f"bod_run_{key}"] = True
+    if st.session_state.get(f"bod_run_{key}") and kw.strip():
+        try:
+            sales = cached_sales(kw.strip(), dept.strip(), default_since(int(nb_years)))
+        except BodaccError as exc:
+            st.error(str(exc))
+            sales = []
+        stats = price_summary(sales)
+        if stats.get("n"):
+            p1, p2, p3 = st.columns(3)
+            p1.metric("Prix médian", euros(stats["median"]))
+            p2.metric(
+                "Fourchette courante",
+                f"{short_euros(stats['q1'])} à {short_euros(stats['q3'])}",
+                help="1er et 3e quartiles des prix observés.",
+            )
+            p3.metric("Cessions avec un prix", f"{stats['n']} sur {len(sales)}")
+            st.dataframe(
+                pd.DataFrame(
+                    [
+                        {
+                            "Date": s.date,
+                            "Nom": s.name,
+                            "Ville": s.city,
+                            "Type": s.category,
+                            "Prix": euros(s.price) if math.isfinite(s.price) else "non publié",
+                            "Annonce": s.description,
+                        }
+                        for s in sales
+                    ]
+                ).set_index("Date"),
+                width="stretch",
+            )
+        elif sales:
+            st.info("Cessions trouvées, mais aucune ne publie de prix exploitable.")
+        else:
+            st.info("Aucune cession trouvée : élargis les mots-clés ou la période.")
+    elif st.session_state.get(f"bod_run_{key}"):
+        st.info("Saisis une activité ou une enseigne pour lancer la recherche.")
 
 # ----------------------------------------------------------------------------- LBO
 

@@ -14,6 +14,7 @@ Backtesting de stratégies et optimisation de portefeuille, en Python, reproduct
 - [x] Charte graphique (`DESIGN.md`, `.streamlit/config.toml`) : encre bleu de Prusse sur papier froid, titres Newsreader, texte IBM Plex Sans
 - [x] Interface Streamlit à 7 onglets : Backtest, Méthode Buffett, Scénarios, Opportunités, Pricer d'options, M&A, quantlab tool (univers, stratégies comparées, coûts, frontière efficiente, vues Black-Litterman)
 - [x] Onglet « Pricer d'options » : Black-Scholes-Merton, arbre binomial (européenne et américaine), Monte-Carlo et Longstaff-Schwartz, grecques, volatilité implicite
+- [x] Annonces légales BODACC : alerte procédure collective, diagnostic des dépôts de comptes, cessions de fonds de commerce avec leurs prix
 - [x] Onglet « M&A » : valorisation façon banque d'affaires (DCF, comparables, transactions, LBO, football field) pour sociétés cotées (Yahoo) ou non cotées (saisie / Excel)
 - [x] Onglet « quantlab tool » (bonnes affaires du jour) : chaque matin, les meilleures actions PEA selon toutes les méthodes (Buffett, technique, scénarios, backtest, risque, actualités Google News), avec prix médian à 1 an et explications
 - [x] Page « Opportunités » : scanner PEA (CAC 40, zone euro, moyennes valeurs FR) qui combine méthode Buffett (prix d'achat max) et analyse technique (moyennes mobiles, momentum, MACD, RSI, Bollinger, stochastique, volume)
@@ -105,6 +106,23 @@ Grecques (delta, gamma, vega par point, theta par jour, rho par point), **volati
 vérifiée, profil de gain, grecques selon le cours, sensibilité à la volatilité, convergence des
 méthodes. Le cours, la volatilité historique et le rendement du dividende d'une action peuvent être
 récupérés sur Yahoo Finance. Les options ne sont pas éligibles au PEA : outil pour apprendre.
+
+### Annonces légales BODACC (`quantlab.valuation.bodacc`)
+
+Open data libre, **sans compte ni clé** (API Opendatasoft, jeu `annonces-commerciales`). Le BODACC
+ne publie aucun chiffre comptable : il complète l'INPI sur trois points, dans l'onglet M&A.
+
+- **Procédures collectives** : sauvegarde, redressement, liquidation, plan. Une procédure en cours
+  déclenche une alerte avant tout calcul, puisqu'un DCF n'a alors plus de sens. Le dernier jugement
+  décide : une clôture lève l'alerte, une liquidation la rend sévère.
+- **Dépôts de comptes** : dit si les comptes ont été déposés et s'ils sont accompagnés d'une
+  déclaration de confidentialité (article L. 232-25). Explique précisément pourquoi l'INPI ne
+  renvoie parfois aucun chiffre.
+- **Ventes et cessions** : cessions de fonds de commerce avec leur prix, cherchables par activité,
+  département et période. L'annonce ne publiant ni chiffre d'affaires ni EBITDA, on en tire une
+  **fourchette de prix** (médiane et quartiles), pas des multiples.
+
+Le BODACC est un bonus : une panne ou une réponse inattendue n'interrompt jamais la valorisation.
 
 ### Scores de santé financière (`quantlab.quality`)
 
