@@ -1940,21 +1940,50 @@ async function fetchUnderlying() {
 async function offerInstall(desktop) {
   show($("gate"), true);
   const install = $("gate-install"), open = $("gate-open"), note = $("gate-note");
-  const offer = (st) => {
-    if (st === "opened" || st === "cancelled") return;
-    install.hidden = st !== "available";
+
+  /* Chaque issue possible a sa phrase : un bouton qui ne dit rien passe pour cassé. */
+  const SAID = {
+    installed: "C'est installé. Ouvre quantlab depuis ton menu Démarrer, ou avec le bouton ci-dessus.",
+    cancelled: "Installation annulée. Tu peux recliquer quand tu veux.",
+    unavailable: "Cet ordinateur ne peut pas installer d'application depuis Claude. " +
+      "Vérifie que l'application Claude pour Windows ou Mac est à jour.",
+    failed: "L'installation a échoué. Claude affiche normalement la raison dans une fenêtre à part.",
+    opened: "quantlab est ouvert dans sa propre fenêtre.",
+  };
+
+  const offer = (state) => {
+    // Une page servie hors de Claude ne reçoit pas l'API : à traiter comme « indisponible ».
+    const st = SAID[state] ? state : "unavailable";
+    install.hidden = !(state === "available" || st === "cancelled" || st === "failed");
     open.hidden = !(st === "installed" && desktop?.install?.open);
-    if (st === "unavailable") {
-      note.textContent = "Depuis un navigateur, l'installation n'est pas proposée : " +
-        "ouvre cet artifact dans l'application Claude pour Windows ou Mac.";
-    } else if (st === "installed" && open.hidden) {
-      note.textContent = "L'application est déjà installée sur cet ordinateur : " +
-        "ouvre-la depuis ton menu Démarrer.";
+    if (state === "available") { note.textContent = ""; return; }
+    note.textContent = !desktop?.install
+      ? "Cette page ne reçoit pas l'API d'installation. Ouvre cet artifact depuis " +
+        "l'application Claude pour Windows ou Mac, pas depuis un navigateur."
+      : st === "installed" && open.hidden
+        ? "quantlab est installé sur cet ordinateur : ouvre-le depuis ton menu Démarrer."
+        : SAID[st];
+  };
+
+  /** Enveloppe un appel pour que le bouton montre qu'il travaille, et dise ce qui est revenu. */
+  const press = (button, label, call) => async () => {
+    const before = button.textContent;
+    button.textContent = label;
+    button.disabled = true;
+    note.textContent = "";
+    try {
+      offer(await call());
+    } catch (error) {
+      // EPERM arrive quand l'appel n'est pas rattaché à un clic ; les autres codes sont expliqués.
+      note.textContent = `Claude a refusé l'installation : ${error.message}`;
+    } finally {
+      button.textContent = before;
+      button.disabled = false;
     }
   };
-  install.addEventListener("click", () =>
-    desktop.install.request().then(offer, (e) => { note.textContent = e.message; }));
-  open.addEventListener("click", () => desktop.install.open().then(offer, () => {}));
+
+  install.addEventListener("click", press(install, "Installation…", () => desktop.install.request()));
+  open.addEventListener("click", press(open, "Ouverture…", () => desktop.install.open()));
   try { offer(await desktop?.install?.state()); } catch { offer("unavailable"); }
 }
 
