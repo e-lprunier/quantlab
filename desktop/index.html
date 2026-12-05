@@ -28,6 +28,9 @@
   a{color:var(--prussian)}
   :focus-visible{outline:2px solid var(--prussian);outline-offset:2px}
   button{font:inherit;font-variant-numeric:tabular-nums}
+  /* Même spécificité que [hidden] du navigateur : sans !important, .btn{display}
+     l'emporterait par l'ordre des règles et un bouton masqué resterait visible. */
+  [hidden]{display:none!important}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1951,11 +1954,12 @@ async function offerInstall(desktop) {
     opened: "quantlab est ouvert dans sa propre fenêtre.",
   };
 
+  const canOpen = () => typeof desktop?.install?.open === "function";
   const offer = (state) => {
     // Une page servie hors de Claude ne reçoit pas l'API : à traiter comme « indisponible ».
     const st = SAID[state] ? state : "unavailable";
     install.hidden = !(state === "available" || st === "cancelled" || st === "failed");
-    open.hidden = !(st === "installed" && desktop?.install?.open);
+    open.hidden = !(st === "installed" && canOpen());
     if (state === "available") { note.textContent = ""; return; }
     note.textContent = !desktop?.install
       ? "Cette page ne reçoit pas l'API d'installation. Ouvre cet artifact depuis " +
@@ -1966,7 +1970,7 @@ async function offerInstall(desktop) {
   };
 
   /** Enveloppe un appel pour que le bouton montre qu'il travaille, et dise ce qui est revenu. */
-  const press = (button, label, call) => async () => {
+  const press = (button, label, what, call) => async () => {
     const before = button.textContent;
     button.textContent = label;
     button.disabled = true;
@@ -1975,15 +1979,24 @@ async function offerInstall(desktop) {
       offer(await call());
     } catch (error) {
       // EPERM arrive quand l'appel n'est pas rattaché à un clic ; les autres codes sont expliqués.
-      note.textContent = `Claude a refusé l'installation : ${error.message}`;
+      note.textContent = `${what} a échoué : ${error.message}`;
     } finally {
       button.textContent = before;
       button.disabled = false;
     }
   };
 
-  install.addEventListener("click", press(install, "Installation…", () => desktop.install.request()));
-  open.addEventListener("click", press(open, "Ouverture…", () => desktop.install.open()));
+  install.addEventListener("click",
+    press(install, "Installation…", "L'installation", () => desktop.install.request()));
+  open.addEventListener("click", press(open, "Ouverture…", "L'ouverture", () => {
+    if (!canOpen()) {
+      throw new Error(
+        "cette version de l'application Claude ne sait pas rouvrir une application installée " +
+        "depuis cette page. Ouvre quantlab depuis Windows, ou réinstalle-le avec le bouton à gauche."
+      );
+    }
+    return desktop.install.open();
+  }));
   try { offer(await desktop?.install?.state()); } catch { offer("unavailable"); }
 }
 
