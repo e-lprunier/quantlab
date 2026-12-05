@@ -327,9 +327,14 @@
         <div class="split">
           <form id="bf-form" autocomplete="off">
             <div class="field">
-              <label for="bf-ticker">Action</label>
-              <input id="bf-ticker" type="text" value="AI.PA" spellcheck="false" required>
-              <span class="u">code Yahoo Finance : AI.PA, MC.PA, SAN.PA…</span>
+              <label for="bf-ticker">Entreprise (nom ou code)</label>
+              <input id="bf-ticker" type="text" value="Air Liquide" spellcheck="false" required>
+              <button class="btn ghost" type="button" id="bf-find" style="margin-top:6px">Rechercher</button>
+              <span class="u">« Alstom » ou « ALO.PA » — les deux marchent</span>
+            </div>
+            <div class="field" id="bf-pick-wrap" hidden>
+              <label for="bf-pick">Résultats</label>
+              <select id="bf-pick"></select>
             </div>
             <div class="field">
               <label for="bf-margin">Marge de sécurité</label>
@@ -370,8 +375,13 @@
         <div class="split">
           <form id="sc-form" autocomplete="off">
             <div class="field">
-              <label for="sc-ticker">Action</label>
-              <input id="sc-ticker" type="text" value="AI.PA" spellcheck="false" required>
+              <label for="sc-ticker">Entreprise (nom ou code)</label>
+              <input id="sc-ticker" type="text" value="Air Liquide" spellcheck="false" required>
+              <button class="btn ghost" type="button" id="sc-find" style="margin-top:6px">Rechercher</button>
+            </div>
+            <div class="field" id="sc-pick-wrap" hidden>
+              <label for="sc-pick">Résultats</label>
+              <select id="sc-pick"></select>
             </div>
             <div class="field">
               <label for="sc-drift">Rendement supposé</label>
@@ -492,10 +502,14 @@
         <div class="split">
           <form id="pricer-form" autocomplete="off">
             <div class="field">
-              <label for="p-ticker">Action (facultatif)</label>
-              <input id="p-ticker" type="text" placeholder="AI.PA" spellcheck="false">
+              <label for="p-ticker">Entreprise (facultatif)</label>
+              <input id="p-ticker" type="text" placeholder="Alstom ou ALO.PA" spellcheck="false">
               <button class="btn ghost" type="button" id="p-fetch" style="margin-top:6px">Reprendre le marché</button>
               <span class="u" id="p-fetch-note"></span>
+            </div>
+            <div class="field" id="p-pick-wrap" hidden>
+              <label for="p-pick">Résultats</label>
+              <select id="p-pick"></select>
             </div>
             <div class="two">
               <div class="field"><label for="p-spot">Cours</label><input id="p-spot" type="number" step="any" value="100"></div>
@@ -1888,6 +1902,78 @@ function renderMA(data, out) {
     "fixer un prix."));
 }
 
+/* ------------------------------------------------------------------ choisir une action */
+
+/* Les écrans qui prennent une action acceptent un nom autant qu'un code. On cherche, on
+   propose, et le premier résultat sert par défaut — comme le selectbox du site. */
+const PICKERS = {
+  bf: {query: "bf-ticker", find: "bf-find", wrap: "bf-pick-wrap", list: "bf-pick", note: "bf-err"},
+  sc: {query: "sc-ticker", find: "sc-find", wrap: "sc-pick-wrap", list: "sc-pick", note: "sc-err"},
+  p: {query: "p-ticker", find: "p-fetch", wrap: "p-pick-wrap", list: "p-pick", note: "p-fetch-note"},
+  ma: {query: "ma-query", find: "ma-search", wrap: "ma-results-wrap", list: "ma-results",
+       note: "ma-err"},
+};
+
+/** Remplit la liste des résultats. Renvoie le code à utiliser par défaut. */
+async function findCompanies(key) {
+  const ids = PICKERS[key];
+  const query = val(ids.query);
+  if (!query) return "";
+  const {results} = await state.bridge.call("search_listed", {query});
+  const list = $(ids.list);
+  list.textContent = "";
+  for (const r of results) {
+    const option = el("option", null,
+      `${r.name} — ${r.symbol}${r.exchange ? ` (${r.exchange})` : ""}`);
+    option.value = r.symbol;
+    list.appendChild(option);
+  }
+  const wrap = $(ids.wrap);
+  wrap.hidden = !results.length;
+  // On retient la requête servie : si le texte change ensuite, la liste est périmée.
+  wrap.dataset.query = query;
+  return results.length ? results[0].symbol : query.toUpperCase();
+}
+
+/** Le code retenu : celui choisi dans la liste si elle correspond au texte, sinon on cherche. */
+async function tickerFor(key) {
+  const ids = PICKERS[key];
+  const wrap = $(ids.wrap);
+  const picked = $(ids.list).selectedOptions[0];
+  if (picked && !wrap.hidden && wrap.dataset.query === val(ids.query)) return picked.value;
+  return findCompanies(key);
+}
+
+/** Résout l'action puis lance le calcul ; une recherche qui échoue le dit sans tout casser. */
+async function withTicker(key, go) {
+  const ids = PICKERS[key];
+  try {
+    const ticker = await tickerFor(key);
+    if (!ticker) { $(ids.note).textContent = "Indique une entreprise."; return; }
+    await go(ticker);
+  } catch (error) {
+    $(ids.note).textContent = error.message;
+  }
+}
+
+function wirePickers() {
+  for (const key of ["bf", "sc"]) {
+    const ids = PICKERS[key];
+    const search = () => withBusy($(ids.find), "Recherche…", async () => {
+      $(ids.note).textContent = "";
+      try {
+        await findCompanies(key);
+      } catch (error) {
+        $(ids.note).textContent = error.message;
+      }
+    });
+    $(ids.find).addEventListener("click", search);
+    $(ids.query).addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); search(); }
+    });
+  }
+}
+
 /* ------------------------------------------------------------------ M&A : les trois sources */
 
 const TEMPLATE_NOTE =
@@ -2137,13 +2223,12 @@ function maAssumptions() {
 function submitMA() {
   const source = maSource();
   if (source === "listed") {
-    const picked = $("ma-results").selectedOptions[0];
     const peers = val("ma-peers");
-    runScreen("ma", "ma_listed", optional({
-      ticker: picked ? picked.value : val("ma-query"),
+    withTicker("ma", (ticker) => runScreen("ma", "ma_listed", optional({
+      ticker,
       peers: peers ? peers.split(",").map((t) => t.trim()).filter(Boolean) : null,
       ...maAssumptions(),
-    }), renderMA);
+    }), renderMA));
     return;
   }
   if (!state.maTable) {
@@ -2199,21 +2284,21 @@ function wire() {
 
   $("bf-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    runScreen("bf", "buffett", {
-      ticker: val("bf-ticker"),
+    withTicker("bf", (ticker) => runScreen("bf", "buffett", {
+      ticker,
       margin: numVal("bf-margin", 0.01),
       discount: numVal("bf-discount", 0.01),
       growth: numVal("bf-growth", 0.01),
       terminal_growth: numVal("bf-terminal", 0.01),
       horizon: numVal("bf-horizon"),
-    }, renderBuffett);
+    }, renderBuffett));
   });
 
   $("sc-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    runScreen("sc", "scenarios", {
-      ticker: val("sc-ticker"), drift: val("sc-drift"), n_paths: numVal("sc-paths"),
-    }, renderScenarios);
+    withTicker("sc", (ticker) => runScreen("sc", "scenarios", {
+      ticker, drift: val("sc-drift"), n_paths: numVal("sc-paths"),
+    }, renderScenarios));
   });
 
   $("op-form").addEventListener("submit", (e) => {
@@ -2243,6 +2328,7 @@ function wire() {
     }), renderBacktest);
   });
 
+  wirePickers();
   $("pricer-form").addEventListener("submit", (e) => { e.preventDefault(); runPricer(); });
   $("p-fetch").addEventListener("click", fetchUnderlying);
 
@@ -2336,10 +2422,10 @@ async function runPricer() {
 
 async function fetchUnderlying() {
   const note = $("p-fetch-note");
-  const ticker = val("p-ticker");
-  if (!ticker) { note.textContent = "Saisis un code, par exemple AI.PA."; return; }
+  if (!val("p-ticker")) { note.textContent = "Saisis une entreprise, par exemple Alstom."; return; }
   await withBusy($("p-fetch"), "Lecture…", async () => {
     try {
+      const ticker = await tickerFor("p");
       const {underlying: u} = await state.bridge.call("underlying", {ticker});
       $("p-spot").value = u.spot.toFixed(2);
       $("p-strike").value = u.spot.toFixed(2);
