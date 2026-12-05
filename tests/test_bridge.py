@@ -331,6 +331,63 @@ def test_the_repository_deals_file_is_readable_by_the_app():
     assert isinstance(out["data"]["deals"], list)
 
 
+# ----------------------------------------------------------------------------- scénarios
+
+
+@pytest.fixture
+def fake_prices(monkeypatch):
+    """Huit ans de cours plausibles, pour exercer les commandes sans réseau."""
+    rng = np.random.default_rng(7)
+    close = 100 * np.exp(np.cumsum(rng.normal(0.0003, 0.013, 2000)))
+    frame = pd.DataFrame(
+        {
+            "Close": close,
+            "High": close * 1.01,
+            "Low": close * 0.99,
+            "Open": close,
+            "Volume": rng.integers(100_000, 1_000_000, 2000),
+        },
+        index=pd.bdate_range("2018-01-01", periods=2000),
+    )
+    import quantlab.opportunities as opp
+
+    monkeypatch.setattr(
+        opp, "fetch_ohlcv", lambda tickers, period="2y": {t: frame for t in tickers}
+    )
+    return frame
+
+
+def test_scenarios_returns_three_horizons_and_a_fan(fake_prices):
+    out = dispatch({"command": "scenarios", "args": {"ticker": "FAKE.PA", "n_paths": 300}})
+    assert out["ok"] is True, out.get("error")
+    data = out["data"]
+    assert [h["label"] for h in data["horizons"]] == ["6 mois", "1 an", "5 ans"]
+    # Le fan a besoin de son horizon : l'oublier levait un TypeError.
+    assert data["fan"]["columns"] == ["p10", "p25", "p50", "p75", "p90"]
+    assert len(data["fan"]["index"]) > 100
+    json.loads(encode(out))
+
+
+def test_scenario_prices_are_ordered_low_median_high(fake_prices):
+    data = dispatch({"command": "scenarios", "args": {"ticker": "FAKE.PA", "n_paths": 300}})["data"]
+    for horizon in data["horizons"]:
+        p = horizon["prices"]
+        assert p["low"] < p["median"] < p["high"]
+
+
+def test_scenarios_refuses_a_ticker_without_enough_history(monkeypatch):
+    short = pd.DataFrame(
+        {"Close": np.linspace(10, 12, 50)}, index=pd.bdate_range("2026-01-01", periods=50)
+    )
+    import quantlab.opportunities as opp
+
+    monkeypatch.setattr(
+        opp, "fetch_ohlcv", lambda tickers, period="2y": {t: short for t in tickers}
+    )
+    out = dispatch({"command": "scenarios", "args": {"ticker": "FAKE.PA"}})
+    assert out["code"] == "NOT_ENOUGH_HISTORY"
+
+
 # ----------------------------------------------------------------------------- process
 
 

@@ -14,7 +14,7 @@
   :root{
     --paper:#F4F6F4; --paper-dark:#E8ECE8; --ink:#16243A; --ink-pale:#55606E;
     --prussian:#1F4E79; --rule:#CBD3CC; --green:#1D7A4E; --red:#B3261E;
-    --brass:#A86A12; --slate:#5E6B78;
+    --brass:#A86A12; --slate:#5E6B78; --violet:#6B4C8A;
     --display:"Newsreader",Georgia,"Times New Roman",serif;
     --body:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,sans-serif;
     --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
@@ -24,7 +24,7 @@
   html,body{height:100%;margin:0}
   body{background:var(--paper);color:var(--ink);font:400 15px/1.5 var(--body);
     font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-  h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;text-wrap:balance;letter-spacing:-.01em}
+  h1,h2,h3,h4{font-family:var(--display);font-weight:500;margin:0;text-wrap:balance;letter-spacing:-.01em}
   a{color:var(--prussian)}
   :focus-visible{outline:2px solid var(--prussian);outline-offset:2px}
   button{font:inherit;font-variant-numeric:tabular-nums}
@@ -42,9 +42,10 @@
   .gate-box p{color:var(--ink-pale);max-width:65ch}
   .gate-box .lead{color:var(--ink);font-size:1.05rem}
   .btn{background:var(--prussian);color:#fff;border:1px solid var(--prussian);
-    border-radius:6px;padding:9px 16px;cursor:pointer}
-  .btn:hover{background:#19406380}
+    border-radius:6px;padding:9px 16px;cursor:pointer;text-decoration:none;display:inline-block}
+  .btn:hover{background:#163E60}
   .btn.ghost{background:transparent;color:var(--prussian)}
+  .btn.ghost:hover{background:var(--paper-dark)}
   .btn[disabled]{opacity:.5;cursor:default}
   .gate-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
   .steps{border-left:2px solid var(--rule);padding-left:16px;margin-top:24px;color:var(--ink-pale)}
@@ -53,15 +54,14 @@
 <section id="gate">
   <div class="gate-box">
     <h1>quantlab</h1>
-    <p class="lead">Recherche boursière pour un PEA : bonnes affaires du jour, méthode Buffett,
-      scénarios, backtests, pricer d&rsquo;options et valorisation M&amp;A.</p>
+    <p class="lead">Recherche boursière pour un PEA&nbsp;: bonnes affaires du jour, méthode Buffett,
+      scénarios, opportunités, backtests, pricer d&rsquo;options et valorisation M&amp;A.</p>
     <p>Cette page pilote le moteur Python de quantlab sur ton ordinateur. Elle a donc besoin
       d&rsquo;être installée comme application&nbsp;: dans un onglet de navigateur, elle ne peut
       ni lire tes fichiers ni lancer de calcul.</p>
     <div class="gate-actions">
       <button class="btn" id="gate-install" hidden>Installer comme application</button>
       <button class="btn" id="gate-open" hidden>Ouvrir l&rsquo;application</button>
-      <a class="btn ghost" href="https://quantlab-ds.streamlit.app/" target="_blank" rel="noopener">Ouvrir la version web</a>
     </div>
     <p id="gate-note"></p>
     <ol class="steps">
@@ -74,8 +74,8 @@
 </section>
 
 <style>
-  /* Coquille de l'application : barre de titre déplaçable, onglets, vue. */
-  /* minmax(0,…) : sans lui, la rangée d'onglets élargit la colonne et toute la page déborde. */
+  /* Coquille : barre de titre déplaçable, onglets, vue.
+     minmax(0,…) : sans lui, la rangée d'onglets élargit la colonne et toute la page déborde. */
   #app{display:none;height:100%;grid-template-rows:auto auto minmax(0,1fr);
     grid-template-columns:minmax(0,1fr)}
   #app.on{display:grid}
@@ -87,7 +87,7 @@
   .titlebar .spacer{flex:1;min-width:0}
   .titlebar .right{app-region:no-drag;-webkit-app-region:no-drag;display:flex;gap:8px;align-items:center}
   .chip{font-size:.75rem;border:1px solid var(--rule);border-radius:999px;padding:2px 9px;
-    color:var(--ink-pale);background:var(--paper)}
+    color:var(--ink-pale);background:var(--paper);white-space:nowrap}
   .chip.ok{color:var(--green);border-color:#1D7A4E55}
   .chip.warn{color:var(--brass);border-color:#A86A1255}
   .chip.bad{color:var(--red);border-color:#B3261E55}
@@ -102,7 +102,7 @@
   nav button[aria-current="page"]{color:var(--prussian);border-bottom-color:var(--prussian);font-weight:500}
   main{overflow-y:auto;padding:26px 20px 56px}
   .wrap{max-width:1320px;margin:0 auto}
-  .page-head{margin-bottom:22px}
+  .page-head{margin-bottom:20px}
   .page-head h2{font-size:1.9rem;line-height:1.1}
   .page-head p{color:var(--ink-pale);margin:.35rem 0 0;max-width:72ch}
   .view{display:none}
@@ -122,23 +122,64 @@
   <main>
 
     <style>
-      /* Réglages : état de l'installation, mise à jour, journal des commandes. */
+      /* Éléments partagés par tous les écrans. */
       .card{border:1px solid var(--rule);border-radius:6px;background:#fff;padding:16px 18px}
       .cards{display:grid;gap:14px}
       .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0}
-      @media (max-width:560px){.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:6px}}
       .kv dt{color:var(--ink-pale)}
       .kv dd{margin:0;font-family:var(--mono);font-size:.82rem;word-break:break-all}
+      @media (max-width:560px){.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:6px}}
+      /* Ligne libellé → valeur : la valeur garde sa place, le libellé cède. */
+      .stat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;margin:0}
+      .stat dt{color:var(--ink-pale);min-width:0}
+      .stat dd{margin:0;text-align:right;white-space:nowrap;font-weight:500}
       .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
       .log{font-family:var(--mono);font-size:.78rem;line-height:1.45;background:var(--paper-dark);
         border:1px solid var(--rule);border-radius:6px;padding:10px 12px;max-height:280px;
         overflow:auto;white-space:pre-wrap;margin-top:12px}
       .log:empty{display:none}
       .hint{color:var(--ink-pale);font-size:.88rem;max-width:72ch}
-      .bar{height:3px;background:var(--rule);border-radius:999px;overflow:hidden;margin-top:12px}
+      .bar{height:3px;background:var(--rule);border-radius:999px;overflow:hidden;margin:10px 0}
+      .bar[hidden]{display:none}
       .bar span{display:block;height:100%;width:0;background:var(--prussian);transition:width .2s}
-      h3.sec{font-size:1.1rem;margin-bottom:6px}
+      h3.sec{font-size:1.1rem;margin:0 0 8px}
+      h4.sub{font:500 .82rem/1.4 var(--body);color:var(--ink-pale);margin:0 0 6px}
+      .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:12px;margin-bottom:18px}
+      .tile{border:1px solid var(--rule);border-radius:6px;background:#fff;padding:12px 14px}
+      .tile .n{font-family:var(--display);font-size:1.6rem;line-height:1.1;display:block}
+      .tile .l{color:var(--ink-pale);font-size:.8rem}
+      .up{color:var(--green)} .down{color:var(--red)} .neutral{color:var(--slate)}
+      .warnx{color:var(--brass)}
+      table{border-collapse:collapse;width:100%;font-size:.88rem}
+      th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule)}
+      th:first-child,td:first-child{text-align:left}
+      thead th{background:var(--paper-dark);color:var(--ink-pale);font-weight:500;font-size:.8rem}
+      .scroll-x{overflow-x:auto;margin-bottom:18px}
+      figure{margin:0 0 20px}
+      figcaption{color:var(--ink-pale);font-size:.82rem;margin-top:6px;max-width:72ch}
+      svg{display:block;width:100%;height:auto;max-width:100%}
+      .err{color:var(--red);font-size:.9rem;white-space:pre-wrap}
+      .empty{border:1px dashed var(--rule);border-radius:6px;padding:28px;text-align:center;color:var(--ink-pale)}
+      .disclaimer{color:var(--ink-pale);font-size:.84rem;margin-top:22px;max-width:72ch}
+      .pill{display:inline-block;font-size:.74rem;border-radius:999px;padding:2px 9px;border:1px solid}
+      .pill.opp{color:var(--green);border-color:#1D7A4E55;background:#1D7A4E0D}
+      .pill.watch{color:var(--brass);border-color:#A86A1255;background:#A86A120D}
+      .pill.no{color:var(--red);border-color:#B3261E55;background:#B3261E0D}
+      .pill.flat{color:var(--slate);border-color:var(--rule);background:var(--paper)}
+      /* Formulaire latéral commun aux écrans qui prennent une saisie. */
+      .split{display:grid;grid-template-columns:286px minmax(0,1fr);gap:26px;align-items:start}
+      @media (max-width:880px){.split{grid-template-columns:minmax(0,1fr)}}
+      .field{display:grid;gap:3px;margin-bottom:11px}
+      .field label{color:var(--ink-pale);font-size:.84rem}
+      .field input,.field select{font:inherit;font-variant-numeric:tabular-nums;padding:6px 9px;
+        border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--ink);min-width:0}
+      .field .u{color:var(--ink-pale);font-size:.76rem}
+      .two{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+      details.more{margin:4px 0 12px}
+      details.more summary{color:var(--prussian);cursor:pointer;font-size:.86rem;margin-bottom:8px}
+      form .btn{width:100%}
     </style>
+
     <section class="view" id="view-setup">
       <div class="wrap">
         <div class="page-head">
@@ -151,7 +192,7 @@
           <div class="card">
             <h3 class="sec">État</h3>
             <dl class="kv" id="setup-kv"></dl>
-            <div class="bar"><span id="setup-bar"></span></div>
+            <p class="err" id="setup-err"></p>
           </div>
           <div class="card">
             <h3 class="sec">Mettre à jour</h3>
@@ -170,53 +211,40 @@
 
     <style>
       /* Bonnes affaires : résumé, seuil, puis une fiche par action. */
-      .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
-      .tile{border:1px solid var(--rule);border-radius:6px;background:#fff;padding:12px 14px}
-      .tile .n{font-family:var(--display);font-size:1.7rem;line-height:1.1;display:block}
-      .tile .l{color:var(--ink-pale);font-size:.82rem}
-      .controls{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 0 18px;
-        border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:22px}
+      .controls{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 0 14px;
+        border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:20px}
       .controls label{color:var(--ink-pale);font-size:.9rem}
       input[type=range]{accent-color:var(--prussian);width:170px;vertical-align:middle}
-      .deal{border:1px solid var(--rule);border-radius:6px;background:#fff;padding:0;margin-bottom:14px;
-        display:grid;grid-template-columns:1fr;overflow:hidden}
+      .deal{border:1px solid var(--rule);border-radius:6px;background:#fff;margin-bottom:14px;overflow:hidden}
       .deal-top{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:start;
         padding:16px 18px}
-      .deal h3,.deal .meta{overflow-wrap:anywhere}
       .mark{width:44px;height:44px;border-radius:6px;display:grid;place-content:center;
         background:var(--prussian);color:#fff;font-family:var(--display);font-size:1.05rem;overflow:hidden}
       .mark img{width:100%;height:100%;object-fit:contain;background:#fff}
-      .deal h3{font-size:1.25rem;line-height:1.2}
-      .deal .meta{color:var(--ink-pale);font-size:.85rem;margin-top:2px}
+      .deal h3{font-size:1.25rem;line-height:1.2;overflow-wrap:anywhere}
+      .deal .meta{color:var(--ink-pale);font-size:.85rem;margin-top:2px;overflow-wrap:anywhere}
       .deal .meta .tk{font-family:var(--mono)}
       .score{text-align:right}
       .score .n{font-family:var(--display);font-size:2rem;line-height:1}
       .score .l{display:block;color:var(--ink-pale);font-size:.75rem}
-      .pill{display:inline-block;font-size:.74rem;border-radius:999px;padding:2px 9px;border:1px solid}
-      .pill.opp{color:var(--green);border-color:#1D7A4E55;background:#1D7A4E0D}
-      .pill.watch{color:var(--brass);border-color:#A86A1255;background:#A86A120D}
       .prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:2px 18px;
         padding:0 18px 14px}
       .prices div{border-top:1px solid var(--rule);padding-top:8px}
       .prices .l{display:block;color:var(--ink-pale);font-size:.78rem}
       .prices .v{font-size:1.02rem}
-      .up{color:var(--green)} .down{color:var(--red)} .neutral{color:var(--slate)}
       .comps{padding:0 18px 14px;display:grid;gap:5px}
-      .comp{display:grid;grid-template-columns:86px 1fr 38px;gap:10px;align-items:center;font-size:.82rem}
+      .comp{display:grid;grid-template-columns:86px minmax(0,1fr) 38px;gap:10px;align-items:center;font-size:.82rem}
       .comp .t{height:6px;background:var(--paper-dark);border-radius:999px;overflow:hidden}
       .comp .t span{display:block;height:100%;background:var(--prussian)}
       .comp .l{color:var(--ink-pale)}
       .comp .v{text-align:right;color:var(--ink-pale)}
       .why{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;border-top:1px solid var(--rule);
         padding:14px 18px;background:var(--paper)}
-      .why h4{margin:0 0 6px;font:500 .82rem/1.4 var(--body);color:var(--ink-pale)}
       .why ul{margin:0;padding-left:18px}
       .why li{margin:.2rem 0;font-size:.89rem}
       .why .risk li::marker{color:var(--brass)}
       .news{border-top:1px solid var(--rule);padding:12px 18px;font-size:.88rem}
       .news a{display:block;margin:.2rem 0}
-      .empty{border:1px dashed var(--rule);border-radius:6px;padding:28px;text-align:center;color:var(--ink-pale)}
-      .disclaimer{color:var(--ink-pale);font-size:.84rem;margin-top:22px;max-width:72ch}
       @media (max-width:700px){.why{grid-template-columns:1fr}}
     </style>
     <section class="view" id="view-deals">
@@ -231,7 +259,7 @@
           <span><label for="thr">Score minimum</label>
             <input type="range" id="thr" min="0" max="90" step="5" value="60">
             <strong id="thr-v">60</strong></span>
-          <span class="spacer" style="flex:1"></span>
+          <span style="flex:1"></span>
           <button class="btn ghost" id="btn-reload">Relire le fichier</button>
           <button class="btn" id="btn-rebuild">Recalculer maintenant</button>
         </div>
@@ -244,26 +272,190 @@
     </section>
 
     <style>
-      /* Pricer : saisie à gauche, résultats et graphiques à droite. */
-      .split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:26px;align-items:start}
-      @media (max-width:860px){.split{grid-template-columns:1fr}}
-      .field{display:grid;gap:3px;margin-bottom:11px}
-      .field label{color:var(--ink-pale);font-size:.84rem}
-      .field input,.field select{font:inherit;font-variant-numeric:tabular-nums;padding:6px 9px;
-        border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--ink)}
-      .field .u{color:var(--ink-pale);font-size:.76rem}
-      .two{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-      .out{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px;margin-bottom:20px}
-      .out .tile .n{font-size:1.5rem}
-      table{border-collapse:collapse;width:100%;font-size:.88rem}
-      th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule)}
-      th:first-child,td:first-child{text-align:left}
-      thead th{background:var(--paper-dark);color:var(--ink-pale);font-weight:500;font-size:.8rem}
-      figure{margin:0 0 20px}
-      figcaption{color:var(--ink-pale);font-size:.82rem;margin-top:6px;max-width:72ch}
-      svg{display:block;width:100%;height:auto;max-width:100%}
-      .err{color:var(--red);font-size:.88rem}
+      /* Méthode Buffett : verdict, tests, qualité, technique. */
+      .verdict{border:1px solid var(--rule);border-left-width:4px;border-radius:6px;background:#fff;
+        padding:14px 18px;margin-bottom:18px}
+      .verdict.buy{border-left-color:var(--green)}
+      .verdict.watch{border-left-color:var(--brass)}
+      .verdict.avoid{border-left-color:var(--red)}
+      .verdict.na{border-left-color:var(--slate)}
+      .verdict h3{font-size:1.4rem}
+      .verdict p{margin:.3rem 0 0;color:var(--ink-pale)}
+      .test{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;
+        padding:11px 0;border-bottom:1px solid var(--rule)}
+      .test:last-child{border-bottom:0}
+      .test .st{font-size:.74rem;border-radius:999px;padding:2px 9px;border:1px solid;white-space:nowrap}
+      .test .nm{font-weight:500}
+      .test .dt{color:var(--ink-pale);font-size:.88rem}
+      .crit{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;font-size:.86rem;margin:.2rem 0}
+      .crit .d{color:var(--ink-pale)}
+      .crit b{font-weight:500}
     </style>
+    <section class="view" id="view-buffett">
+      <div class="wrap">
+        <div class="page-head">
+          <h2>Méthode Buffett</h2>
+          <p>Trois tests — bénéfices, cash, dette —, puis la vraie valeur estimée par actualisation
+            des flux de trésorerie, et un prix d&rsquo;achat sous lequel la marge de sécurité est atteinte.</p>
+        </div>
+        <div class="split">
+          <form id="bf-form" autocomplete="off">
+            <div class="field">
+              <label for="bf-ticker">Action</label>
+              <input id="bf-ticker" type="text" value="AI.PA" spellcheck="false" required>
+              <span class="u">code Yahoo Finance : AI.PA, MC.PA, SAN.PA…</span>
+            </div>
+            <div class="field">
+              <label for="bf-margin">Marge de sécurité</label>
+              <input id="bf-margin" type="number" step="any" value="30"><span class="u">% sous la vraie valeur</span>
+            </div>
+            <details class="more">
+              <summary>Hypothèses d&rsquo;actualisation</summary>
+              <div class="two">
+                <div class="field"><label for="bf-discount">Taux d&rsquo;actualisation</label>
+                  <input id="bf-discount" type="number" step="any" value="10"><span class="u">%</span></div>
+                <div class="field"><label for="bf-growth">Croissance</label>
+                  <input id="bf-growth" type="number" step="any" value="0"><span class="u">%</span></div>
+              </div>
+              <div class="two">
+                <div class="field"><label for="bf-terminal">Croissance à l&rsquo;infini</label>
+                  <input id="bf-terminal" type="number" step="any" value="2"><span class="u">%</span></div>
+                <div class="field"><label for="bf-horizon">Horizon</label>
+                  <input id="bf-horizon" type="number" step="1" value="10"><span class="u">années</span></div>
+              </div>
+            </details>
+            <button class="btn" type="submit" id="bf-run">Analyser</button>
+            <div class="bar" id="bf-bar-wrap" hidden><span id="bf-bar"></span></div>
+            <p class="hint" id="bf-status"></p>
+            <p class="err" id="bf-err"></p>
+          </form>
+          <div id="bf-out"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-scenarios">
+      <div class="wrap">
+        <div class="page-head">
+          <h2>Scénarios</h2>
+          <p>Des milliers de futurs possibles tirés au sort dans l&rsquo;historique de l&rsquo;action,
+            par blocs pour garder ses enchaînements. Ce sont des fourchettes, pas des prédictions.</p>
+        </div>
+        <div class="split">
+          <form id="sc-form" autocomplete="off">
+            <div class="field">
+              <label for="sc-ticker">Action</label>
+              <input id="sc-ticker" type="text" value="AI.PA" spellcheck="false" required>
+            </div>
+            <div class="field">
+              <label for="sc-drift">Rendement supposé</label>
+              <select id="sc-drift">
+                <option value="Rendement historique réduit de moitié" selected>Historique réduit de moitié (prudent)</option>
+                <option value="Rendement historique">Historique tel quel (optimiste)</option>
+                <option value="Rendement nul (on ne regarde que le risque)">Nul (on ne regarde que le risque)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sc-paths">Nombre de scénarios</label>
+              <input id="sc-paths" type="number" step="100" min="200" max="20000" value="2000">
+            </div>
+            <button class="btn" type="submit" id="sc-run">Simuler</button>
+            <div class="bar" id="sc-bar-wrap" hidden><span id="sc-bar"></span></div>
+            <p class="hint" id="sc-status"></p>
+            <p class="err" id="sc-err"></p>
+          </form>
+          <div id="sc-out"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-opportunites">
+      <div class="wrap">
+        <div class="page-head">
+          <h2>Opportunités</h2>
+          <p>Passe un univers entier au crible — Buffett, qualité financière et analyse technique —
+            et classe chaque action. Le scan télécharge les comptes de toutes les sociétés&nbsp;:
+            compte plusieurs minutes.</p>
+        </div>
+        <div class="split">
+          <form id="op-form" autocomplete="off">
+            <div class="field">
+              <label for="op-universe">Univers</label>
+              <select id="op-universe"></select>
+            </div>
+            <div class="field">
+              <label for="op-margin">Marge de sécurité</label>
+              <input id="op-margin" type="number" step="any" value="30"><span class="u">%</span>
+            </div>
+            <div class="field">
+              <label for="op-only">Afficher</label>
+              <select id="op-only">
+                <option value="keep" selected>Opportunités et à surveiller</option>
+                <option value="all">Toutes les actions analysées</option>
+              </select>
+            </div>
+            <button class="btn" type="submit" id="op-run">Scanner</button>
+            <div class="bar" id="op-bar-wrap" hidden><span id="op-bar"></span></div>
+            <p class="hint" id="op-status"></p>
+            <p class="err" id="op-err"></p>
+          </form>
+          <div id="op-out"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-backtest">
+      <div class="wrap">
+        <div class="page-head">
+          <h2>Backtest</h2>
+          <p>Rejoue une stratégie sur l&rsquo;historique, frais et décalage d&rsquo;exécution compris.
+            Le signal est calculé à la clôture et exécuté au plus tôt le lendemain&nbsp;: pas de
+            regard vers le futur.</p>
+        </div>
+        <div class="split">
+          <form id="bt-form" autocomplete="off">
+            <div class="field">
+              <label for="bt-tickers">Actions</label>
+              <input id="bt-tickers" type="text" value="AI.PA, MC.PA, OR.PA, SAN.PA" spellcheck="false" required>
+              <span class="u">séparées par des virgules, 40 au plus</span>
+            </div>
+            <div class="two">
+              <div class="field"><label for="bt-start">Début</label><input id="bt-start" type="date" value="2015-01-01"></div>
+              <div class="field"><label for="bt-end">Fin</label><input id="bt-end" type="date"></div>
+            </div>
+            <div class="field">
+              <label for="bt-strategy">Stratégie</label>
+              <select id="bt-strategy"></select>
+            </div>
+            <div id="bt-params"></div>
+            <details class="more">
+              <summary>Frais et exécution</summary>
+              <div class="two">
+                <div class="field"><label for="bt-commission">Commission</label>
+                  <input id="bt-commission" type="number" step="any" value="5"><span class="u">points de base</span></div>
+                <div class="field"><label for="bt-slippage">Glissement</label>
+                  <input id="bt-slippage" type="number" step="any" value="2"><span class="u">points de base</span></div>
+              </div>
+              <div class="field">
+                <label for="bt-rebalance">Rebalancement</label>
+                <select id="bt-rebalance">
+                  <option value="ME" selected>Mensuel</option>
+                  <option value="W">Hebdomadaire</option>
+                  <option value="QE">Trimestriel</option>
+                  <option value="">Chaque jour</option>
+                </select>
+              </div>
+            </details>
+            <button class="btn" type="submit" id="bt-run">Lancer le backtest</button>
+            <div class="bar" id="bt-bar-wrap" hidden><span id="bt-bar"></span></div>
+            <p class="hint" id="bt-status"></p>
+            <p class="err" id="bt-err"></p>
+          </form>
+          <div id="bt-out"></div>
+        </div>
+      </div>
+    </section>
+
     <section class="view" id="view-pricer">
       <div class="wrap">
         <div class="page-head">
@@ -299,40 +491,78 @@
               <div class="field"><label for="p-style">Exercice</label>
                 <select id="p-style"><option value="european">Européen (à l&rsquo;échéance)</option><option value="american">Américain (à tout moment)</option></select></div>
             </div>
-            <button class="btn" type="submit" id="p-run" style="width:100%;margin-top:6px">Calculer</button>
+            <button class="btn" type="submit" id="p-run">Calculer</button>
             <p class="err" id="p-err"></p>
           </form>
           <div id="pricer-out">
-            <div class="out" id="p-tiles"></div>
+            <div class="tiles" id="p-tiles"></div>
             <figure id="p-fig-payoff"></figure>
             <figure id="p-fig-paths"></figure>
             <h3 class="sec">Méthodes comparées</h3>
-            <div style="overflow-x:auto"><table id="p-methods"><tbody></tbody></table></div>
-            <p class="hint" style="margin-top:10px">Les trois méthodes doivent converger vers le même
-              prix&nbsp;: un écart important signale une saisie douteuse plutôt qu&rsquo;une occasion.</p>
+            <div class="scroll-x"><table id="p-methods"><tbody></tbody></table></div>
+            <p class="hint">Les trois méthodes doivent converger vers le même prix&nbsp;: un écart
+              important signale une saisie douteuse plutôt qu&rsquo;une occasion.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <style>
-      .soon{border:1px solid var(--rule);border-radius:6px;background:#fff;padding:22px 24px;max-width:72ch}
-      .soon h3{font-size:1.15rem;margin-bottom:8px}
-      .soon ul{color:var(--ink-pale);padding-left:20px}
-      .soon .row{margin-top:16px}
-    </style>
-    <section class="view" id="view-soon">
+    <section class="view" id="view-ma">
       <div class="wrap">
         <div class="page-head">
-          <h2 id="soon-title">À venir</h2>
-          <p id="soon-lead"></p>
+          <h2>M&amp;A</h2>
+          <p>Valorise une société cotée comme le ferait une banque d&rsquo;affaires&nbsp;: flux de
+            trésorerie actualisés, comparables boursiers, LBO, puis un football field qui met les
+            méthodes côte à côte.</p>
         </div>
-        <div class="soon">
-          <h3>Déjà disponible sur la version web</h3>
-          <p class="hint" id="soon-why"></p>
-          <div class="row">
-            <a class="btn" id="soon-link" href="https://quantlab-ds.streamlit.app/" target="_blank" rel="noopener">Ouvrir dans le navigateur</a>
-          </div>
+        <div class="split">
+          <form id="ma-form" autocomplete="off">
+            <div class="field">
+              <label for="ma-ticker">Société cotée</label>
+              <input id="ma-ticker" type="text" value="AI.PA" spellcheck="false" required>
+              <span class="u">code Yahoo Finance</span>
+            </div>
+            <div class="field">
+              <label for="ma-peers">Comparables</label>
+              <input id="ma-peers" type="text" placeholder="déduits du secteur" spellcheck="false">
+              <span class="u">codes séparés par des virgules, ou vide</span>
+            </div>
+            <details class="more">
+              <summary>Hypothèses du DCF</summary>
+              <div class="two">
+                <div class="field"><label for="ma-years">Horizon</label>
+                  <input id="ma-years" type="number" step="1" placeholder="auto"><span class="u">années</span></div>
+                <div class="field"><label for="ma-growth">Croissance du CA</label>
+                  <input id="ma-growth" type="number" step="any" placeholder="auto"><span class="u">%</span></div>
+              </div>
+              <div class="two">
+                <div class="field"><label for="ma-terminal">Croissance à l&rsquo;infini</label>
+                  <input id="ma-terminal" type="number" step="any" placeholder="auto"><span class="u">%</span></div>
+                <div class="field"><label for="ma-margin">Marge d&rsquo;EBITDA</label>
+                  <input id="ma-margin" type="number" step="any" placeholder="auto"><span class="u">%</span></div>
+              </div>
+            </details>
+            <details class="more">
+              <summary>Coût du capital</summary>
+              <div class="two">
+                <div class="field"><label for="ma-rf">Taux sans risque</label>
+                  <input id="ma-rf" type="number" step="any" placeholder="auto"><span class="u">%</span></div>
+                <div class="field"><label for="ma-beta">Bêta</label>
+                  <input id="ma-beta" type="number" step="any" placeholder="auto"></div>
+              </div>
+              <div class="two">
+                <div class="field"><label for="ma-erp">Prime de risque</label>
+                  <input id="ma-erp" type="number" step="any" placeholder="auto"><span class="u">%</span></div>
+                <div class="field"><label for="ma-debt">Poids de la dette</label>
+                  <input id="ma-debt" type="number" step="any" placeholder="auto"><span class="u">%</span></div>
+              </div>
+            </details>
+            <button class="btn" type="submit" id="ma-run">Valoriser</button>
+            <div class="bar" id="ma-bar-wrap" hidden><span id="ma-bar"></span></div>
+            <p class="hint" id="ma-status"></p>
+            <p class="err" id="ma-err"></p>
+          </form>
+          <div id="ma-out"></div>
         </div>
       </div>
     </section>
@@ -346,26 +576,16 @@
 /* ------------------------------------------------------------------ constantes */
 
 const REPO = "https://github.com/e-lprunier/quantlab";
-const WEB = "https://quantlab-ds.streamlit.app";
 const TABS = [
-  {id:"deals",   label:"Bonnes affaires", view:"view-deals"},
-  {id:"buffett", label:"Méthode Buffett", view:"view-soon", path:"/buffett",
-   lead:"Les trois tests, la vraie valeur et le verdict pour une action.",
-   why:"Le pont Python expose déjà cette analyse ; l'écran arrive dans la prochaine version de l'application."},
-  {id:"scenarios", label:"Scénarios", view:"view-soon", path:"/scenarios",
-   lead:"Fourchettes de prix à 6 mois, 1 an et 5 ans, tirées de l'historique.",
-   why:"Le calcul tourne déjà côté Python ; l'éventail reste à dessiner ici."},
-  {id:"opportunites", label:"Opportunités", view:"view-soon", path:"/opportunites",
-   lead:"Scanner un univers entier d'actions éligibles au PEA.",
-   why:"Le scan complet prend plusieurs minutes : l'écran arrive avec un suivi d'avancement."},
-  {id:"backtest", label:"Backtest", view:"view-soon", path:"/",
-   lead:"Rejouer une stratégie sur l'historique et lire ses statistiques.",
-   why:"Le pont sait déjà lancer un backtest ; les graphiques restent à faire."},
-  {id:"pricer",  label:"Pricer d'options", view:"view-pricer"},
-  {id:"ma",      label:"M&A", view:"view-soon", path:"/ma",
-   lead:"Valoriser une société comme une banque d'affaires : DCF, comparables, LBO.",
-   why:"C'est l'écran le plus dense : il viendra en dernier, une fois les autres éprouvés."},
+  {id: "deals",        label: "Bonnes affaires",  view: "view-deals"},
+  {id: "buffett",      label: "Méthode Buffett",  view: "view-buffett"},
+  {id: "scenarios",    label: "Scénarios",        view: "view-scenarios"},
+  {id: "opportunites", label: "Opportunités",     view: "view-opportunites"},
+  {id: "backtest",     label: "Backtest",         view: "view-backtest"},
+  {id: "pricer",       label: "Pricer d'options", view: "view-pricer"},
+  {id: "ma",           label: "M&A",              view: "view-ma"},
 ];
+const ALL_VIEWS = TABS.map((t) => t.view).concat("view-setup");
 
 /* ------------------------------------------------------------------ utilitaires */
 
@@ -377,26 +597,66 @@ const el = (tag, cls, text) => {
   return n;
 };
 const show = (node, on) => node.classList.toggle("on", !!on);
+const has = (x) => x !== null && x !== undefined && !Number.isNaN(x);
 
 /** Nombre au format français, ou un tiret si la valeur manque (null venant d'un NaN Python). */
 function num(x, digits = 2) {
-  if (x === null || x === undefined || Number.isNaN(x)) return "—";
+  if (!has(x)) return "—";
   return Number(x).toLocaleString("fr-FR", {minimumFractionDigits: digits, maximumFractionDigits: digits});
 }
 function pct(x, digits = 0) {
-  if (x === null || x === undefined || Number.isNaN(x)) return "—";
+  if (!has(x)) return "—";
   return (x * 100).toLocaleString("fr-FR", {minimumFractionDigits: digits, maximumFractionDigits: digits}) + " %";
 }
 function money(x, currency, digits = 2) {
-  if (x === null || x === undefined || Number.isNaN(x)) return "—";
+  if (!has(x)) return "—";
   return num(x, digits) + (currency ? " " + currency : "");
+}
+/** Montants d'entreprise : en millions ou milliards, pour rester lisibles. */
+function big(x, currency = "") {
+  if (!has(x)) return "—";
+  const a = Math.abs(x);
+  const unit = a >= 1e9 ? ["Md", 1e9] : a >= 1e6 ? ["M", 1e6] : a >= 1e3 ? ["k", 1e3] : ["", 1];
+  return `${num(x / unit[1], a >= 1e9 ? 2 : 1)} ${unit[0]}${currency ? " " + currency : ""}`.trim();
 }
 /** Ne garde que les liens https : une URL vient d'une source extérieure (Google News). */
 const safeHttps = (u) => (typeof u === "string" && u.startsWith("https://")) ? u : null;
 
+function tiles(container, rows) {
+  container.textContent = "";
+  for (const [value, label, cls] of rows) {
+    const tile = el("div", "tile");
+    tile.appendChild(el("span", `n ${cls || ""}`.trim(), value));
+    tile.appendChild(el("span", "l", label));
+    container.appendChild(tile);
+  }
+}
+
+function table(headers, rows) {
+  const wrapper = el("div", "scroll-x");
+  const t = el("table");
+  const head = t.createTHead().insertRow();
+  for (const h of headers) {
+    const th = document.createElement("th");
+    th.textContent = h;
+    head.appendChild(th);
+  }
+  const body = t.createTBody();
+  for (const row of rows) {
+    const tr = body.insertRow();
+    for (const cell of row) {
+      const td = tr.insertCell();
+      if (cell && typeof cell === "object" && cell.nodeType) td.appendChild(cell);
+      else td.textContent = cell === null || cell === undefined ? "—" : String(cell);
+    }
+  }
+  wrapper.appendChild(t);
+  return wrapper;
+}
+
 /* ------------------------------------------------------------------ icône */
 
-/** Dessine l'icône de l'application : trois bougies pâles sur un carré bleu de Prusse. */
+/** Icône de l'application : trois bougies pâles sur un carré bleu de Prusse. */
 function drawIcon() {
   const c = document.createElement("canvas");
   c.width = c.height = 256;
@@ -404,15 +664,15 @@ function drawIcon() {
   g.fillStyle = "#1F4E79";
   g.fillRect(0, 0, 256, 256);
   const candles = [
-    {x: 62,  low: 176, high: 118, open: 166, close: 132, up: true},
-    {x: 128, low: 150, high: 74,  open: 142, close: 92,  up: true},
-    {x: 194, low: 112, high: 44,  open: 100, close: 58,  up: true},
+    {x: 62,  low: 176, high: 118, open: 166, close: 132},
+    {x: 128, low: 150, high: 74,  open: 142, close: 92},
+    {x: 194, low: 112, high: 44,  open: 100, close: 58},
   ];
   g.strokeStyle = "#F4F6F4";
   g.lineWidth = 7;
   for (const k of candles) {
     g.beginPath(); g.moveTo(k.x, k.low); g.lineTo(k.x, k.high); g.stroke();
-    g.fillStyle = k.up ? "#F4F6F4" : "#1F4E79";
+    g.fillStyle = "#F4F6F4";
     g.fillRect(k.x - 19, k.close, 38, k.open - k.close);
     g.strokeRect(k.x - 19, k.close, 38, k.open - k.close);
   }
@@ -427,10 +687,12 @@ function drawIcon() {
 class Bridge {
   constructor(desktop) {
     this.desktop = desktop;
-    this.root = null;       // racine du dépôt quantlab
-    this.python = null;     // exécutable Python à utiliser
+    this.root = null;
+    this.python = null;
     this.platform = "win32";
   }
+
+  get ready() { return Boolean(this.root && this.python); }
 
   /** Lance une commande et renvoie {code, out, err}, en diffusant chaque ligne. */
   run(file, args, {cwd, onLine, shell = false, stdin = null} = {}) {
@@ -447,15 +709,13 @@ class Bridge {
       });
       cp.on("error", reject);
       cp.on("exit", (code) => resolve({code, out, err}));
-      if (stdin !== null) {
-        cp.stdin.write(stdin).then(() => cp.stdin.end()).catch(reject);
-      }
+      if (stdin !== null) cp.stdin.write(stdin).then(() => cp.stdin.end()).catch(reject);
     });
   }
 
   /** Une commande du pont : requête JSON sur l'entrée, réponse JSON sur la sortie. */
   async call(command, args = {}, {onProgress} = {}) {
-    if (!this.python || !this.root) throw new Error("Python n'est pas encore détecté.");
+    if (!this.ready) throw new Error("Python n'est pas encore détecté. Va dans Réglages.");
     const payload = JSON.stringify({command, args: {root: this.root, ...args}});
     const {out, err} = await this.run(this.python, ["-m", "quantlab.bridge"], {
       cwd: this.root,
@@ -469,6 +729,15 @@ class Bridge {
     });
     const line = out.split(/\r?\n/).filter((l) => l.trim()).pop();
     if (!line) {
+      if (/No module named .?quantlab/.test(err)) {
+        throw Object.assign(
+          new Error(
+            "Le module quantlab.bridge n'existe pas dans ce dépôt. C'est que le code local " +
+            "n'est pas à jour : va dans Réglages et clique « Mettre à jour depuis GitHub »."
+          ),
+          {code: "NO_BRIDGE"}
+        );
+      }
       const tail = err.split(/\r?\n/).filter(Boolean).slice(-4).join("\n");
       throw new Error(`Python n'a rien renvoyé.\n${tail}`);
     }
@@ -482,7 +751,7 @@ class Bridge {
     return response.data;
   }
 
-  /** Trouve le dépôt et un Python capable d'importer quantlab. */
+  /** Trouve le dépôt et un Python capable de démarrer. */
   async detect(log = () => {}) {
     const fs = this.desktop.fs;
     this.platform = await this.desktop.os.platform();
@@ -509,10 +778,10 @@ class Bridge {
     for (const python of candidates) {
       try {
         const {code, out} = await this.run(python, ["-c", "import sys;print(sys.version.split()[0])"]);
-        if (code === 0) {
+        if (code === 0 && out.trim()) {
           this.python = python;
           log(`Python ${out.trim()} (${python})`);
-          return {root: this.root, python, version: out.trim()};
+          return;
         }
       } catch { /* exécutable absent : on essaie le suivant */ }
     }
@@ -526,13 +795,16 @@ class Bridge {
 /* ------------------------------------------------------------------ graphiques */
 
 const NS = "http://www.w3.org/2000/svg";
+const C = {ink: "#16243A", pale: "#55606E", prussian: "#1F4E79", rule: "#CBD3CC",
+           green: "#1D7A4E", red: "#B3261E", brass: "#A86A12", slate: "#5E6B78"};
+
 function svg(w, h) {
   const s = document.createElementNS(NS, "svg");
   s.setAttribute("viewBox", `0 0 ${w} ${h}`);
   s.setAttribute("role", "img");
   return s;
 }
-function line(pts, stroke, width = 1.6, fill = "none") {
+function poly(pts, stroke, width = 1.6, fill = "none") {
   const p = document.createElementNS(NS, "polyline");
   p.setAttribute("points", pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" "));
   p.setAttribute("stroke", stroke);
@@ -541,28 +813,46 @@ function line(pts, stroke, width = 1.6, fill = "none") {
   p.setAttribute("stroke-linejoin", "round");
   return p;
 }
-function text(x, y, str, {anchor = "start", fill = "#55606E", size = 11} = {}) {
+function band(upper, lower, fill, opacity) {
+  const p = document.createElementNS(NS, "polygon");
+  const pts = upper.concat(lower.slice().reverse());
+  p.setAttribute("points", pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" "));
+  p.setAttribute("fill", fill);
+  p.setAttribute("fill-opacity", opacity);
+  return p;
+}
+function label(x, y, str, {anchor = "start", fill = C.pale, size = 11, weight = 400} = {}) {
   const t = document.createElementNS(NS, "text");
   t.setAttribute("x", x); t.setAttribute("y", y);
   t.setAttribute("text-anchor", anchor);
   t.setAttribute("fill", fill);
   t.setAttribute("font-size", size);
+  t.setAttribute("font-weight", weight);
   t.setAttribute("font-family", "IBM Plex Sans, sans-serif");
   t.textContent = str;
   return t;
 }
-function rule(x1, y1, x2, y2, stroke = "#CBD3CC", dash = null) {
+function seg(x1, y1, x2, y2, stroke = C.rule, dash = null, width = 1) {
   const l = document.createElementNS(NS, "line");
   l.setAttribute("x1", x1); l.setAttribute("y1", y1);
   l.setAttribute("x2", x2); l.setAttribute("y2", y2);
   l.setAttribute("stroke", stroke);
+  l.setAttribute("stroke-width", width);
   if (dash) l.setAttribute("stroke-dasharray", dash);
   return l;
+}
+function rect(x, y, w, h, fill, opacity = 1) {
+  const r = document.createElementNS(NS, "rect");
+  r.setAttribute("x", x); r.setAttribute("y", y);
+  r.setAttribute("width", Math.max(0, w)); r.setAttribute("height", Math.max(0, h));
+  r.setAttribute("fill", fill);
+  r.setAttribute("fill-opacity", opacity);
+  return r;
 }
 
 /** Profil de gain à l'échéance, prime déduite. */
 function payoffChart(spec, premium) {
-  const W = 620, H = 230, L = 52, R = 14, T = 14, B = 30;
+  const W = 620, H = 230, L = 56, R = 14, T = 14, B = 30;
   const lo = Math.max(0, spec.strike * 0.4), hi = spec.strike * 1.6;
   const xs = Array.from({length: 121}, (_, i) => lo + (hi - lo) * i / 120);
   const gain = (s) => (spec.kind === "call" ? Math.max(s - spec.strike, 0) : Math.max(spec.strike - s, 0)) - premium;
@@ -572,18 +862,18 @@ function payoffChart(spec, premium) {
   const Y = (v) => T + (H - T - B) * (1 - (v - yMin) / (yMax - yMin || 1));
 
   const s = svg(W, H);
-  s.appendChild(rule(L, Y(0), W - R, Y(0), "#CBD3CC"));
-  s.appendChild(rule(X(spec.strike), T, X(spec.strike), H - B, "#A86A12", "3 3"));
-  s.appendChild(rule(X(spec.spot), T, X(spec.spot), H - B, "#5E6B78", "1 3"));
-  s.appendChild(line(xs.map((v, i) => [X(v), Y(ys[i])]), "#1F4E79", 2));
-  s.appendChild(text(L - 8, Y(0) + 4, "0", {anchor: "end"}));
-  s.appendChild(text(L - 8, Y(yMax) + 4, num(yMax, 1), {anchor: "end"}));
-  s.appendChild(text(L - 8, Y(yMin) + 4, num(yMin, 1), {anchor: "end"}));
-  s.appendChild(text(X(spec.strike), H - 10, `exercice ${num(spec.strike, 0)}`, {anchor: "middle", fill: "#A86A12"}));
-  s.appendChild(text(X(spec.spot), T + 11, `cours ${num(spec.spot, 0)}`, {anchor: "middle", fill: "#5E6B78"}));
+  s.appendChild(seg(L, Y(0), W - R, Y(0), C.rule));
+  s.appendChild(seg(X(spec.strike), T, X(spec.strike), H - B, C.brass, "3 3"));
+  s.appendChild(seg(X(spec.spot), T, X(spec.spot), H - B, C.slate, "1 3"));
+  s.appendChild(poly(xs.map((v, i) => [X(v), Y(ys[i])]), C.prussian, 2));
+  s.appendChild(label(L - 8, Y(0) + 4, "0", {anchor: "end"}));
+  s.appendChild(label(L - 8, Y(yMax) + 4, num(yMax, 1), {anchor: "end"}));
+  s.appendChild(label(L - 8, Y(yMin) + 4, num(yMin, 1), {anchor: "end"}));
+  s.appendChild(label(X(spec.strike), H - 10, `exercice ${num(spec.strike, 0)}`, {anchor: "middle", fill: C.brass}));
+  s.appendChild(label(X(spec.spot), T + 11, `cours ${num(spec.spot, 0)}`, {anchor: "middle", fill: C.slate}));
   const breakeven = spec.kind === "call" ? spec.strike + premium : spec.strike - premium;
   if (breakeven > lo && breakeven < hi) {
-    s.appendChild(text(X(breakeven), H - 10, `équilibre ${num(breakeven, 1)}`, {anchor: "middle"}));
+    s.appendChild(label(X(breakeven), H - 10, `équilibre ${num(breakeven, 1)}`, {anchor: "middle"}));
   }
   return s;
 }
@@ -591,7 +881,7 @@ function payoffChart(spec, premium) {
 /** Quelques trajectoires simulées du sous-jacent. */
 function pathsChart(paths, strike) {
   if (!Array.isArray(paths) || !paths.length) return null;
-  const W = 620, H = 230, L = 52, R = 14, T = 14, B = 24;
+  const W = 620, H = 230, L = 56, R = 14, T = 14, B = 24;
   const steps = paths[0].length;
   const flat = paths.flat().filter((v) => typeof v === "number");
   const yMin = Math.min(...flat, strike), yMax = Math.max(...flat, strike);
@@ -599,37 +889,219 @@ function pathsChart(paths, strike) {
   const Y = (v) => T + (H - T - B) * (1 - (v - yMin) / (yMax - yMin || 1));
 
   const s = svg(W, H);
-  s.appendChild(rule(L, Y(strike), W - R, Y(strike), "#A86A12", "3 3"));
-  for (const path of paths.slice(0, 48)) {
-    s.appendChild(line(path.map((v, i) => [X(i), Y(v)]), "#1F4E79", 0.8));
-  }
-  s.appendChild(text(L - 8, Y(yMax) + 4, num(yMax, 0), {anchor: "end"}));
-  s.appendChild(text(L - 8, Y(strike) + 4, num(strike, 0), {anchor: "end", fill: "#A86A12"}));
-  s.appendChild(text(L - 8, Y(yMin) + 4, num(yMin, 0), {anchor: "end"}));
-  s.appendChild(text(L, H - 6, "aujourd'hui"));
-  s.appendChild(text(W - R, H - 6, "échéance", {anchor: "end"}));
+  s.appendChild(seg(L, Y(strike), W - R, Y(strike), C.brass, "3 3"));
+  for (const path of paths.slice(0, 48)) s.appendChild(poly(path.map((v, i) => [X(i), Y(v)]), C.prussian, 0.8));
+  s.appendChild(label(L - 8, Y(yMax) + 4, num(yMax, 0), {anchor: "end"}));
+  s.appendChild(label(L - 8, Y(strike) + 4, num(strike, 0), {anchor: "end", fill: C.brass}));
+  s.appendChild(label(L - 8, Y(yMin) + 4, num(yMin, 0), {anchor: "end"}));
+  s.appendChild(label(L, H - 6, "aujourd'hui"));
+  s.appendChild(label(W - R, H - 6, "échéance", {anchor: "end"}));
   return s;
 }
 
-/* ------------------------------------------------------------------ application */
+/** Éventail des scénarios : bandes 10-90 et 25-75, médiane en trait plein. */
+function fanChart(fan, spot) {
+  const W = 680, H = 300, L = 62, R = 58, T = 16, B = 28;
+  const n = fan.index.length;
+  const col = (name) => {
+    const j = fan.columns.indexOf(name);
+    return fan.rows.map((r) => r[j]);
+  };
+  const p10 = col("p10"), p25 = col("p25"), p50 = col("p50"), p75 = col("p75"), p90 = col("p90");
+  const toPrice = (v) => v * spot;
+  const all = p10.concat(p90).filter(has).map(toPrice);
+  const yMin = Math.min(...all, spot), yMax = Math.max(...all, spot);
+  const X = (i) => L + (W - L - R) * i / (n - 1);
+  const Y = (v) => T + (H - T - B) * (1 - (v - yMin) / (yMax - yMin || 1));
+  const pts = (arr) => arr.map((v, i) => [X(i), Y(toPrice(v))]);
 
-const state = {bridge: null, deals: null, threshold: 60, tab: "deals", busy: false};
+  const s = svg(W, H);
+  // Repères horizontaux : cinq niveaux de prix réguliers. On saute celui qui tomberait
+  // sur le trait du cours actuel, dont l'étiquette se superposerait.
+  for (let k = 0; k <= 4; k++) {
+    const v = yMin + (yMax - yMin) * k / 4;
+    s.appendChild(seg(L, Y(v), W - R, Y(v), C.rule, "1 4"));
+    if (Math.abs(Y(v) - Y(spot)) > 12) s.appendChild(label(L - 8, Y(v) + 4, num(v, 0), {anchor: "end"}));
+  }
+  s.appendChild(band(pts(p90), pts(p10), C.prussian, 0.10));
+  s.appendChild(band(pts(p75), pts(p25), C.prussian, 0.22));
+  s.appendChild(seg(L, Y(spot), W - R, Y(spot), C.slate, "4 3"));
+  s.appendChild(poly(pts(p50), C.prussian, 2));
+  s.appendChild(label(W - R + 6, Y(toPrice(p90[n - 1])) + 4, num(toPrice(p90[n - 1]), 0), {fill: C.prussian}));
+  s.appendChild(label(W - R + 6, Y(toPrice(p50[n - 1])) + 4, num(toPrice(p50[n - 1]), 0),
+    {fill: C.prussian, weight: 500}));
+  s.appendChild(label(W - R + 6, Y(toPrice(p10[n - 1])) + 4, num(toPrice(p10[n - 1]), 0), {fill: C.prussian}));
+  s.appendChild(label(L - 8, Y(spot) + 4, num(spot, 0), {anchor: "end", fill: C.slate}));
+  s.appendChild(label(L, H - 6, "aujourd'hui"));
+  s.appendChild(label(W - R, H - 6, "5 ans", {anchor: "end"}));
+  return s;
+}
+
+/** Courbe de capital d'un backtest, avec la pire baisse sous le graphique. */
+function equityChart(equity, drawdown) {
+  const W = 680, H = 300, L = 62, R = 14, T = 14, GAP = 16;
+  const hTop = 190, hBottom = 60;
+  const v = equity.values.filter(has);
+  const yMin = Math.min(...v), yMax = Math.max(...v);
+  const n = equity.values.length;
+  const X = (i) => L + (W - L - R) * i / (n - 1);
+  const Y = (x) => T + hTop * (1 - (x - yMin) / (yMax - yMin || 1));
+  const dd = drawdown.values;
+  const ddMin = Math.min(...dd.filter(has), -0.01);
+  const Yd = (x) => T + hTop + GAP + hBottom * (x / ddMin);
+
+  const s = svg(W, H);
+  for (let k = 0; k <= 3; k++) {
+    const x = yMin + (yMax - yMin) * k / 3;
+    s.appendChild(seg(L, Y(x), W - R, Y(x), C.rule, "1 4"));
+    s.appendChild(label(L - 8, Y(x) + 4, num(x, 2), {anchor: "end"}));
+  }
+  s.appendChild(seg(L, Y(1), W - R, Y(1), C.slate, "4 3"));
+  const curve = equity.values.map((x, i) => [X(i), Y(x)]);
+  s.appendChild(band(curve, [[X(n - 1), Y(yMin)], [X(0), Y(yMin)]], C.prussian, 0.08));
+  s.appendChild(poly(curve, C.prussian, 1.8));
+  s.appendChild(poly(dd.map((x, i) => [X(i), Yd(x)]), C.red, 1.2));
+  s.appendChild(label(L - 8, Yd(0) + 4, "0 %", {anchor: "end"}));
+  s.appendChild(label(L - 8, Yd(ddMin) + 4, pct(ddMin), {anchor: "end", fill: C.red}));
+  s.appendChild(label(L, H - 2, equity.index[0].slice(0, 10)));
+  s.appendChild(label(W - R, H - 2, equity.index[n - 1].slice(0, 10), {anchor: "end"}));
+  return s;
+}
+
+/** Football field : une barre par méthode de valorisation, plus le cours de Bourse. */
+function footballChart(ranges, central, marketCap, currency) {
+  const rows = ranges.filter((r) => has(r.low) && has(r.high));
+  if (!rows.length) return null;
+  const W = 680, L = 150, R = 70, T = 18, rowH = 34;
+  const H = T + rows.length * rowH + 34;
+  const lows = rows.map((r) => r.low), highs = rows.map((r) => r.high);
+  const extras = [central.low, central.high, marketCap].filter(has);
+  const xMin = Math.min(...lows, ...extras) * 0.92;
+  const xMax = Math.max(...highs, ...extras) * 1.06;
+  const X = (v) => L + (W - L - R) * (v - xMin) / (xMax - xMin || 1);
+
+  const s = svg(W, H);
+  if (has(central.low) && has(central.high)) {
+    s.appendChild(rect(X(central.low), T - 4, X(central.high) - X(central.low),
+      rows.length * rowH + 4, C.prussian, 0.07));
+  }
+  rows.forEach((r, i) => {
+    const y = T + i * rowH + 8;
+    s.appendChild(label(L - 10, y + 12, r.method, {anchor: "end", fill: C.ink, size: 12}));
+    s.appendChild(rect(X(r.low), y, X(r.high) - X(r.low), 16, C.prussian, 0.55));
+    if (has(r.mid)) s.appendChild(seg(X(r.mid), y - 2, X(r.mid), y + 18, C.ink, null, 1.6));
+    s.appendChild(label(X(r.high) + 6, y + 12, big(r.high, currency), {size: 10}));
+  });
+  if (has(marketCap)) {
+    s.appendChild(seg(X(marketCap), T - 6, X(marketCap), T + rows.length * rowH + 2, C.brass, "4 3", 1.6));
+    s.appendChild(label(X(marketCap), H - 16, `capitalisation ${big(marketCap, currency)}`,
+      {anchor: "middle", fill: C.brass}));
+  }
+  s.appendChild(label(L, H - 2, big(xMin, currency)));
+  s.appendChild(label(W - R, H - 2, big(xMax, currency), {anchor: "end"}));
+  return s;
+}
+
+/** Barres verticales d'une série annuelle (bénéfices, cash…). */
+function yearsChart(years, series) {
+  const entries = Object.entries(series).filter(([, v]) => v.some(has));
+  if (!entries.length || !years.length) return null;
+  const W = 680, H = 210, L = 62, R = 14, T = 16, B = 26;
+  const all = entries.flatMap(([, v]) => v).filter(has);
+  const yMax = Math.max(...all, 0), yMin = Math.min(...all, 0);
+  const Y = (v) => T + (H - T - B) * (1 - (v - yMin) / (yMax - yMin || 1));
+  const groupW = (W - L - R) / years.length;
+  const barW = Math.max(4, (groupW - 10) / entries.length);
+  const colors = [C.prussian, C.brass, C.green, "#6B4C8A"];
+
+  const s = svg(W, H);
+  s.appendChild(seg(L, Y(0), W - R, Y(0), C.rule));
+  entries.forEach(([, values], k) => {
+    values.forEach((v, i) => {
+      if (!has(v)) return;
+      const x = L + i * groupW + 5 + k * barW;
+      const top = Math.min(Y(v), Y(0)), height = Math.abs(Y(v) - Y(0));
+      s.appendChild(rect(x, top, barW - 2, height, colors[k % colors.length], v < 0 ? 0.5 : 0.85));
+    });
+  });
+  years.forEach((y, i) => s.appendChild(label(L + i * groupW + groupW / 2, H - 10, String(y), {anchor: "middle"})));
+  entries.forEach(([name], k) => {
+    const x = L + k * 150;
+    s.appendChild(rect(x, 4, 9, 9, colors[k % colors.length], 0.85));
+    s.appendChild(label(x + 13, 12, name, {size: 10}));
+  });
+  return s;
+}
+
+/* ------------------------------------------------------------------ état */
+
+const state = {bridge: null, deals: null, threshold: 60, busy: false, universes: null, strategies: null};
+
+/** Barre d'avancement + ligne d'état d'un écran. */
+function tracker(prefix) {
+  const wrap = $(`${prefix}-bar-wrap`), bar = $(`${prefix}-bar`), status = $(`${prefix}-status`);
+  return {
+    start() { if (wrap) wrap.hidden = false; },
+    step(fraction, message) {
+      if (bar) bar.style.width = `${fraction * 100}%`;
+      if (status) status.textContent = message;
+    },
+    done(message = "") {
+      if (wrap) wrap.hidden = true;
+      if (bar) bar.style.width = "0";
+      if (status) status.textContent = message;
+    },
+  };
+}
+
+async function withBusy(button, label, task) {
+  if (state.busy) return;
+  state.busy = true;
+  const before = button.textContent;
+  button.textContent = label;
+  button.disabled = true;
+  try { await task(); } finally {
+    button.textContent = before;
+    button.disabled = false;
+    state.busy = false;
+  }
+}
+
+/** Ossature commune : vide la sortie, lance la commande, affiche l'erreur s'il y en a une. */
+async function runScreen(prefix, command, args, render) {
+  const err = $(`${prefix}-err`), out = $(`${prefix}-out`);
+  err.textContent = "";
+  const track = tracker(prefix);
+  track.start();
+  await withBusy($(`${prefix}-run`), "Calcul…", async () => {
+    try {
+      const data = await state.bridge.call(command, args, {onProgress: track.step});
+      out.textContent = "";
+      render(data, out);
+      track.done();
+    } catch (error) {
+      track.done();
+      err.textContent = error.message;
+      if (error.code === "NO_BRIDGE") setTabSetup();
+    }
+  });
+}
+
+/* ------------------------------------------------------------------ navigation */
 
 function setTab(id) {
   const tab = TABS.find((t) => t.id === id) || TABS[0];
-  state.tab = tab.id;
-  for (const t of TABS) {
-    const btn = $(`tab-${t.id}`);
-    if (btn) btn.setAttribute("aria-current", t.id === tab.id ? "page" : "false");
-  }
-  ["view-deals", "view-pricer", "view-setup", "view-soon"].forEach((v) => show($(v), v === tab.view));
-  if (tab.view === "view-soon") {
-    $("soon-title").textContent = tab.label;
-    $("soon-lead").textContent = tab.lead || "";
-    $("soon-why").textContent = tab.why || "";
-    $("soon-link").href = WEB + (tab.path || "/");
-  }
-  if (tab.id === "deals" && !state.deals) loadDeals().catch(() => {});
+  for (const t of TABS) $(`tab-${t.id}`)?.setAttribute("aria-current", t.id === tab.id ? "page" : "false");
+  ALL_VIEWS.forEach((v) => show($(v), v === tab.view));
+  if (tab.id === "deals" && !state.deals && state.bridge?.ready) loadDeals().catch(() => {});
+  if (tab.id === "opportunites") fillUniverses().catch(() => {});
+  if (tab.id === "backtest") fillStrategies().catch(() => {});
+}
+
+/** L'écran Réglages n'est pas dans la barre : on l'affiche à la demande. */
+function setTabSetup() {
+  ALL_VIEWS.forEach((v) => show($(v), v === "view-setup"));
+  for (const t of TABS) $(`tab-${t.id}`)?.setAttribute("aria-current", "false");
 }
 
 function buildNav() {
@@ -652,12 +1124,12 @@ function logLine(line) {
   box.scrollTop = box.scrollHeight;
 }
 
-function renderHealth(data, python) {
+function renderHealth(data) {
   const kv = $("setup-kv");
   kv.textContent = "";
   const rows = [
     ["Dépôt", data.repo_root],
-    ["Python", `${data.python} — ${python}`],
+    ["Python", `${data.python} — ${data.executable}`],
     ["quantlab", data.quantlab_version || "non installé"],
     ["Bibliothèques manquantes", data.missing.length ? data.missing.join(", ") : "aucune"],
     ["Bonnes affaires", data.deals_available ? data.deals_file : "fichier absent"],
@@ -674,47 +1146,48 @@ function renderHealth(data, python) {
 }
 
 async function health() {
+  $("setup-err").textContent = "";
   try {
     const data = await state.bridge.call("health");
-    renderHealth(data, state.bridge.python);
+    renderHealth(data);
     if (data.missing.length) {
       logLine(`Bibliothèques manquantes : ${data.missing.join(", ")}. Clique « Réinstaller les dépendances ».`);
     }
     return data;
   } catch (error) {
-    $("tb-python").textContent = "erreur";
+    // Le diagnostic est justement ce qui doit survivre à une installation incomplète.
+    const kv = $("setup-kv");
+    kv.textContent = "";
+    kv.appendChild(el("dt", null, "Dépôt"));
+    kv.appendChild(el("dd", null, state.bridge.root || "introuvable"));
+    kv.appendChild(el("dt", null, "Python"));
+    kv.appendChild(el("dd", null, state.bridge.python || "introuvable"));
+    $("setup-err").textContent = error.message;
+    $("tb-python").textContent = "à configurer";
     $("tb-python").className = "chip bad";
-    logLine(`Diagnostic impossible : ${error.message}`);
-    throw error;
-  }
-}
-
-async function withBusy(button, label, task) {
-  if (state.busy) return;
-  state.busy = true;
-  const before = button.textContent;
-  button.textContent = label;
-  button.disabled = true;
-  try { await task(); } finally {
-    button.textContent = before;
-    button.disabled = false;
-    state.busy = false;
+    return null;
   }
 }
 
 async function gitPull() {
+  if (!state.bridge.root) { logLine("Dépôt introuvable : rien à mettre à jour."); return false; }
   logLine("— git pull —");
+  let ran = false;
   const {code} = await state.bridge.run("git", ["pull", "--ff-only"], {
-    cwd: state.bridge.root, onLine: (l) => logLine(l),
-  });
+    cwd: state.bridge.root,
+    onLine: (l) => { ran = true; logLine(l); },
+  }).catch((e) => { logLine(`git est introuvable sur ce PC : ${e.message}`); return {code: 1}; });
   if (code !== 0) {
-    logLine("La mise à jour a échoué. Si tu as modifié des fichiers en local, " +
-            "ou si GitHub demande tes identifiants, lance « git pull » dans un terminal.");
+    logLine("La mise à jour a échoué. Si tu as modifié des fichiers en local, ou si GitHub " +
+            "demande tes identifiants, lance « git pull » dans un terminal puis reviens ici.");
+  } else if (!ran) {
+    logLine("git n'a rien affiché : le dépôt est probablement déjà à jour.");
   }
   return code === 0;
 }
 
 async function installDeps() {
+  if (!state.bridge.python) { logLine("Python introuvable : rien à installer."); return false; }
   logLine("— installation des dépendances (plusieurs minutes) —");
   const {code} = await state.bridge.run(
     state.bridge.python, ["-m", "pip", "install", "-e", ".[app]", "--upgrade"],
@@ -726,11 +1199,6 @@ async function installDeps() {
 
 /* ------------------------------------------------------------------ bonnes affaires */
 
-function categoryPill(category) {
-  const cls = category === "OPPORTUNITÉ" ? "opp" : "watch";
-  return el("span", `pill ${cls}`, category);
-}
-
 function markFor(deal) {
   const mark = el("div", "mark");
   const initials = (deal.name || deal.ticker || "?").replace(/[^A-Za-zÀ-ÿ ]/g, "")
@@ -741,11 +1209,19 @@ function markFor(deal) {
     const img = el("img");
     img.alt = "";
     img.src = url;
-    // Les images distantes sont bloquées hors de l'application : le monogramme reste.
     img.addEventListener("error", () => img.remove());
     img.addEventListener("load", () => { mark.textContent = ""; mark.appendChild(img); });
   }
   return mark;
+}
+
+function bullets(title, items, cls) {
+  const box = el("div");
+  box.appendChild(el("h4", "sub", title));
+  const ul = el("ul", cls);
+  items.forEach((x) => ul.appendChild(el("li", null, x)));
+  box.appendChild(ul);
+  return box;
 }
 
 function dealCard(deal) {
@@ -757,9 +1233,8 @@ function dealCard(deal) {
   id.appendChild(el("h3", null, deal.name || deal.ticker));
   const meta = el("div", "meta");
   meta.appendChild(el("span", "tk", deal.ticker));
-  meta.appendChild(document.createTextNode(deal.sector ? ` · ${deal.sector}` : ""));
-  meta.appendChild(document.createTextNode(" "));
-  meta.appendChild(categoryPill(deal.category));
+  meta.appendChild(document.createTextNode(deal.sector ? ` · ${deal.sector} ` : " "));
+  meta.appendChild(el("span", `pill ${deal.category === "OPPORTUNITÉ" ? "opp" : "watch"}`, deal.category));
   id.appendChild(meta);
   top.appendChild(id);
   const score = el("div", "score");
@@ -769,12 +1244,11 @@ function dealCard(deal) {
   card.appendChild(top);
 
   const prices = el("div", "prices");
-  const upCls = deal.upside > 0 ? "up" : deal.upside < 0 ? "down" : "neutral";
   const cells = [
     ["Cours", money(deal.price, deal.currency), "neutral"],
     ["Vraie valeur", money(deal.intrinsic_value, deal.currency), ""],
     ["Prix d'achat max", money(deal.buy_price, deal.currency), ""],
-    ["Potentiel", pct(deal.upside), upCls],
+    ["Potentiel", pct(deal.upside), deal.upside > 0 ? "up" : deal.upside < 0 ? "down" : "neutral"],
     ["Cible 6 mois", money(deal.target_6m, deal.currency), ""],
     ["Cible 1 an", money(deal.target_1y, deal.currency), ""],
     ["Fourchette 1 an", `${num(deal.target_1y_low)} – ${num(deal.target_1y_high)}`, "neutral"],
@@ -782,12 +1256,12 @@ function dealCard(deal) {
     ["Risque de −20 %", pct(deal.prob_drawdown_20_1y), ""],
     ["RSI", num(deal.rsi, 0), ""],
     ["Volatilité", pct(deal.volatility), ""],
-    ["Piotroski", deal.piotroski === null ? "—" : `${deal.piotroski} / 9`, ""],
+    ["Piotroski", has(deal.piotroski) ? `${deal.piotroski} / 9` : "—", ""],
   ];
-  for (const [label, value, cls] of cells) {
+  for (const [l, v, cls] of cells) {
     const cell = el("div");
-    cell.appendChild(el("span", "l", label));
-    cell.appendChild(el("span", `v ${cls}`.trim(), value));
+    cell.appendChild(el("span", "l", l));
+    cell.appendChild(el("span", `v ${cls}`.trim(), v));
     prices.appendChild(cell);
   }
   card.appendChild(prices);
@@ -808,25 +1282,15 @@ function dealCard(deal) {
 
   if ((deal.reasons || []).length || (deal.risks || []).length) {
     const why = el("div", "why");
-    const good = el("div");
-    good.appendChild(el("h4", null, "Pourquoi maintenant"));
-    const gl = el("ul");
-    (deal.reasons || []).forEach((r) => gl.appendChild(el("li", null, r)));
-    good.appendChild(gl);
-    why.appendChild(good);
-    const bad = el("div");
-    bad.appendChild(el("h4", null, "Ce qui peut mal tourner"));
-    const bl = el("ul", "risk");
-    (deal.risks || []).forEach((r) => bl.appendChild(el("li", null, r)));
-    bad.appendChild(bl);
-    why.appendChild(bad);
+    why.appendChild(bullets("Pourquoi maintenant", deal.reasons || []));
+    why.appendChild(bullets("Ce qui peut mal tourner", deal.risks || [], "risk"));
     card.appendChild(why);
   }
 
   const headlines = (deal.headlines || []).filter((h) => safeHttps(h.url));
   if (headlines.length) {
     const news = el("div", "news");
-    news.appendChild(el("h4", null, "Actualité des 7 derniers jours"));
+    news.appendChild(el("h4", "sub", "Actualité des 7 derniers jours"));
     for (const h of headlines) {
       const a = el("a", null, h.title || h.url);
       a.href = safeHttps(h.url);
@@ -845,24 +1309,16 @@ function renderDeals() {
   list.textContent = "";
   if (!data) return;
 
-  const tiles = $("deals-tiles");
-  tiles.textContent = "";
   const kept = data.deals.filter((d) => d.score >= state.threshold);
-  const summary = [
+  tiles($("deals-tiles"), [
     [kept.length, "au-dessus du seuil"],
     [data.deals.length, "candidates retenues"],
     [`${data.analysed} / ${data.universe_size}`, "actions analysées"],
     [data.date.split("-").reverse().join("/"), "données du"],
-  ];
-  for (const [n, l] of summary) {
-    const tile = el("div", "tile");
-    tile.appendChild(el("span", "n", n));
-    tile.appendChild(el("span", "l", l));
-    tiles.appendChild(tile);
-  }
+  ]);
   $("deals-sub").textContent =
-    `Calcul du ${data.generated_at.replace("T", " à ")} — actions éligibles au PEA qui passent les ` +
-    "trois tests Buffett et se paient sous leur vraie valeur, classées par score.";
+    `Calcul du ${String(data.generated_at).replace("T", " à ")} — actions éligibles au PEA qui ` +
+    "passent les trois tests Buffett et se paient sous leur vraie valeur, classées par score.";
 
   if (!kept.length) {
     const empty = el("div", "empty");
@@ -885,23 +1341,19 @@ async function loadDeals() {
   } catch (error) {
     status.textContent = error.code === "NO_DEALS"
       ? "Aucun fichier de bonnes affaires en local. Mets le dépôt à jour (Réglages), ou recalcule maintenant."
-      : `Lecture impossible : ${error.message}`;
+      : error.message;
+    if (error.code === "NO_BRIDGE") setTabSetup();
     throw error;
   }
 }
 
 async function rebuildDeals() {
-  const wrap = $("deals-bar-wrap"), bar = $("deals-bar"), status = $("deals-status");
-  wrap.hidden = false;
+  const track = tracker("deals");
+  track.start();
   try {
-    state.deals = await state.bridge.call("deals_rebuild", {}, {
-      onProgress: (fraction, message) => {
-        bar.style.width = `${fraction * 100}%`;
-        status.textContent = message;
-      },
-    });
-    state.deals = state.deals.result;
-    status.textContent = "Recalculé à l'instant.";
+    const result = await state.bridge.call("deals_rebuild", {}, {onProgress: track.step});
+    state.deals = result.result;
+    track.done("Recalculé à l'instant.");
     renderDeals();
     try {
       await state.bridge.desktop.notification.show({
@@ -909,11 +1361,496 @@ async function rebuildDeals() {
       });
     } catch { /* notifications refusées : sans conséquence */ }
   } catch (error) {
-    status.textContent = `Recalcul impossible : ${error.message}`;
-  } finally {
-    wrap.hidden = true;
-    bar.style.width = "0";
+    track.done(error.message);
   }
+}
+
+/* ------------------------------------------------------------------ Buffett */
+
+const STATUS_CLASS = {OK: "opp", ATTENTION: "watch", "ÉCHEC": "no"};
+const DECISION_CLASS = {ACHETER: "buy", SURVEILLER: "watch", "ÉVITER": "avoid"};
+
+function renderBuffett(data, out) {
+  const r = data.report, f = data.fundamentals, q = data.quality, t = data.technical;
+  const ccy = r.currency;
+
+  const verdict = el("div", `verdict ${DECISION_CLASS[r.decision] || "na"}`);
+  verdict.appendChild(el("h3", null, `${r.name || data.ticker} — ${r.decision}`));
+  verdict.appendChild(el("p", null, r.verdict));
+  out.appendChild(verdict);
+
+  const t1 = el("div", "tiles");
+  tiles(t1, [
+    [money(r.price, ccy), "cours"],
+    [money(r.intrinsic_value, ccy), "vraie valeur"],
+    [pct(r.margin_of_safety), "marge de sécurité",
+      r.margin_of_safety > 0 ? "up" : r.margin_of_safety < 0 ? "down" : ""],
+    [money(data.opportunity.buy_price, ccy), "prix d'achat max"],
+    [`${r.score} / 100`, "score Buffett"],
+    [has(q.piotroski.score) ? `${q.piotroski.score} / 9` : "—", "Piotroski"],
+  ]);
+  out.appendChild(t1);
+
+  const testsCard = el("div", "card");
+  testsCard.style.marginBottom = "18px";
+  testsCard.appendChild(el("h3", "sec", "Les trois tests"));
+  for (const test of r.tests) {
+    const row = el("div", "test");
+    const st = el("span", `st pill ${STATUS_CLASS[test.status] || "flat"}`, test.status);
+    row.appendChild(st);
+    const body = el("div");
+    body.appendChild(el("div", "nm", test.name));
+    body.appendChild(el("div", "dt", test.detail));
+    row.appendChild(body);
+    testsCard.appendChild(row);
+  }
+  out.appendChild(testsCard);
+
+  const chart = yearsChart(r.years, r.history);
+  if (chart) {
+    const fig = el("figure");
+    fig.appendChild(chart);
+    fig.appendChild(el("figcaption", null,
+      "Historique des postes qui fondent les tests. Une série qui monte régulièrement est ce que " +
+      "la méthode recherche ; des à-coups invitent à lire le rapport annuel."));
+    out.appendChild(fig);
+  }
+
+  const quality = el("div", "card");
+  quality.style.marginBottom = "18px";
+  quality.appendChild(el("h3", "sec", `Santé financière — ${q.piotroski.label}`));
+  for (const c of q.piotroski.criteria) {
+    const row = el("div", "crit");
+    row.appendChild(el("span", null, c.passed === null ? "·" : c.passed ? "✓" : "✗"));
+    const body = el("div");
+    const b = el("b", null, c.name);
+    body.appendChild(b);
+    body.appendChild(el("span", "d", ` — ${c.detail}`));
+    row.appendChild(body);
+    quality.appendChild(row);
+  }
+  const z = q.altman;
+  quality.appendChild(el("p", "hint",
+    `Altman Z = ${num(z.z, 2)} (${z.zone})${z.partial ? ", calculé avec des postes manquants" : ""}. ` +
+    "Ce score vient de l'industrie américaine : il juge mal les banques, l'immobilier et les " +
+    "services, à lire comme un signal parmi d'autres."));
+  out.appendChild(quality);
+
+  if (t) {
+    const tech = el("div", "card");
+    tech.appendChild(el("h3", "sec", `Moment d'achat — ${t.signal} (${t.score} / 100)`));
+    const rows = Object.entries(t.components || {}).map(([name, [pts, max]]) =>
+      [name, num(pts, 0), num(max, 0)]);
+    tech.appendChild(table(["Critère", "Points", "Maximum"], rows));
+    tech.appendChild(el("p", "hint",
+      `RSI ${num(t.rsi, 0)} · moyenne 200 j ${num(t.ma200, 2)} ${ccy} · ` +
+      `momentum 12 mois ${pct(t.momentum_12_1)} · support 60 j ${num(t.support_60d, 2)} ${ccy}.`));
+    out.appendChild(tech);
+  }
+
+  const note = el("p", "disclaimer");
+  note.textContent = (f.notes || []).join(" ") ||
+    "Pistes à étudier, pas des conseils en investissement.";
+  out.appendChild(note);
+}
+
+/* ------------------------------------------------------------------ scénarios */
+
+function renderScenarios(data, out) {
+  out.appendChild(el("p", "hint",
+    `${data.ticker} cotait ${num(data.spot, 2)} au ${data.as_of}. ` +
+    `${data.n_paths.toLocaleString("fr-FR")} scénarios tirés dans ${data.returns_used} séances, ` +
+    `volatilité historique ${pct(data.annualized_vol)}.`));
+
+  const grid = el("div", "cards");
+  grid.style.gridTemplateColumns = "repeat(auto-fit,minmax(250px,1fr))";
+  grid.style.margin = "16px 0 20px";
+  for (const h of data.horizons) {
+    const s = h.summary, p = h.prices;
+    const card = el("div", "card");
+    card.appendChild(el("h3", "sec", `À ${h.label}`));
+    const rows = [
+      ["Mauvais cas (1 sur 10)", money(p.low), "down"],
+      ["Scénario médian", money(p.median), ""],
+      ["Bon cas (1 sur 10)", money(p.high), "up"],
+      ["Finir en perte", pct(s.prob_loss), ""],
+      ["Passer par −20 %", pct(s.prob_drawdown_20), ""],
+      ["Rendement médian annualisé", pct(s.annualized_median, 1), ""],
+    ];
+    const dl = el("dl", "stat");
+    for (const [k, v, cls] of rows) {
+      dl.appendChild(el("dt", null, k));
+      dl.appendChild(el("dd", cls, v));
+    }
+    card.appendChild(dl);
+    grid.appendChild(card);
+  }
+  out.appendChild(grid);
+
+  const fig = el("figure");
+  fig.appendChild(fanChart(data.fan, data.spot));
+  fig.appendChild(el("figcaption", null,
+    "Trait plein : le scénario médian. Bande foncée : la moitié centrale des scénarios. " +
+    "Bande claire : huit scénarios sur dix. Trait gris : le cours d'aujourd'hui."));
+  out.appendChild(fig);
+
+  out.appendChild(el("p", "disclaimer",
+    "Ces fourchettes supposent que l'avenir ressemble au passé de cette action. Une fusion, " +
+    "un changement de régime ou une crise sectorielle sortent du cadre : ce ne sont pas des prédictions."));
+}
+
+/* ------------------------------------------------------------------ opportunités */
+
+const CATEGORY_CLASS = {
+  "OPPORTUNITÉ": "opp", "À SURVEILLER": "watch", "TROP CHÈRE": "flat",
+  "ÉCARTÉE": "no", "NON APPLICABLE": "flat",
+};
+
+async function fillUniverses() {
+  if (state.universes || !state.bridge?.ready) return;
+  const data = await state.bridge.call("universes");
+  state.universes = data;
+  const select = $("op-universe");
+  select.textContent = "";
+  for (const u of data.universes) {
+    const option = el("option", null, `${u.name} (${u.size})`);
+    option.value = u.name;
+    if (u.name === "CAC 40") option.selected = true;
+    select.appendChild(option);
+  }
+}
+
+function renderOpportunities(data, out) {
+  state.lastOpportunities = data;
+  const keep = $("op-only").value === "keep";
+  let rows = data.opportunities;
+  if (keep) rows = rows.filter((o) => ["OPPORTUNITÉ", "À SURVEILLER"].includes(o.category));
+
+  const summary = el("div", "tiles");
+  const counts = {};
+  data.opportunities.forEach((o) => { counts[o.category] = (counts[o.category] || 0) + 1; });
+  tiles(summary, [
+    [rows.length, "actions affichées"],
+    [counts["OPPORTUNITÉ"] || 0, "opportunités"],
+    [counts["À SURVEILLER"] || 0, "à surveiller"],
+    [`${data.analysed} / ${data.universe_size}`, "analysées"],
+  ]);
+  out.appendChild(summary);
+
+  if (!rows.length) {
+    out.appendChild(el("div", "empty",
+      "Aucune action de cet univers ne passe les tests au prix actuel. " +
+      "Choisis « Toutes les actions analysées » pour voir le détail."));
+    return;
+  }
+
+  const body = rows.map((o) => [
+    o.ticker,
+    o.name,
+    el("span", `pill ${CATEGORY_CLASS[o.category] || "flat"}`, o.category),
+    money(o.price, o.currency),
+    money(o.intrinsic_value, o.currency),
+    money(o.buy_price, o.currency),
+    pct(o.upside),
+    has(o.fundamental_score) ? o.fundamental_score : "—",
+    o.tech ? o.tech.score : "—",
+    num(o.global_score, 1),
+  ]);
+  out.appendChild(table(
+    ["Code", "Société", "Catégorie", "Cours", "Vraie valeur", "Prix d'achat max",
+     "Potentiel", "Buffett", "Technique", "Score"],
+    body));
+
+  const failed = Object.keys(data.errors || {});
+  if (failed.length) {
+    out.appendChild(el("p", "hint",
+      `${failed.length} société(s) sans données exploitables : ${failed.slice(0, 8).join(", ")}` +
+      (failed.length > 8 ? "…" : "") + "."));
+  }
+  out.appendChild(el("p", "disclaimer",
+    "Le score mêle fondamentaux et moment d'achat. Une note élevée dit « à regarder de près », " +
+    "pas « acheter »."));
+}
+
+/* ------------------------------------------------------------------ backtest */
+
+const STRATEGY_FIELDS = {
+  moving_average: [["fast", "Moyenne courte", 50, "jours"], ["slow", "Moyenne longue", 200, "jours"]],
+  momentum: [["lookback", "Fenêtre", 252, "jours"], ["skip", "Jours ignorés", 21, "jours"]],
+  equal_weight: [],
+};
+
+async function fillStrategies() {
+  if (state.strategies || !state.bridge?.ready) return;
+  const data = await state.bridge.call("strategies");
+  state.strategies = data;
+  const select = $("bt-strategy");
+  select.textContent = "";
+  for (const s of data.strategies) {
+    const option = el("option", null, s.label);
+    option.value = s.key;
+    if (s.key === "moving_average") option.selected = true;
+    select.appendChild(option);
+  }
+  select.addEventListener("change", renderStrategyFields);
+  renderStrategyFields();
+}
+
+function renderStrategyFields() {
+  const host = $("bt-params");
+  host.textContent = "";
+  const fields = STRATEGY_FIELDS[$("bt-strategy").value] || [];
+  if (!fields.length) return;
+  const two = el("div", "two");
+  for (const [key, label, value, unit] of fields) {
+    const field = el("div", "field");
+    const l = el("label", null, label);
+    l.htmlFor = `bt-p-${key}`;
+    const input = el("input");
+    input.id = `bt-p-${key}`;
+    input.type = "number";
+    input.step = "1";
+    input.value = value;
+    field.appendChild(l);
+    field.appendChild(input);
+    field.appendChild(el("span", "u", unit));
+    two.appendChild(field);
+  }
+  host.appendChild(two);
+}
+
+function renderBacktest(data, out) {
+  const s = data.stats;
+  const value = (name) => s.values[s.index.indexOf(name)];
+  const t = el("div", "tiles");
+  tiles(t, [
+    [pct(value("Rendement cumulé")), "rendement cumulé",
+      value("Rendement cumulé") > 0 ? "up" : "down"],
+    [pct(value("Rendement annualisé"), 1), "par an"],
+    [pct(value("Volatilité annualisée"), 1), "volatilité"],
+    [num(value("Sharpe"), 2), "Sharpe"],
+    [pct(value("Max drawdown")), "pire baisse", "down"],
+    [num(value("Calmar"), 2), "Calmar"],
+  ]);
+  out.appendChild(t);
+
+  const fig = el("figure");
+  fig.appendChild(equityChart(data.equity, data.drawdown));
+  fig.appendChild(el("figcaption", null,
+    `${data.tickers.join(", ")} du ${data.start} au ${data.end}. En haut, la valeur du portefeuille ` +
+    "base 1 ; en bas, l'écart au plus haut atteint jusque-là."));
+  out.appendChild(fig);
+
+  out.appendChild(table(["Mesure", "Valeur"],
+    s.index.map((name, i) => [name, name.includes("Sharpe") || name.includes("Sortino") ||
+      name.includes("Calmar") ? num(s.values[i], 2) : pct(s.values[i], 1)])));
+  out.appendChild(el("p", "hint",
+    `Frais payés sur la période : ${pct(data.total_costs, 2)} du capital, pour un turnover moyen ` +
+    `de ${pct(data.average_turnover, 1)} par jour.`));
+  out.appendChild(el("p", "disclaimer",
+    "Un backtest montre ce qui aurait marché sur ces actions-là, choisies en connaissant leur " +
+    "histoire. C'est une mesure de robustesse, pas une promesse."));
+}
+
+/* ------------------------------------------------------------------ M&A */
+
+function renderMA(data, out) {
+  const fin = data.financials, dcf = data.dcf, ccy = fin.currency;
+  const t = el("div", "tiles");
+  tiles(t, [
+    [big(dcf.enterprise_value, ccy), "valeur d'entreprise (DCF)"],
+    [pct(data.wacc, 1), "WACC"],
+    [big(data.bridge.equity_after_discount, ccy), "valeur des fonds propres"],
+    [money(data.bridge.per_share, ccy), "par action"],
+    [money(fin.price, ccy), "cours de Bourse", "neutral"],
+    [pct(data.terminal_share), "part de la valeur terminale"],
+  ]);
+  out.appendChild(t);
+
+  const field = footballChart(data.football_field, data.central, fin.market_cap, ccy);
+  if (field) {
+    const fig = el("figure");
+    fig.appendChild(field);
+    fig.appendChild(el("figcaption", null,
+      "Chaque barre est une méthode ; le trait vertical sombre en marque le point central. " +
+      "La zone bleutée est la fourchette retenue, médiane des bas et des hauts. " +
+      "Le trait doré est la capitalisation actuelle."));
+    out.appendChild(fig);
+  }
+
+  const summary = el("div", "card");
+  summary.style.marginBottom = "18px";
+  summary.appendChild(el("h3", "sec", "Passage de la valeur d'entreprise aux fonds propres"));
+  const b = data.bridge;
+  summary.appendChild(table(["Poste", "Montant"], [
+    ["Valeur d'entreprise", big(b.enterprise_value, ccy)],
+    ["− Dette nette", big(b.net_debt, ccy)],
+    ["− Minoritaires", big(b.minorities, ccy)],
+    ["= Fonds propres", big(b.equity_value, ccy)],
+    ["Décote d'illiquidité", pct(b.illiquidity_discount)],
+    ["Fonds propres après décote", big(b.equity_after_discount, ccy)],
+  ]));
+  out.appendChild(summary);
+
+  const proj = dcf.projection;
+  if (proj && proj.rows) {
+    const projCard = el("div", "card");
+    projCard.style.marginBottom = "18px";
+    projCard.appendChild(el("h3", "sec", "Projection"));
+    projCard.appendChild(table(["Poste"].concat(proj.columns),
+      proj.index.map((name, i) => [name].concat(proj.rows[i].map((v) => big(v, ""))))));
+    projCard.appendChild(el("p", "hint",
+      `Hypothèses : croissance ${pct(data.assumptions.growth_start, 1)}, marge d'EBITDA ` +
+      `${pct(data.assumptions.ebitda_margin, 1)}, croissance à l'infini ` +
+      `${pct(data.assumptions.terminal_growth, 1)}, impôt ${pct(data.assumptions.tax_rate, 0)}.`));
+    out.appendChild(projCard);
+  }
+
+  if ((data.comparables || []).length) {
+    const comps = el("div", "card");
+    comps.style.marginBottom = "18px";
+    comps.appendChild(el("h3", "sec", "Comparables boursiers"));
+    comps.appendChild(table(["Multiple", "Sociétés", "Q1", "Médiane", "Q3", "VE basse", "VE haute"],
+      data.comparables.map((c) => [c.metric, c.n, num(c.q1, 1), num(c.median, 1), num(c.q3, 1),
+        big(c.ev_low, ccy), big(c.ev_high, ccy)])));
+    comps.appendChild(table(["Société", "Pays", "VE/EBITDA", "VE/CA", "PER", "Bêta"],
+      data.peers.map((p) => [p.name || p.ticker, p.country, num(p.ev_ebitda, 1),
+        num(p.ev_sales, 1), num(p.pe, 1), num(p.beta, 2)])));
+    out.appendChild(comps);
+  }
+
+  if (data.lbo && data.lbo.result) {
+    const r = data.lbo.result;
+    const lbo = el("div", "card");
+    lbo.style.marginBottom = "18px";
+    lbo.appendChild(el("h3", "sec", "Test LBO"));
+    lbo.appendChild(table(["Poste", "Montant"], [
+      ["Prix d'entrée", big(r.entry_ev, ccy)],
+      ["Dette d'acquisition", big(r.debt, ccy)],
+      ["Apport en fonds propres", big(r.equity_in, ccy)],
+      ["Valeur de sortie", big(r.exit_ev, ccy)],
+      ["Fonds propres à la sortie", big(r.equity_out, ccy)],
+      ["TRI", pct(r.irr, 1)],
+      ["Multiple de l'apport", `${num(r.moic, 2)} ×`],
+    ]));
+    lbo.appendChild(el("p", "hint",
+      `Avec ${num(data.lbo.assumptions.leverage, 1)} × l'EBITDA de dette à ` +
+      `${pct(data.lbo.assumptions.interest_rate, 1)} et une sortie à ` +
+      `${num(data.lbo.assumptions.exit_multiple, 1)} × sur ${data.lbo.assumptions.years} ans. ` +
+      "Un fonds vise en général 20 % de TRI : au-dessus, le prix d'entrée laisse de la marge."));
+    out.appendChild(lbo);
+  } else if (data.lbo && data.lbo.error) {
+    out.appendChild(el("p", "hint", `Test LBO impossible : ${data.lbo.error}`));
+  }
+
+  const central = data.central, share = data.per_share;
+  out.appendChild(el("p", "hint",
+    `Fourchette retenue : ${big(central.low, ccy)} à ${big(central.high, ccy)}` +
+    (has(share.low) ? `, soit ${num(share.low, 2)} à ${num(share.high, 2)} ${ccy} par action` : "") +
+    (has(fin.price) ? `, contre ${num(fin.price, 2)} ${ccy} en Bourse.` : ".")));
+  if ((fin.notes || []).length) out.appendChild(el("p", "hint", fin.notes.join(" ")));
+  out.appendChild(el("p", "disclaimer",
+    "Une valorisation dépend entièrement de ses hypothèses : change la croissance ou le WACC d'un " +
+    "point et la fourchette bouge beaucoup. À utiliser pour comprendre la sensibilité, pas pour " +
+    "fixer un prix."));
+}
+
+/* ------------------------------------------------------------------ formulaires */
+
+const val = (id) => $(id).value.trim();
+const numVal = (id, scale = 1) => val(id) === "" ? null : Number(val(id)) * scale;
+/** N'envoie que les champs remplis : le pont garde ses valeurs par défaut pour les autres. */
+function optional(obj) {
+  return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== null && !Number.isNaN(v)));
+}
+
+function wire() {
+  $("tb-setup").addEventListener("click", setTabSetup);
+  $("btn-health").addEventListener("click", (e) => withBusy(e.target, "Vérification…", () => health()));
+  $("btn-update").addEventListener("click", (e) => withBusy(e.target, "Mise à jour…", async () => {
+    if (await gitPull()) await installDeps();
+    await health();
+    state.deals = null;
+    state.universes = null;
+    state.strategies = null;
+  }));
+  $("btn-deps").addEventListener("click", (e) => withBusy(e.target, "Installation…", async () => {
+    await installDeps();
+    await health();
+  }));
+  $("btn-reload").addEventListener("click", (e) => withBusy(e.target, "Lecture…", () => loadDeals().catch(() => {})));
+  $("btn-rebuild").addEventListener("click", (e) => withBusy(e.target, "Calcul…", rebuildDeals));
+  $("thr").addEventListener("input", (e) => {
+    state.threshold = Number(e.target.value);
+    $("thr-v").textContent = state.threshold;
+    renderDeals();
+  });
+
+  $("bf-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    runScreen("bf", "buffett", {
+      ticker: val("bf-ticker"),
+      margin: numVal("bf-margin", 0.01),
+      discount: numVal("bf-discount", 0.01),
+      growth: numVal("bf-growth", 0.01),
+      terminal_growth: numVal("bf-terminal", 0.01),
+      horizon: numVal("bf-horizon"),
+    }, renderBuffett);
+  });
+
+  $("sc-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    runScreen("sc", "scenarios", {
+      ticker: val("sc-ticker"), drift: val("sc-drift"), n_paths: numVal("sc-paths"),
+    }, renderScenarios);
+  });
+
+  $("op-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    runScreen("op", "opportunities", {
+      universe: val("op-universe"), margin: numVal("op-margin", 0.01),
+    }, renderOpportunities);
+  });
+  $("op-only").addEventListener("change", () => {
+    const out = $("op-out");
+    if (state.lastOpportunities) { out.textContent = ""; renderOpportunities(state.lastOpportunities, out); }
+  });
+
+  $("bt-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const extra = {};
+    for (const [key] of STRATEGY_FIELDS[$("bt-strategy").value] || []) {
+      extra[key] = numVal(`bt-p-${key}`);
+    }
+    runScreen("bt", "backtest", optional({
+      tickers: val("bt-tickers").split(",").map((t) => t.trim()).filter(Boolean),
+      start: val("bt-start"), end: val("bt-end") || null,
+      strategy: $("bt-strategy").value,
+      commission_bps: numVal("bt-commission"), slippage_bps: numVal("bt-slippage"),
+      rebalance: $("bt-rebalance").value,
+      ...extra,
+    }), renderBacktest);
+  });
+
+  $("pricer-form").addEventListener("submit", (e) => { e.preventDefault(); runPricer(); });
+  $("p-fetch").addEventListener("click", fetchUnderlying);
+
+  $("ma-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const peers = val("ma-peers");
+    runScreen("ma", "ma_listed", optional({
+      ticker: val("ma-ticker"),
+      peers: peers ? peers.split(",").map((t) => t.trim()).filter(Boolean) : null,
+      years: numVal("ma-years"),
+      growth_start: numVal("ma-growth", 0.01),
+      terminal_growth: numVal("ma-terminal", 0.01),
+      ebitda_margin: numVal("ma-margin", 0.01),
+      risk_free: numVal("ma-rf", 0.01),
+      beta: numVal("ma-beta"),
+      equity_premium: numVal("ma-erp", 0.01),
+      debt_weight: numVal("ma-debt", 0.01),
+    }), renderMA);
+  });
 }
 
 /* ------------------------------------------------------------------ pricer */
@@ -929,8 +1866,6 @@ function pricerArgs() {
 }
 
 function renderPricer(data) {
-  const tiles = $("p-tiles");
-  tiles.textContent = "";
   const g = data.greeks;
   const rows = [
     [num(data.price, 3), "prix"],
@@ -942,21 +1877,13 @@ function renderPricer(data) {
     [pct(data.exercise_probability), "proba d'exercice"],
     [num(data.intrinsic, 2), "valeur intrinsèque"],
   ];
-  if (data.implied_vol !== undefined && data.implied_vol !== null) {
-    rows.push([pct(data.implied_vol, 1), "vol. implicite"]);
-  }
-  for (const [n, l] of rows) {
-    const tile = el("div", "tile");
-    tile.appendChild(el("span", "n", n));
-    tile.appendChild(el("span", "l", l));
-    tiles.appendChild(tile);
-  }
+  if (has(data.implied_vol)) rows.push([pct(data.implied_vol, 1), "vol. implicite"]);
+  tiles($("p-tiles"), rows);
 
   const payoff = $("p-fig-payoff");
   payoff.textContent = "";
   payoff.appendChild(payoffChart(data.spec, data.price));
-  payoff.appendChild(el("figcaption",
-    null,
+  payoff.appendChild(el("figcaption", null,
     "Gain à l'échéance, prime déduite. Trait doré : le prix d'exercice ; trait gris : le cours actuel."));
 
   const figPaths = $("p-fig-paths");
@@ -968,22 +1895,12 @@ function renderPricer(data) {
       "Quelques trajectoires simulées du cours jusqu'à l'échéance, avec la volatilité saisie."));
   }
 
-  const table = $("p-methods");
-  table.textContent = "";
-  const head = table.createTHead().insertRow();
-  ["Méthode", "Prix", "Incertitude", "Durée", "Note"].forEach((h) => {
-    const th = document.createElement("th");
-    th.textContent = h;
-    head.appendChild(th);
-  });
-  const body = table.createTBody();
-  for (const m of data.methods || []) {
-    const r = body.insertRow();
-    [m.method, num(m.price, 4), m.std_error === null ? "exact" : `± ${num(m.std_error, 4)}`,
-     `${num(m.millis, 1)} ms`, m.note].forEach((cell) => {
-      r.insertCell().textContent = cell;
-    });
-  }
+  const host = $("p-methods").parentElement;
+  host.textContent = "";
+  host.appendChild(table(["Méthode", "Prix", "Incertitude", "Durée", "Note"],
+    (data.methods || []).map((m) => [m.method, num(m.price, 4),
+      m.std_error === null ? "exact" : `± ${num(m.std_error, 4)}`,
+      `${num(m.millis, 1)} ms`, m.note])));
 }
 
 async function runPricer() {
@@ -994,13 +1911,14 @@ async function runPricer() {
       renderPricer(await state.bridge.call("pricer", pricerArgs()));
     } catch (error) {
       err.textContent = error.message;
+      if (error.code === "NO_BRIDGE") setTabSetup();
     }
   });
 }
 
 async function fetchUnderlying() {
   const note = $("p-fetch-note");
-  const ticker = $("p-ticker").value.trim();
+  const ticker = val("p-ticker");
   if (!ticker) { note.textContent = "Saisis un code, par exemple AI.PA."; return; }
   await withBusy($("p-fetch"), "Lecture…", async () => {
     try {
@@ -1019,43 +1937,10 @@ async function fetchUnderlying() {
 
 /* ------------------------------------------------------------------ démarrage */
 
-function wire() {
-  $("tb-setup").addEventListener("click", setTabSetup);
-  $("btn-health").addEventListener("click", (e) => withBusy(e.target, "Vérification…", () => health().catch(() => {})));
-  $("btn-update").addEventListener("click", (e) => withBusy(e.target, "Mise à jour…", async () => {
-    if (await gitPull()) await installDeps();
-    await health().catch(() => {});
-    state.deals = null;
-  }));
-  $("btn-deps").addEventListener("click", (e) => withBusy(e.target, "Installation…", async () => {
-    await installDeps();
-    await health().catch(() => {});
-  }));
-  $("btn-reload").addEventListener("click", (e) => withBusy(e.target, "Lecture…", () => loadDeals().catch(() => {})));
-  $("btn-rebuild").addEventListener("click", (e) => withBusy(e.target, "Calcul…", rebuildDeals));
-  $("thr").addEventListener("input", (e) => {
-    state.threshold = Number(e.target.value);
-    $("thr-v").textContent = state.threshold;
-    renderDeals();
-  });
-  $("pricer-form").addEventListener("submit", (e) => { e.preventDefault(); runPricer(); });
-  $("p-fetch").addEventListener("click", fetchUnderlying);
-}
-
-/** L'onglet Réglages n'est pas dans la barre : on l'affiche à la demande. */
-function setTabSetup() {
-  ["view-deals", "view-pricer", "view-soon"].forEach((v) => show($(v), false));
-  show($("view-setup"), true);
-  for (const t of TABS) {
-    const btn = $(`tab-${t.id}`);
-    if (btn) btn.setAttribute("aria-current", "false");
-  }
-}
-
 async function offerInstall(desktop) {
   show($("gate"), true);
   const install = $("gate-install"), open = $("gate-open"), note = $("gate-note");
-  const offer = async (st) => {
+  const offer = (st) => {
     if (st === "opened" || st === "cancelled") return;
     install.hidden = st !== "available";
     open.hidden = !(st === "installed" && desktop?.install?.open);
@@ -1067,17 +1952,17 @@ async function offerInstall(desktop) {
         "ouvre-la depuis ton menu Démarrer.";
     }
   };
-  install.addEventListener("click", () => desktop.install.request().then(offer, (e) => {
-    $("gate-note").textContent = e.message;
-  }));
+  install.addEventListener("click", () =>
+    desktop.install.request().then(offer, (e) => { note.textContent = e.message; }));
   open.addEventListener("click", () => desktop.install.open().then(offer, () => {}));
-  try { await offer(await desktop?.install?.state()); } catch { await offer("unavailable"); }
+  try { offer(await desktop?.install?.state()); } catch { offer("unavailable"); }
 }
 
 async function boot(desktop) {
   show($("app"), true);
   buildNav();
   wire();
+  setTab("deals");
 
   desktop.app.dock.setIcon(drawIcon()).catch(() => {});
   desktop.window.setOptions({
@@ -1085,35 +1970,33 @@ async function boot(desktop) {
     minWidth: 720, minHeight: 560, backgroundColor: "#F4F6F4",
   }).catch(() => {});
 
-  // La permission ouvre une fenêtre de dialogue : on la demande avant tout appel qui en dépend.
-  const permissions = desktop.permissions;
+  // La permission ouvre une fenêtre de dialogue : on la demande sur un clic, jamais au chargement.
   let full = "unavailable";
-  try { full = await permissions.state("full-access"); } catch { /* état inconnu */ }
-  if (full === "prompt") {
-    setTabSetup();
-    logLine("quantlab a besoin d'exécuter Python sur cet ordinateur.");
-    const ask = el("button", "btn", "Autoriser quantlab à exécuter Python");
-    ask.addEventListener("click", async () => {
-      ask.disabled = true;
-      try {
-        const states = await permissions.request(["full-access", "notifications"]);
+  try { full = await desktop.permissions.state("full-access"); } catch { /* état inconnu */ }
+  if (full === "granted") { await start(); return; }
+
+  setTabSetup();
+  const denied = full === "denied";
+  logLine(denied
+    ? "L'accès complet a été refusé. Sans lui, l'application ne peut rien calculer."
+    : "quantlab a besoin d'exécuter Python sur cet ordinateur.");
+  const ask = el("button", "btn", denied ? "Ouvrir les permissions" : "Autoriser quantlab à exécuter Python");
+  ask.style.marginTop = "12px";
+  ask.addEventListener("click", async () => {
+    ask.disabled = true;
+    try {
+      if (denied) {
+        await desktop.permissions.manage();
+        logLine("Reviens ici et clique « Revérifier » une fois la permission rétablie.");
+      } else {
+        const states = await desktop.permissions.request(["full-access", "notifications"]);
         if (states["full-access"] === "granted") { ask.remove(); await start(); }
         else logLine("Permission refusée : sans elle, l'application ne peut rien calculer.");
-      } catch (error) { logLine(error.message); }
-      ask.disabled = false;
-    });
-    $("setup-log").before(ask);
-    return;
-  }
-  if (full === "denied") {
-    setTabSetup();
-    logLine("L'accès complet a été refusé. Ouvre les permissions pour le rétablir.");
-    const manage = el("button", "btn", "Ouvrir les permissions");
-    manage.addEventListener("click", () => permissions.manage().catch((e) => logLine(e.message)));
-    $("setup-log").before(manage);
-    return;
-  }
-  await start();
+      }
+    } catch (error) { logLine(error.message); }
+    ask.disabled = false;
+  });
+  $("setup-log").before(ask);
 }
 
 async function start() {
@@ -1121,16 +2004,13 @@ async function start() {
     await state.bridge.detect(logLine);
   } catch (error) {
     setTabSetup();
-    logLine(error.message);
+    $("setup-err").textContent = error.message;
     $("tb-python").textContent = "Python introuvable";
     $("tb-python").className = "chip bad";
     return;
   }
-  const data = await health().catch(() => null);
-  if (data && (!data.quantlab_version || data.missing.length)) {
-    setTabSetup();
-    return;
-  }
+  const data = await health();
+  if (!data || !data.quantlab_version || data.missing.length) { setTabSetup(); return; }
   setTab("deals");
 }
 

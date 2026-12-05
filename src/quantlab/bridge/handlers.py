@@ -176,8 +176,7 @@ def buffett(args: dict) -> dict:
     """Les 3 tests, la vraie valeur et le verdict pour une action."""
     from quantlab.buffett import analyze
     from quantlab.buffett.provider import fetch_fundamentals
-    from quantlab.indicators import technical_report
-    from quantlab.opportunities import classify, fetch_ohlcv
+    from quantlab.opportunities import classify, fetch_ohlcv, tech_for
     from quantlab.quality import quality_report
 
     ticker = need_str(args, "ticker").upper()
@@ -190,9 +189,8 @@ def buffett(args: dict) -> dict:
     if get_bool(args, "with_technical", True):
         progress(0.6, "Cours et indicateurs techniques…")
         try:
-            ohlcv = fetch_ohlcv([ticker], period="5y").get(ticker)
-            if ohlcv is not None and not ohlcv.empty:
-                tech = technical_report(ohlcv)
+            # tech_for est l'adaptateur du projet : il connaît la forme rendue par fetch_ohlcv.
+            tech = tech_for(fetch_ohlcv([ticker], period="5y"), ticker)
         except Exception as exc:  # noqa: BLE001 - l'analyse Buffett vaut sans la technique
             print(f"Indicateurs techniques indisponibles : {exc}", file=sys.stderr)
 
@@ -202,9 +200,25 @@ def buffett(args: dict) -> dict:
         "ticker": ticker,
         "fundamentals": fundamentals,
         "report": report,
-        "quality": quality,
+        "quality": _quality_payload(quality),
         "technical": tech,
         "opportunity": opportunity,
+    }
+
+
+def _quality_payload(quality) -> dict:
+    """`asdict` ignore les propriétés : score, libellé et alerte doivent être ajoutés à la main."""
+    return {
+        "score": quality.score,
+        "altman_alert": quality.altman_alert,
+        "piotroski": {
+            "points": quality.piotroski.points,
+            "available": quality.piotroski.available,
+            "score": quality.piotroski.score,
+            "label": quality.piotroski.label,
+            "criteria": quality.piotroski.criteria,
+        },
+        "altman": quality.altman,
     }
 
 
@@ -288,7 +302,7 @@ def scenarios(args: dict) -> dict:
         )
 
     progress(0.9, "Éventail…")
-    fan = fan_percentiles(paths)
+    fan = _thin(fan_percentiles(paths, horizon_days), 320)
     progress(1.0, "Terminé")
     return {
         "ticker": ticker,
@@ -531,6 +545,142 @@ def backtest(args: dict) -> dict:
         "drawdown": _thin(drawdown_series(result.returns)),
         "total_costs": float(result.costs.sum()),
         "average_turnover": float(result.turnover.mean()),
+    }
+
+
+# ----------------------------------------------------------------------------- M&A
+
+
+@command("ma_listed")
+def ma_listed(args: dict) -> dict:
+    """Valorise une société cotée : DCF, comparables, LBO et football field.
+
+    Les hypothèses par défaut sont déduites des comptes ; l'application peut en remplacer
+    n'importe laquelle, ce qui permet de refaire tourner la valorisation sans re-télécharger.
+    """
+    from quantlab.valuation import (
+        DCFAssumptions,
+        LBOAssumptions,
+        WACCInputs,
+        central_value,
+        default_assumptions,
+        default_wacc,
+        equity_bridge,
+        fetch_peers,
+        football_field,
+        from_yahoo,
+        implied_ranges,
+        median_beta,
+        peer_multiples,
+        run_dcf,
+        run_lbo,
+        sensitivity,
+        suggest_peers,
+    )
+
+    ticker = need_str(args, "ticker").upper()
+    progress(0.1, f"Comptes de {ticker}…")
+    try:
+        fin = from_yahoo(ticker)
+    except Exception as exc:
+        raise BridgeError("NO_DATA", f"Comptes de {ticker} indisponibles : {exc}") from exc
+    if not fin.revenue:
+        raise BridgeError(
+            "NO_DATA",
+            f"Yahoo Finance ne publie pas de compte de résultat pour {ticker} : "
+            "la valorisation ne peut pas démarrer.",
+        )
+
+    peers_wanted = args.get("peers")
+    if peers_wanted is None:
+        progress(0.3, "Sociétés comparables…")
+        peers_wanted = suggest_peers(fin.industry_key, exclude=ticker)
+    peers, peer_errors = ([], {})
+    if peers_wanted and get_bool(args, "with_peers", True):
+        progress(0.45, f"{len(peers_wanted)} comparables…")
+        peers, peer_errors = fetch_peers([str(t).upper() for t in peers_wanted][:12])
+
+    progress(0.7, "Hypothèses et DCF…")
+    d = default_assumptions(fin)
+    a = DCFAssumptions(
+        years=get_int(args, "years", d.years, 1, 15),
+        growth_start=get_float(args, "growth_start", d.growth_start),
+        terminal_growth=get_float(args, "terminal_growth", d.terminal_growth),
+        ebitda_margin=get_float(args, "ebitda_margin", d.ebitda_margin),
+        da_pct=get_float(args, "da_pct", d.da_pct),
+        capex_pct=get_float(args, "capex_pct", d.capex_pct),
+        nwc_pct_of_growth=get_float(args, "nwc_pct_of_growth", d.nwc_pct_of_growth),
+        tax_rate=get_float(args, "tax_rate", d.tax_rate),
+        terminal_method=get_choice(
+            args, "terminal_method", ["gordon", "exit_multiple"], d.terminal_method
+        ),
+        exit_multiple=get_float(args, "exit_multiple", d.exit_multiple),
+        mid_year=get_bool(args, "mid_year", d.mid_year),
+    )
+    wd = default_wacc(fin, median_beta(peers))
+    w = WACCInputs(
+        risk_free=get_float(args, "risk_free", wd.risk_free),
+        equity_premium=get_float(args, "equity_premium", wd.equity_premium),
+        beta=get_float(args, "beta", wd.beta),
+        size_premium=get_float(args, "size_premium", wd.size_premium),
+        cost_of_debt=get_float(args, "cost_of_debt", wd.cost_of_debt),
+        debt_weight=get_float(args, "debt_weight", wd.debt_weight),
+        tax_rate=get_float(args, "wacc_tax_rate", wd.tax_rate),
+    )
+    if a.terminal_method == "gordon" and a.terminal_growth >= w.wacc:
+        raise BridgeError(
+            "BAD_REQUEST",
+            f"La croissance à l'infini ({a.terminal_growth:.1%}) doit rester sous le WACC "
+            f"({w.wacc:.1%}), sinon la valeur terminale part à l'infini.",
+        )
+    dcf = run_dcf(fin, a, w.wacc)
+    sens = sensitivity(fin, a, w.wacc)
+    illiquidity = get_float(args, "illiquidity", 0.0)
+    bridge_ = equity_bridge(dcf.enterprise_value, fin, illiquidity)
+
+    comps = implied_ranges(fin, peer_multiples(peers)) if peers else []
+
+    progress(0.9, "LBO et synthèse…")
+    lbo, lbo_range = None, None
+    ebitda0 = fin.ebitda[-1] if fin.ebitda else math.nan
+    if get_bool(args, "with_lbo", True) and math.isfinite(ebitda0) and ebitda0 > 0:
+        la = LBOAssumptions(
+            leverage=get_float(args, "leverage", 4.0),
+            interest_rate=get_float(args, "interest_rate", 0.07),
+            years=get_int(args, "lbo_years", 5, 1, 10),
+            exit_multiple=get_float(args, "lbo_exit_multiple", 8.0),
+        )
+        try:
+            lbo = run_lbo(dcf.enterprise_value, dcf, ebitda0, la)
+            lbo = {"assumptions": la, "result": lbo}
+        except Exception as exc:  # noqa: BLE001 - un LBO infaisable n'invalide pas le DCF
+            lbo = {"assumptions": la, "error": str(exc)}
+
+    ranges = football_field(fin, dcf.enterprise_value, sens, comps, [], lbo_range, illiquidity)
+    low, high = central_value(ranges)
+    progress(1.0, "Terminé")
+    return {
+        "ticker": ticker,
+        "financials": fin,
+        "assumptions": a,
+        "wacc_inputs": w,
+        "wacc": w.wacc,
+        "cost_of_equity": w.cost_of_equity,
+        "dcf": dcf,
+        "terminal_share": dcf.terminal_share,
+        "sensitivity": sens,
+        "bridge": bridge_,
+        "peers": peers,
+        "peer_errors": peer_errors,
+        "comparables": comps,
+        "lbo": lbo,
+        "football_field": ranges,
+        "central": {"low": low, "high": high},
+        "per_share": {
+            "low": low / fin.shares if fin.shares and math.isfinite(fin.shares) else math.nan,
+            "high": high / fin.shares if fin.shares and math.isfinite(fin.shares) else math.nan,
+            "price": fin.price,
+        },
     }
 
 
