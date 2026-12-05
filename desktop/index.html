@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>quantlab</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Encre bleu de Prusse sur papier froid (DESIGN.md) : un seul thème, assumé.
+     Colonne unique à gauche, 1320 px au plus ; barre de titre, onglets, vue. */
+  :root{
+    --paper:#F4F6F4; --paper-dark:#E8ECE8; --ink:#16243A; --ink-pale:#55606E;
+    --prussian:#1F4E79; --rule:#CBD3CC; --green:#1D7A4E; --red:#B3261E;
+    --brass:#A86A12; --slate:#5E6B78;
+    --display:"Newsreader",Georgia,"Times New Roman",serif;
+    --body:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--paper);color:var(--ink);font:400 15px/1.5 var(--body);
+    font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;text-wrap:balance;letter-spacing:-.01em}
+  a{color:var(--prussian)}
+  :focus-visible{outline:2px solid var(--prussian);outline-offset:2px}
+  button{font:inherit;font-variant-numeric:tabular-nums}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+  /* Portail : ce que voit la page hors de sa fenêtre d'application. */
+  #gate{display:none;min-height:100%;place-content:center;padding:48px 24px}
+  #gate.on{display:grid}
+  .gate-box{max-width:60ch;margin:0 auto}
+  .gate-box h1{font-size:2.9rem;line-height:1.05;margin-bottom:.5rem}
+  .gate-box p{color:var(--ink-pale);max-width:65ch}
+  .gate-box .lead{color:var(--ink);font-size:1.05rem}
+  .btn{background:var(--prussian);color:#fff;border:1px solid var(--prussian);
+    border-radius:6px;padding:9px 16px;cursor:pointer}
+  .btn:hover{background:#19406380}
+  .btn.ghost{background:transparent;color:var(--prussian)}
+  .btn[disabled]{opacity:.5;cursor:default}
+  .gate-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .steps{border-left:2px solid var(--rule);padding-left:16px;margin-top:24px;color:var(--ink-pale)}
+  .steps li{margin:.35rem 0}
+</style>
+<section id="gate">
+  <div class="gate-box">
+    <h1>quantlab</h1>
+    <p class="lead">Recherche boursière pour un PEA : bonnes affaires du jour, méthode Buffett,
+      scénarios, backtests, pricer d&rsquo;options et valorisation M&amp;A.</p>
+    <p>Cette page pilote le moteur Python de quantlab sur ton ordinateur. Elle a donc besoin
+      d&rsquo;être installée comme application&nbsp;: dans un onglet de navigateur, elle ne peut
+      ni lire tes fichiers ni lancer de calcul.</p>
+    <div class="gate-actions">
+      <button class="btn" id="gate-install" hidden>Installer comme application</button>
+      <button class="btn" id="gate-open" hidden>Ouvrir l&rsquo;application</button>
+      <a class="btn ghost" href="https://quantlab-ds.streamlit.app/" target="_blank" rel="noopener">Ouvrir la version web</a>
+    </div>
+    <p id="gate-note"></p>
+    <ol class="steps">
+      <li>Depuis l&rsquo;application Claude pour Windows ou Mac, ouvre le menu du titre de cet
+        artifact, puis «&nbsp;Install as app&nbsp;».</li>
+      <li>Au premier lancement, quantlab met son code à jour et installe ses dépendances.</li>
+      <li>Ensuite, l&rsquo;application s&rsquo;ouvre comme n&rsquo;importe quelle autre.</li>
+    </ol>
+  </div>
+</section>
+
+<style>
+  /* Coquille de l'application : barre de titre déplaçable, onglets, vue. */
+  /* minmax(0,…) : sans lui, la rangée d'onglets élargit la colonne et toute la page déborde. */
+  #app{display:none;height:100%;grid-template-rows:auto auto minmax(0,1fr);
+    grid-template-columns:minmax(0,1fr)}
+  #app.on{display:grid}
+  .titlebar{app-region:drag;-webkit-app-region:drag;display:flex;align-items:baseline;gap:12px;
+    padding:9px 20px 7px;border-bottom:1px solid var(--rule);background:var(--paper-dark)}
+  .titlebar .wordmark{font-family:var(--display);font-size:1.05rem;letter-spacing:.01em}
+  .titlebar .sub{color:var(--ink-pale);font-size:.8rem;min-width:0;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  .titlebar .spacer{flex:1;min-width:0}
+  .titlebar .right{app-region:no-drag;-webkit-app-region:no-drag;display:flex;gap:8px;align-items:center}
+  .chip{font-size:.75rem;border:1px solid var(--rule);border-radius:999px;padding:2px 9px;
+    color:var(--ink-pale);background:var(--paper)}
+  .chip.ok{color:var(--green);border-color:#1D7A4E55}
+  .chip.warn{color:var(--brass);border-color:#A86A1255}
+  .chip.bad{color:var(--red);border-color:#B3261E55}
+  .icon-btn{app-region:no-drag;-webkit-app-region:no-drag;background:transparent;border:1px solid var(--rule);
+    border-radius:6px;color:var(--ink-pale);padding:3px 9px;cursor:pointer}
+  .icon-btn:hover{color:var(--ink);border-color:var(--ink-pale)}
+  nav{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--rule);
+    overflow-x:auto;min-width:0}
+  nav button{background:transparent;border:0;border-bottom:2px solid transparent;color:var(--ink-pale);
+    padding:10px 12px;cursor:pointer;white-space:nowrap}
+  nav button:hover{color:var(--ink)}
+  nav button[aria-current="page"]{color:var(--prussian);border-bottom-color:var(--prussian);font-weight:500}
+  main{overflow-y:auto;padding:26px 20px 56px}
+  .wrap{max-width:1320px;margin:0 auto}
+  .page-head{margin-bottom:22px}
+  .page-head h2{font-size:1.9rem;line-height:1.1}
+  .page-head p{color:var(--ink-pale);margin:.35rem 0 0;max-width:72ch}
+  .view{display:none}
+  .view.on{display:block}
+</style>
+<section id="app">
+  <header class="titlebar">
+    <span class="wordmark">quantlab</span>
+    <span class="sub" id="tb-sub">démarrage</span>
+    <span class="spacer"></span>
+    <span class="right">
+      <span class="chip" id="tb-python">Python&nbsp;?</span>
+      <button class="icon-btn" id="tb-setup">Réglages</button>
+    </span>
+  </header>
+  <nav id="nav" aria-label="Sections"></nav>
+  <main>
+
+    <style>
+      /* Réglages : état de l'installation, mise à jour, journal des commandes. */
+      .card{border:1px solid var(--rule);border-radius:6px;background:#fff;padding:16px 18px}
+      .cards{display:grid;gap:14px}
+      .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0}
+      @media (max-width:560px){.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:6px}}
+      .kv dt{color:var(--ink-pale)}
+      .kv dd{margin:0;font-family:var(--mono);font-size:.82rem;word-break:break-all}
+      .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+      .log{font-family:var(--mono);font-size:.78rem;line-height:1.45;background:var(--paper-dark);
+        border:1px solid var(--rule);border-radius:6px;padding:10px 12px;max-height:280px;
+        overflow:auto;white-space:pre-wrap;margin-top:12px}
+      .log:empty{display:none}
+      .hint{color:var(--ink-pale);font-size:.88rem;max-width:72ch}
+      .bar{height:3px;background:var(--rule);border-radius:999px;overflow:hidden;margin-top:12px}
+      .bar span{display:block;height:100%;width:0;background:var(--prussian);transition:width .2s}
+      h3.sec{font-size:1.1rem;margin-bottom:6px}
+    </style>
+    <section class="view" id="view-setup">
+      <div class="wrap">
+        <div class="page-head">
+          <h2>Réglages et installation</h2>
+          <p>quantlab calcule tout sur ton ordinateur, avec le code du dépôt
+            <span style="font-family:var(--mono)">e-lprunier/quantlab</span>. Cet écran dit où il est,
+            quelle version tourne et ce qui manque.</p>
+        </div>
+        <div class="cards">
+          <div class="card">
+            <h3 class="sec">État</h3>
+            <dl class="kv" id="setup-kv"></dl>
+            <div class="bar"><span id="setup-bar"></span></div>
+          </div>
+          <div class="card">
+            <h3 class="sec">Mettre à jour</h3>
+            <p class="hint">« Mettre à jour » récupère la dernière version depuis GitHub puis
+              réinstalle les dépendances. À faire au premier lancement, et quand on ajoute un outil.</p>
+            <div class="row" style="margin-top:12px">
+              <button class="btn" id="btn-update">Mettre à jour depuis GitHub</button>
+              <button class="btn ghost" id="btn-deps">Réinstaller les dépendances</button>
+              <button class="btn ghost" id="btn-health">Revérifier</button>
+            </div>
+            <div class="log" id="setup-log" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <style>
+      /* Bonnes affaires : résumé, seuil, puis une fiche par action. */
+      .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+      .tile{border:1px solid var(--rule);border-radius:6px;background:#fff;padding:12px 14px}
+      .tile .n{font-family:var(--display);font-size:1.7rem;line-height:1.1;display:block}
+      .tile .l{color:var(--ink-pale);font-size:.82rem}
+      .controls{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 0 18px;
+        border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:22px}
+      .controls label{color:var(--ink-pale);font-size:.9rem}
+      input[type=range]{accent-color:var(--prussian);width:170px;vertical-align:middle}
+      .deal{border:1px solid var(--rule);border-radius:6px;background:#fff;padding:0;margin-bottom:14px;
+        display:grid;grid-template-columns:1fr;overflow:hidden}
+      .deal-top{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:start;
+        padding:16px 18px}
+      .deal h3,.deal .meta{overflow-wrap:anywhere}
+      .mark{width:44px;height:44px;border-radius:6px;display:grid;place-content:center;
+        background:var(--prussian);color:#fff;font-family:var(--display);font-size:1.05rem;overflow:hidden}
+      .mark img{width:100%;height:100%;object-fit:contain;background:#fff}
+      .deal h3{font-size:1.25rem;line-height:1.2}
+      .deal .meta{color:var(--ink-pale);font-size:.85rem;margin-top:2px}
+      .deal .meta .tk{font-family:var(--mono)}
+      .score{text-align:right}
+      .score .n{font-family:var(--display);font-size:2rem;line-height:1}
+      .score .l{display:block;color:var(--ink-pale);font-size:.75rem}
+      .pill{display:inline-block;font-size:.74rem;border-radius:999px;padding:2px 9px;border:1px solid}
+      .pill.opp{color:var(--green);border-color:#1D7A4E55;background:#1D7A4E0D}
+      .pill.watch{color:var(--brass);border-color:#A86A1255;background:#A86A120D}
+      .prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:2px 18px;
+        padding:0 18px 14px}
+      .prices div{border-top:1px solid var(--rule);padding-top:8px}
+      .prices .l{display:block;color:var(--ink-pale);font-size:.78rem}
+      .prices .v{font-size:1.02rem}
+      .up{color:var(--green)} .down{color:var(--red)} .neutral{color:var(--slate)}
+      .comps{padding:0 18px 14px;display:grid;gap:5px}
+      .comp{display:grid;grid-template-columns:86px 1fr 38px;gap:10px;align-items:center;font-size:.82rem}
+      .comp .t{height:6px;background:var(--paper-dark);border-radius:999px;overflow:hidden}
+      .comp .t span{display:block;height:100%;background:var(--prussian)}
+      .comp .l{color:var(--ink-pale)}
+      .comp .v{text-align:right;color:var(--ink-pale)}
+      .why{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;border-top:1px solid var(--rule);
+        padding:14px 18px;background:var(--paper)}
+      .why h4{margin:0 0 6px;font:500 .82rem/1.4 var(--body);color:var(--ink-pale)}
+      .why ul{margin:0;padding-left:18px}
+      .why li{margin:.2rem 0;font-size:.89rem}
+      .why .risk li::marker{color:var(--brass)}
+      .news{border-top:1px solid var(--rule);padding:12px 18px;font-size:.88rem}
+      .news a{display:block;margin:.2rem 0}
+      .empty{border:1px dashed var(--rule);border-radius:6px;padding:28px;text-align:center;color:var(--ink-pale)}
+      .disclaimer{color:var(--ink-pale);font-size:.84rem;margin-top:22px;max-width:72ch}
+      @media (max-width:700px){.why{grid-template-columns:1fr}}
+    </style>
+    <section class="view" id="view-deals">
+      <div class="wrap">
+        <div class="page-head">
+          <h2>Bonnes affaires du jour</h2>
+          <p id="deals-sub">Les actions éligibles au PEA qui passent les trois tests Buffett et se
+            paient sous leur vraie valeur, classées par score.</p>
+        </div>
+        <div class="tiles" id="deals-tiles"></div>
+        <div class="controls">
+          <span><label for="thr">Score minimum</label>
+            <input type="range" id="thr" min="0" max="90" step="5" value="60">
+            <strong id="thr-v">60</strong></span>
+          <span class="spacer" style="flex:1"></span>
+          <button class="btn ghost" id="btn-reload">Relire le fichier</button>
+          <button class="btn" id="btn-rebuild">Recalculer maintenant</button>
+        </div>
+        <div class="bar" id="deals-bar-wrap" hidden><span id="deals-bar"></span></div>
+        <p class="hint" id="deals-status"></p>
+        <div id="deals-list"></div>
+        <p class="disclaimer">Ce sont des pistes à étudier, pas des conseils en investissement.
+          Les scores viennent de données publiques qui peuvent être incomplètes ou en retard.</p>
+      </div>
+    </section>
+
+    <style>
+      /* Pricer : saisie à gauche, résultats et graphiques à droite. */
+      .split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:26px;align-items:start}
+      @media (max-width:860px){.split{grid-template-columns:1fr}}
+      .field{display:grid;gap:3px;margin-bottom:11px}
+      .field label{color:var(--ink-pale);font-size:.84rem}
+      .field input,.field select{font:inherit;font-variant-numeric:tabular-nums;padding:6px 9px;
+        border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--ink)}
+      .field .u{color:var(--ink-pale);font-size:.76rem}
+      .two{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+      .out{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px;margin-bottom:20px}
+      .out .tile .n{font-size:1.5rem}
+      table{border-collapse:collapse;width:100%;font-size:.88rem}
+      th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule)}
+      th:first-child,td:first-child{text-align:left}
+      thead th{background:var(--paper-dark);color:var(--ink-pale);font-weight:500;font-size:.8rem}
+      figure{margin:0 0 20px}
+      figcaption{color:var(--ink-pale);font-size:.82rem;margin-top:6px;max-width:72ch}
+      svg{display:block;width:100%;height:auto;max-width:100%}
+      .err{color:var(--red);font-size:.88rem}
+    </style>
+    <section class="view" id="view-pricer">
+      <div class="wrap">
+        <div class="page-head">
+          <h2>Pricer d&rsquo;options</h2>
+          <p>Prix, grecques et comparaison des méthodes. Tout est calculé sur ta machine, hors ligne&nbsp;:
+            seul le bouton «&nbsp;Reprendre le marché&nbsp;» a besoin d&rsquo;internet.</p>
+        </div>
+        <div class="split">
+          <form id="pricer-form" autocomplete="off">
+            <div class="field">
+              <label for="p-ticker">Action (facultatif)</label>
+              <input id="p-ticker" type="text" placeholder="AI.PA" spellcheck="false">
+              <button class="btn ghost" type="button" id="p-fetch" style="margin-top:6px">Reprendre le marché</button>
+              <span class="u" id="p-fetch-note"></span>
+            </div>
+            <div class="two">
+              <div class="field"><label for="p-spot">Cours</label><input id="p-spot" type="number" step="any" value="100"></div>
+              <div class="field"><label for="p-strike">Prix d&rsquo;exercice</label><input id="p-strike" type="number" step="any" value="100"></div>
+            </div>
+            <div class="field"><label for="p-maturity">Échéance</label>
+              <input id="p-maturity" type="number" step="any" value="1"><span class="u">en années (0,5 = six mois)</span></div>
+            <div class="two">
+              <div class="field"><label for="p-vol">Volatilité</label><input id="p-vol" type="number" step="any" value="25"><span class="u">% par an</span></div>
+              <div class="field"><label for="p-rate">Taux sans risque</label><input id="p-rate" type="number" step="any" value="3"><span class="u">% par an</span></div>
+            </div>
+            <div class="two">
+              <div class="field"><label for="p-div">Dividende</label><input id="p-div" type="number" step="any" value="0"><span class="u">% par an</span></div>
+              <div class="field"><label for="p-market">Prix de marché</label><input id="p-market" type="number" step="any" placeholder="facultatif"><span class="u">pour la vol. implicite</span></div>
+            </div>
+            <div class="two">
+              <div class="field"><label for="p-kind">Type</label>
+                <select id="p-kind"><option value="call">Call (droit d&rsquo;acheter)</option><option value="put">Put (droit de vendre)</option></select></div>
+              <div class="field"><label for="p-style">Exercice</label>
+                <select id="p-style"><option value="european">Européen (à l&rsquo;échéance)</option><option value="american">Américain (à tout moment)</option></select></div>
+            </div>
+            <button class="btn" type="submit" id="p-run" style="width:100%;margin-top:6px">Calculer</button>
+            <p class="err" id="p-err"></p>
+          </form>
+          <div id="pricer-out">
+            <div class="out" id="p-tiles"></div>
+            <figure id="p-fig-payoff"></figure>
+            <figure id="p-fig-paths"></figure>
+            <h3 class="sec">Méthodes comparées</h3>
+            <div style="overflow-x:auto"><table id="p-methods"><tbody></tbody></table></div>
+            <p class="hint" style="margin-top:10px">Les trois méthodes doivent converger vers le même
+              prix&nbsp;: un écart important signale une saisie douteuse plutôt qu&rsquo;une occasion.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <style>
+      .soon{border:1px solid var(--rule);border-radius:6px;background:#fff;padding:22px 24px;max-width:72ch}
+      .soon h3{font-size:1.15rem;margin-bottom:8px}
+      .soon ul{color:var(--ink-pale);padding-left:20px}
+      .soon .row{margin-top:16px}
+    </style>
+    <section class="view" id="view-soon">
+      <div class="wrap">
+        <div class="page-head">
+          <h2 id="soon-title">À venir</h2>
+          <p id="soon-lead"></p>
+        </div>
+        <div class="soon">
+          <h3>Déjà disponible sur la version web</h3>
+          <p class="hint" id="soon-why"></p>
+          <div class="row">
+            <a class="btn" id="soon-link" href="https://quantlab-ds.streamlit.app/" target="_blank" rel="noopener">Ouvrir dans le navigateur</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</section>
+
+<script type="module">
+"use strict";
+
+/* ------------------------------------------------------------------ constantes */
+
+const REPO = "https://github.com/e-lprunier/quantlab";
+const WEB = "https://quantlab-ds.streamlit.app";
+const TABS = [
+  {id:"deals",   label:"Bonnes affaires", view:"view-deals"},
+  {id:"buffett", label:"Méthode Buffett", view:"view-soon", path:"/buffett",
+   lead:"Les trois tests, la vraie valeur et le verdict pour une action.",
+   why:"Le pont Python expose déjà cette analyse ; l'écran arrive dans la prochaine version de l'application."},
+  {id:"scenarios", label:"Scénarios", view:"view-soon", path:"/scenarios",
+   lead:"Fourchettes de prix à 6 mois, 1 an et 5 ans, tirées de l'historique.",
+   why:"Le calcul tourne déjà côté Python ; l'éventail reste à dessiner ici."},
+  {id:"opportunites", label:"Opportunités", view:"view-soon", path:"/opportunites",
+   lead:"Scanner un univers entier d'actions éligibles au PEA.",
+   why:"Le scan complet prend plusieurs minutes : l'écran arrive avec un suivi d'avancement."},
+  {id:"backtest", label:"Backtest", view:"view-soon", path:"/",
+   lead:"Rejouer une stratégie sur l'historique et lire ses statistiques.",
+   why:"Le pont sait déjà lancer un backtest ; les graphiques restent à faire."},
+  {id:"pricer",  label:"Pricer d'options", view:"view-pricer"},
+  {id:"ma",      label:"M&A", view:"view-soon", path:"/ma",
+   lead:"Valoriser une société comme une banque d'affaires : DCF, comparables, LBO.",
+   why:"C'est l'écran le plus dense : il viendra en dernier, une fois les autres éprouvés."},
+];
+
+/* ------------------------------------------------------------------ utilitaires */
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined && text !== null) n.textContent = String(text);
+  return n;
+};
+const show = (node, on) => node.classList.toggle("on", !!on);
+
+/** Nombre au format français, ou un tiret si la valeur manque (null venant d'un NaN Python). */
+function num(x, digits = 2) {
+  if (x === null || x === undefined || Number.isNaN(x)) return "—";
+  return Number(x).toLocaleString("fr-FR", {minimumFractionDigits: digits, maximumFractionDigits: digits});
+}
+function pct(x, digits = 0) {
+  if (x === null || x === undefined || Number.isNaN(x)) return "—";
+  return (x * 100).toLocaleString("fr-FR", {minimumFractionDigits: digits, maximumFractionDigits: digits}) + " %";
+}
+function money(x, currency, digits = 2) {
+  if (x === null || x === undefined || Number.isNaN(x)) return "—";
+  return num(x, digits) + (currency ? " " + currency : "");
+}
+/** Ne garde que les liens https : une URL vient d'une source extérieure (Google News). */
+const safeHttps = (u) => (typeof u === "string" && u.startsWith("https://")) ? u : null;
+
+/* ------------------------------------------------------------------ icône */
+
+/** Dessine l'icône de l'application : trois bougies pâles sur un carré bleu de Prusse. */
+function drawIcon() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#1F4E79";
+  g.fillRect(0, 0, 256, 256);
+  const candles = [
+    {x: 62,  low: 176, high: 118, open: 166, close: 132, up: true},
+    {x: 128, low: 150, high: 74,  open: 142, close: 92,  up: true},
+    {x: 194, low: 112, high: 44,  open: 100, close: 58,  up: true},
+  ];
+  g.strokeStyle = "#F4F6F4";
+  g.lineWidth = 7;
+  for (const k of candles) {
+    g.beginPath(); g.moveTo(k.x, k.low); g.lineTo(k.x, k.high); g.stroke();
+    g.fillStyle = k.up ? "#F4F6F4" : "#1F4E79";
+    g.fillRect(k.x - 19, k.close, 38, k.open - k.close);
+    g.strokeRect(k.x - 19, k.close, 38, k.open - k.close);
+  }
+  g.strokeStyle = "#CBD3CC";
+  g.lineWidth = 5;
+  g.beginPath(); g.moveTo(28, 212); g.lineTo(228, 212); g.stroke();
+  return c.toDataURL("image/png");
+}
+
+/* ------------------------------------------------------------------ pont Python */
+
+class Bridge {
+  constructor(desktop) {
+    this.desktop = desktop;
+    this.root = null;       // racine du dépôt quantlab
+    this.python = null;     // exécutable Python à utiliser
+    this.platform = "win32";
+  }
+
+  /** Lance une commande et renvoie {code, out, err}, en diffusant chaque ligne. */
+  run(file, args, {cwd, onLine, shell = false, stdin = null} = {}) {
+    const cp = this.desktop.childProcess.spawn(file, args, {cwd, shell});
+    let out = "", err = "";
+    return new Promise((resolve, reject) => {
+      cp.stdout.on("data", (chunk) => {
+        out += chunk;
+        if (onLine) String(chunk).split(/\r?\n/).filter(Boolean).forEach((l) => onLine(l, "out"));
+      });
+      cp.stderr.on("data", (chunk) => {
+        err += chunk;
+        if (onLine) String(chunk).split(/\r?\n/).filter(Boolean).forEach((l) => onLine(l, "err"));
+      });
+      cp.on("error", reject);
+      cp.on("exit", (code) => resolve({code, out, err}));
+      if (stdin !== null) {
+        cp.stdin.write(stdin).then(() => cp.stdin.end()).catch(reject);
+      }
+    });
+  }
+
+  /** Une commande du pont : requête JSON sur l'entrée, réponse JSON sur la sortie. */
+  async call(command, args = {}, {onProgress} = {}) {
+    if (!this.python || !this.root) throw new Error("Python n'est pas encore détecté.");
+    const payload = JSON.stringify({command, args: {root: this.root, ...args}});
+    const {out, err} = await this.run(this.python, ["-m", "quantlab.bridge"], {
+      cwd: this.root,
+      stdin: payload,
+      onLine: (line, stream) => {
+        if (stream === "err" && line.startsWith("PROGRESS ") && onProgress) {
+          const [, fraction, ...rest] = line.split(" ");
+          onProgress(Number(fraction), rest.join(" "));
+        }
+      },
+    });
+    const line = out.split(/\r?\n/).filter((l) => l.trim()).pop();
+    if (!line) {
+      const tail = err.split(/\r?\n/).filter(Boolean).slice(-4).join("\n");
+      throw new Error(`Python n'a rien renvoyé.\n${tail}`);
+    }
+    let response;
+    try {
+      response = JSON.parse(line);
+    } catch {
+      throw new Error(`Réponse illisible de Python :\n${line.slice(0, 400)}`);
+    }
+    if (!response.ok) throw Object.assign(new Error(response.error), {code: response.code});
+    return response.data;
+  }
+
+  /** Trouve le dépôt et un Python capable d'importer quantlab. */
+  async detect(log = () => {}) {
+    const fs = this.desktop.fs;
+    this.platform = await this.desktop.os.platform();
+    const home = await this.desktop.os.homedir();
+    const win = this.platform === "win32";
+
+    const roots = [`${home}/quantlab`, `${home}/Documents/quantlab`, `${home}/Desktop/quantlab`];
+    for (const candidate of roots) {
+      if (await fs.exists(`${candidate}/pyproject.toml`)) { this.root = candidate; break; }
+    }
+    if (!this.root) {
+      throw new Error(
+        `Dépôt quantlab introuvable. Cherché dans : ${roots.join(", ")}.\n` +
+        `Clone-le avec : git clone ${REPO} "${home}/quantlab"`
+      );
+    }
+    log(`Dépôt : ${this.root}`);
+
+    const venv = win ? `${this.root}/.venv/Scripts/python.exe` : `${this.root}/.venv/bin/python`;
+    const candidates = [];
+    if (await fs.exists(venv)) candidates.push(venv);
+    candidates.push(win ? "python" : "python3", win ? "py" : "python");
+
+    for (const python of candidates) {
+      try {
+        const {code, out} = await this.run(python, ["-c", "import sys;print(sys.version.split()[0])"]);
+        if (code === 0) {
+          this.python = python;
+          log(`Python ${out.trim()} (${python})`);
+          return {root: this.root, python, version: out.trim()};
+        }
+      } catch { /* exécutable absent : on essaie le suivant */ }
+    }
+    throw new Error(
+      "Aucun Python utilisable trouvé. Installe Python 3.10 ou plus récent, " +
+      `puis crée l'environnement : python -m venv "${this.root}/.venv"`
+    );
+  }
+}
+
+/* ------------------------------------------------------------------ graphiques */
+
+const NS = "http://www.w3.org/2000/svg";
+function svg(w, h) {
+  const s = document.createElementNS(NS, "svg");
+  s.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  s.setAttribute("role", "img");
+  return s;
+}
+function line(pts, stroke, width = 1.6, fill = "none") {
+  const p = document.createElementNS(NS, "polyline");
+  p.setAttribute("points", pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" "));
+  p.setAttribute("stroke", stroke);
+  p.setAttribute("stroke-width", width);
+  p.setAttribute("fill", fill);
+  p.setAttribute("stroke-linejoin", "round");
+  return p;
+}
+function text(x, y, str, {anchor = "start", fill = "#55606E", size = 11} = {}) {
+  const t = document.createElementNS(NS, "text");
+  t.setAttribute("x", x); t.setAttribute("y", y);
+  t.setAttribute("text-anchor", anchor);
+  t.setAttribute("fill", fill);
+  t.setAttribute("font-size", size);
+  t.setAttribute("font-family", "IBM Plex Sans, sans-serif");
+  t.textContent = str;
+  return t;
+}
+function rule(x1, y1, x2, y2, stroke = "#CBD3CC", dash = null) {
+  const l = document.createElementNS(NS, "line");
+  l.setAttribute("x1", x1); l.setAttribute("y1", y1);
+  l.setAttribute("x2", x2); l.setAttribute("y2", y2);
+  l.setAttribute("stroke", stroke);
+  if (dash) l.setAttribute("stroke-dasharray", dash);
+  return l;
+}
+
+/** Profil de gain à l'échéance, prime déduite. */
+function payoffChart(spec, premium) {
+  const W = 620, H = 230, L = 52, R = 14, T = 14, B = 30;
+  const lo = Math.max(0, spec.strike * 0.4), hi = spec.strike * 1.6;
+  const xs = Array.from({length: 121}, (_, i) => lo + (hi - lo) * i / 120);
+  const gain = (s) => (spec.kind === "call" ? Math.max(s - spec.strike, 0) : Math.max(spec.strike - s, 0)) - premium;
+  const ys = xs.map(gain);
+  const yMin = Math.min(...ys, -premium * 1.2), yMax = Math.max(...ys);
+  const X = (v) => L + (W - L - R) * (v - lo) / (hi - lo);
+  const Y = (v) => T + (H - T - B) * (1 - (v - yMin) / (yMax - yMin || 1));
+
+  const s = svg(W, H);
+  s.appendChild(rule(L, Y(0), W - R, Y(0), "#CBD3CC"));
+  s.appendChild(rule(X(spec.strike), T, X(spec.strike), H - B, "#A86A12", "3 3"));
+  s.appendChild(rule(X(spec.spot), T, X(spec.spot), H - B, "#5E6B78", "1 3"));
+  s.appendChild(line(xs.map((v, i) => [X(v), Y(ys[i])]), "#1F4E79", 2));
+  s.appendChild(text(L - 8, Y(0) + 4, "0", {anchor: "end"}));
+  s.appendChild(text(L - 8, Y(yMax) + 4, num(yMax, 1), {anchor: "end"}));
+  s.appendChild(text(L - 8, Y(yMin) + 4, num(yMin, 1), {anchor: "end"}));
+  s.appendChild(text(X(spec.strike), H - 10, `exercice ${num(spec.strike, 0)}`, {anchor: "middle", fill: "#A86A12"}));
+  s.appendChild(text(X(spec.spot), T + 11, `cours ${num(spec.spot, 0)}`, {anchor: "middle", fill: "#5E6B78"}));
+  const breakeven = spec.kind === "call" ? spec.strike + premium : spec.strike - premium;
+  if (breakeven > lo && breakeven < hi) {
+    s.appendChild(text(X(breakeven), H - 10, `équilibre ${num(breakeven, 1)}`, {anchor: "middle"}));
+  }
+  return s;
+}
+
+/** Quelques trajectoires simulées du sous-jacent. */
+function pathsChart(paths, strike) {
+  if (!Array.isArray(paths) || !paths.length) return null;
+  const W = 620, H = 230, L = 52, R = 14, T = 14, B = 24;
+  const steps = paths[0].length;
+  const flat = paths.flat().filter((v) => typeof v === "number");
+  const yMin = Math.min(...flat, strike), yMax = Math.max(...flat, strike);
+  const X = (i) => L + (W - L - R) * i / (steps - 1);
+  const Y = (v) => T + (H - T - B) * (1 - (v - yMin) / (yMax - yMin || 1));
+
+  const s = svg(W, H);
+  s.appendChild(rule(L, Y(strike), W - R, Y(strike), "#A86A12", "3 3"));
+  for (const path of paths.slice(0, 48)) {
+    s.appendChild(line(path.map((v, i) => [X(i), Y(v)]), "#1F4E79", 0.8));
+  }
+  s.appendChild(text(L - 8, Y(yMax) + 4, num(yMax, 0), {anchor: "end"}));
+  s.appendChild(text(L - 8, Y(strike) + 4, num(strike, 0), {anchor: "end", fill: "#A86A12"}));
+  s.appendChild(text(L - 8, Y(yMin) + 4, num(yMin, 0), {anchor: "end"}));
+  s.appendChild(text(L, H - 6, "aujourd'hui"));
+  s.appendChild(text(W - R, H - 6, "échéance", {anchor: "end"}));
+  return s;
+}
+
+/* ------------------------------------------------------------------ application */
+
+const state = {bridge: null, deals: null, threshold: 60, tab: "deals", busy: false};
+
+function setTab(id) {
+  const tab = TABS.find((t) => t.id === id) || TABS[0];
+  state.tab = tab.id;
+  for (const t of TABS) {
+    const btn = $(`tab-${t.id}`);
+    if (btn) btn.setAttribute("aria-current", t.id === tab.id ? "page" : "false");
+  }
+  ["view-deals", "view-pricer", "view-setup", "view-soon"].forEach((v) => show($(v), v === tab.view));
+  if (tab.view === "view-soon") {
+    $("soon-title").textContent = tab.label;
+    $("soon-lead").textContent = tab.lead || "";
+    $("soon-why").textContent = tab.why || "";
+    $("soon-link").href = WEB + (tab.path || "/");
+  }
+  if (tab.id === "deals" && !state.deals) loadDeals().catch(() => {});
+}
+
+function buildNav() {
+  const nav = $("nav");
+  nav.textContent = "";
+  for (const t of TABS) {
+    const b = el("button", null, t.label);
+    b.id = `tab-${t.id}`;
+    b.type = "button";
+    b.addEventListener("click", () => setTab(t.id));
+    nav.appendChild(b);
+  }
+}
+
+/* ------------------------------------------------------------------ réglages */
+
+function logLine(line) {
+  const box = $("setup-log");
+  box.appendChild(document.createTextNode(line + "\n"));
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderHealth(data, python) {
+  const kv = $("setup-kv");
+  kv.textContent = "";
+  const rows = [
+    ["Dépôt", data.repo_root],
+    ["Python", `${data.python} — ${python}`],
+    ["quantlab", data.quantlab_version || "non installé"],
+    ["Bibliothèques manquantes", data.missing.length ? data.missing.join(", ") : "aucune"],
+    ["Bonnes affaires", data.deals_available ? data.deals_file : "fichier absent"],
+  ];
+  for (const [k, v] of rows) {
+    kv.appendChild(el("dt", null, k));
+    kv.appendChild(el("dd", null, v));
+  }
+  const chip = $("tb-python");
+  const ok = data.missing.length === 0 && data.quantlab_version;
+  chip.textContent = ok ? `Python ${data.python}` : "à configurer";
+  chip.className = "chip " + (ok ? "ok" : "warn");
+  $("tb-sub").textContent = data.repo_root;
+}
+
+async function health() {
+  try {
+    const data = await state.bridge.call("health");
+    renderHealth(data, state.bridge.python);
+    if (data.missing.length) {
+      logLine(`Bibliothèques manquantes : ${data.missing.join(", ")}. Clique « Réinstaller les dépendances ».`);
+    }
+    return data;
+  } catch (error) {
+    $("tb-python").textContent = "erreur";
+    $("tb-python").className = "chip bad";
+    logLine(`Diagnostic impossible : ${error.message}`);
+    throw error;
+  }
+}
+
+async function withBusy(button, label, task) {
+  if (state.busy) return;
+  state.busy = true;
+  const before = button.textContent;
+  button.textContent = label;
+  button.disabled = true;
+  try { await task(); } finally {
+    button.textContent = before;
+    button.disabled = false;
+    state.busy = false;
+  }
+}
+
+async function gitPull() {
+  logLine("— git pull —");
+  const {code} = await state.bridge.run("git", ["pull", "--ff-only"], {
+    cwd: state.bridge.root, onLine: (l) => logLine(l),
+  });
+  if (code !== 0) {
+    logLine("La mise à jour a échoué. Si tu as modifié des fichiers en local, " +
+            "ou si GitHub demande tes identifiants, lance « git pull » dans un terminal.");
+  }
+  return code === 0;
+}
+
+async function installDeps() {
+  logLine("— installation des dépendances (plusieurs minutes) —");
+  const {code} = await state.bridge.run(
+    state.bridge.python, ["-m", "pip", "install", "-e", ".[app]", "--upgrade"],
+    {cwd: state.bridge.root, onLine: (l) => logLine(l)}
+  );
+  logLine(code === 0 ? "Dépendances à jour." : "L'installation a échoué (voir au-dessus).");
+  return code === 0;
+}
+
+/* ------------------------------------------------------------------ bonnes affaires */
+
+function categoryPill(category) {
+  const cls = category === "OPPORTUNITÉ" ? "opp" : "watch";
+  return el("span", `pill ${cls}`, category);
+}
+
+function markFor(deal) {
+  const mark = el("div", "mark");
+  const initials = (deal.name || deal.ticker || "?").replace(/[^A-Za-zÀ-ÿ ]/g, "")
+    .split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+  mark.textContent = initials || "?";
+  const url = safeHttps(deal.logo_url);
+  if (url) {
+    const img = el("img");
+    img.alt = "";
+    img.src = url;
+    // Les images distantes sont bloquées hors de l'application : le monogramme reste.
+    img.addEventListener("error", () => img.remove());
+    img.addEventListener("load", () => { mark.textContent = ""; mark.appendChild(img); });
+  }
+  return mark;
+}
+
+function dealCard(deal) {
+  const card = el("article", "deal");
+
+  const top = el("div", "deal-top");
+  top.appendChild(markFor(deal));
+  const id = el("div");
+  id.appendChild(el("h3", null, deal.name || deal.ticker));
+  const meta = el("div", "meta");
+  meta.appendChild(el("span", "tk", deal.ticker));
+  meta.appendChild(document.createTextNode(deal.sector ? ` · ${deal.sector}` : ""));
+  meta.appendChild(document.createTextNode(" "));
+  meta.appendChild(categoryPill(deal.category));
+  id.appendChild(meta);
+  top.appendChild(id);
+  const score = el("div", "score");
+  score.appendChild(el("span", "n", num(deal.score, 1)));
+  score.appendChild(el("span", "l", "score / 100"));
+  top.appendChild(score);
+  card.appendChild(top);
+
+  const prices = el("div", "prices");
+  const upCls = deal.upside > 0 ? "up" : deal.upside < 0 ? "down" : "neutral";
+  const cells = [
+    ["Cours", money(deal.price, deal.currency), "neutral"],
+    ["Vraie valeur", money(deal.intrinsic_value, deal.currency), ""],
+    ["Prix d'achat max", money(deal.buy_price, deal.currency), ""],
+    ["Potentiel", pct(deal.upside), upCls],
+    ["Cible 6 mois", money(deal.target_6m, deal.currency), ""],
+    ["Cible 1 an", money(deal.target_1y, deal.currency), ""],
+    ["Fourchette 1 an", `${num(deal.target_1y_low)} – ${num(deal.target_1y_high)}`, "neutral"],
+    ["Scénarios en gain", pct(deal.prob_gain_1y), ""],
+    ["Risque de −20 %", pct(deal.prob_drawdown_20_1y), ""],
+    ["RSI", num(deal.rsi, 0), ""],
+    ["Volatilité", pct(deal.volatility), ""],
+    ["Piotroski", deal.piotroski === null ? "—" : `${deal.piotroski} / 9`, ""],
+  ];
+  for (const [label, value, cls] of cells) {
+    const cell = el("div");
+    cell.appendChild(el("span", "l", label));
+    cell.appendChild(el("span", `v ${cls}`.trim(), value));
+    prices.appendChild(cell);
+  }
+  card.appendChild(prices);
+
+  const comps = el("div", "comps");
+  for (const [name, value] of Object.entries(deal.components || {})) {
+    const row = el("div", "comp");
+    row.appendChild(el("span", "l", name));
+    const track = el("span", "t");
+    const bar = el("span");
+    bar.style.width = `${Math.max(0, Math.min(100, value))}%`;
+    track.appendChild(bar);
+    row.appendChild(track);
+    row.appendChild(el("span", "v", num(value, 0)));
+    comps.appendChild(row);
+  }
+  card.appendChild(comps);
+
+  if ((deal.reasons || []).length || (deal.risks || []).length) {
+    const why = el("div", "why");
+    const good = el("div");
+    good.appendChild(el("h4", null, "Pourquoi maintenant"));
+    const gl = el("ul");
+    (deal.reasons || []).forEach((r) => gl.appendChild(el("li", null, r)));
+    good.appendChild(gl);
+    why.appendChild(good);
+    const bad = el("div");
+    bad.appendChild(el("h4", null, "Ce qui peut mal tourner"));
+    const bl = el("ul", "risk");
+    (deal.risks || []).forEach((r) => bl.appendChild(el("li", null, r)));
+    bad.appendChild(bl);
+    why.appendChild(bad);
+    card.appendChild(why);
+  }
+
+  const headlines = (deal.headlines || []).filter((h) => safeHttps(h.url));
+  if (headlines.length) {
+    const news = el("div", "news");
+    news.appendChild(el("h4", null, "Actualité des 7 derniers jours"));
+    for (const h of headlines) {
+      const a = el("a", null, h.title || h.url);
+      a.href = safeHttps(h.url);
+      a.target = "_blank";
+      a.rel = "noopener";
+      news.appendChild(a);
+    }
+    card.appendChild(news);
+  }
+  return card;
+}
+
+function renderDeals() {
+  const data = state.deals;
+  const list = $("deals-list");
+  list.textContent = "";
+  if (!data) return;
+
+  const tiles = $("deals-tiles");
+  tiles.textContent = "";
+  const kept = data.deals.filter((d) => d.score >= state.threshold);
+  const summary = [
+    [kept.length, "au-dessus du seuil"],
+    [data.deals.length, "candidates retenues"],
+    [`${data.analysed} / ${data.universe_size}`, "actions analysées"],
+    [data.date.split("-").reverse().join("/"), "données du"],
+  ];
+  for (const [n, l] of summary) {
+    const tile = el("div", "tile");
+    tile.appendChild(el("span", "n", n));
+    tile.appendChild(el("span", "l", l));
+    tiles.appendChild(tile);
+  }
+  $("deals-sub").textContent =
+    `Calcul du ${data.generated_at.replace("T", " à ")} — actions éligibles au PEA qui passent les ` +
+    "trois tests Buffett et se paient sous leur vraie valeur, classées par score.";
+
+  if (!kept.length) {
+    const empty = el("div", "empty");
+    empty.appendChild(el("p", null, data.deals.length
+      ? `Aucune action au-dessus de ${state.threshold}. Baisse le seuil pour voir les ${data.deals.length} candidates.`
+      : "Aucune candidate ce jour-là. C'est un résultat normal : la méthode est volontairement exigeante."));
+    list.appendChild(empty);
+    return;
+  }
+  kept.forEach((d) => list.appendChild(dealCard(d)));
+}
+
+async function loadDeals() {
+  const status = $("deals-status");
+  status.textContent = "Lecture du fichier du jour…";
+  try {
+    state.deals = await state.bridge.call("deals_read");
+    status.textContent = "";
+    renderDeals();
+  } catch (error) {
+    status.textContent = error.code === "NO_DEALS"
+      ? "Aucun fichier de bonnes affaires en local. Mets le dépôt à jour (Réglages), ou recalcule maintenant."
+      : `Lecture impossible : ${error.message}`;
+    throw error;
+  }
+}
+
+async function rebuildDeals() {
+  const wrap = $("deals-bar-wrap"), bar = $("deals-bar"), status = $("deals-status");
+  wrap.hidden = false;
+  try {
+    state.deals = await state.bridge.call("deals_rebuild", {}, {
+      onProgress: (fraction, message) => {
+        bar.style.width = `${fraction * 100}%`;
+        status.textContent = message;
+      },
+    });
+    state.deals = state.deals.result;
+    status.textContent = "Recalculé à l'instant.";
+    renderDeals();
+    try {
+      await state.bridge.desktop.notification.show({
+        body: `quantlab : ${state.deals.deals.length} candidates retenues aujourd'hui.`,
+      });
+    } catch { /* notifications refusées : sans conséquence */ }
+  } catch (error) {
+    status.textContent = `Recalcul impossible : ${error.message}`;
+  } finally {
+    wrap.hidden = true;
+    bar.style.width = "0";
+  }
+}
+
+/* ------------------------------------------------------------------ pricer */
+
+function pricerArgs() {
+  const v = (id) => Number($(id).value);
+  return {
+    spot: v("p-spot"), strike: v("p-strike"), maturity: v("p-maturity"),
+    vol: v("p-vol") / 100, rate: v("p-rate") / 100, div_yield: v("p-div") / 100,
+    kind: $("p-kind").value, style: $("p-style").value,
+    market_price: $("p-market").value === "" ? null : v("p-market"),
+  };
+}
+
+function renderPricer(data) {
+  const tiles = $("p-tiles");
+  tiles.textContent = "";
+  const g = data.greeks;
+  const rows = [
+    [num(data.price, 3), "prix"],
+    [num(g.delta, 3), "delta"],
+    [num(g.gamma, 4), "gamma"],
+    [num(g.vega, 3), "vega / pt de vol"],
+    [num(g.theta, 4), "theta / jour"],
+    [num(g.rho, 3), "rho / pt de taux"],
+    [pct(data.exercise_probability), "proba d'exercice"],
+    [num(data.intrinsic, 2), "valeur intrinsèque"],
+  ];
+  if (data.implied_vol !== undefined && data.implied_vol !== null) {
+    rows.push([pct(data.implied_vol, 1), "vol. implicite"]);
+  }
+  for (const [n, l] of rows) {
+    const tile = el("div", "tile");
+    tile.appendChild(el("span", "n", n));
+    tile.appendChild(el("span", "l", l));
+    tiles.appendChild(tile);
+  }
+
+  const payoff = $("p-fig-payoff");
+  payoff.textContent = "";
+  payoff.appendChild(payoffChart(data.spec, data.price));
+  payoff.appendChild(el("figcaption",
+    null,
+    "Gain à l'échéance, prime déduite. Trait doré : le prix d'exercice ; trait gris : le cours actuel."));
+
+  const figPaths = $("p-fig-paths");
+  figPaths.textContent = "";
+  const chart = pathsChart(data.paths, data.spec.strike);
+  if (chart) {
+    figPaths.appendChild(chart);
+    figPaths.appendChild(el("figcaption", null,
+      "Quelques trajectoires simulées du cours jusqu'à l'échéance, avec la volatilité saisie."));
+  }
+
+  const table = $("p-methods");
+  table.textContent = "";
+  const head = table.createTHead().insertRow();
+  ["Méthode", "Prix", "Incertitude", "Durée", "Note"].forEach((h) => {
+    const th = document.createElement("th");
+    th.textContent = h;
+    head.appendChild(th);
+  });
+  const body = table.createTBody();
+  for (const m of data.methods || []) {
+    const r = body.insertRow();
+    [m.method, num(m.price, 4), m.std_error === null ? "exact" : `± ${num(m.std_error, 4)}`,
+     `${num(m.millis, 1)} ms`, m.note].forEach((cell) => {
+      r.insertCell().textContent = cell;
+    });
+  }
+}
+
+async function runPricer() {
+  const err = $("p-err");
+  err.textContent = "";
+  await withBusy($("p-run"), "Calcul…", async () => {
+    try {
+      renderPricer(await state.bridge.call("pricer", pricerArgs()));
+    } catch (error) {
+      err.textContent = error.message;
+    }
+  });
+}
+
+async function fetchUnderlying() {
+  const note = $("p-fetch-note");
+  const ticker = $("p-ticker").value.trim();
+  if (!ticker) { note.textContent = "Saisis un code, par exemple AI.PA."; return; }
+  await withBusy($("p-fetch"), "Lecture…", async () => {
+    try {
+      const {underlying: u} = await state.bridge.call("underlying", {ticker});
+      $("p-spot").value = u.spot.toFixed(2);
+      $("p-strike").value = u.spot.toFixed(2);
+      $("p-vol").value = (u.hist_vol * 100).toFixed(1);
+      $("p-div").value = (u.div_yield * 100).toFixed(2);
+      note.textContent = `${u.name} — ${u.spot.toFixed(2)} ${u.currency} au ${u.as_of}`;
+      await runPricer();
+    } catch (error) {
+      note.textContent = error.message;
+    }
+  });
+}
+
+/* ------------------------------------------------------------------ démarrage */
+
+function wire() {
+  $("tb-setup").addEventListener("click", setTabSetup);
+  $("btn-health").addEventListener("click", (e) => withBusy(e.target, "Vérification…", () => health().catch(() => {})));
+  $("btn-update").addEventListener("click", (e) => withBusy(e.target, "Mise à jour…", async () => {
+    if (await gitPull()) await installDeps();
+    await health().catch(() => {});
+    state.deals = null;
+  }));
+  $("btn-deps").addEventListener("click", (e) => withBusy(e.target, "Installation…", async () => {
+    await installDeps();
+    await health().catch(() => {});
+  }));
+  $("btn-reload").addEventListener("click", (e) => withBusy(e.target, "Lecture…", () => loadDeals().catch(() => {})));
+  $("btn-rebuild").addEventListener("click", (e) => withBusy(e.target, "Calcul…", rebuildDeals));
+  $("thr").addEventListener("input", (e) => {
+    state.threshold = Number(e.target.value);
+    $("thr-v").textContent = state.threshold;
+    renderDeals();
+  });
+  $("pricer-form").addEventListener("submit", (e) => { e.preventDefault(); runPricer(); });
+  $("p-fetch").addEventListener("click", fetchUnderlying);
+}
+
+/** L'onglet Réglages n'est pas dans la barre : on l'affiche à la demande. */
+function setTabSetup() {
+  ["view-deals", "view-pricer", "view-soon"].forEach((v) => show($(v), false));
+  show($("view-setup"), true);
+  for (const t of TABS) {
+    const btn = $(`tab-${t.id}`);
+    if (btn) btn.setAttribute("aria-current", "false");
+  }
+}
+
+async function offerInstall(desktop) {
+  show($("gate"), true);
+  const install = $("gate-install"), open = $("gate-open"), note = $("gate-note");
+  const offer = async (st) => {
+    if (st === "opened" || st === "cancelled") return;
+    install.hidden = st !== "available";
+    open.hidden = !(st === "installed" && desktop?.install?.open);
+    if (st === "unavailable") {
+      note.textContent = "Depuis un navigateur, l'installation n'est pas proposée : " +
+        "ouvre cet artifact dans l'application Claude pour Windows ou Mac.";
+    } else if (st === "installed" && open.hidden) {
+      note.textContent = "L'application est déjà installée sur cet ordinateur : " +
+        "ouvre-la depuis ton menu Démarrer.";
+    }
+  };
+  install.addEventListener("click", () => desktop.install.request().then(offer, (e) => {
+    $("gate-note").textContent = e.message;
+  }));
+  open.addEventListener("click", () => desktop.install.open().then(offer, () => {}));
+  try { await offer(await desktop?.install?.state()); } catch { await offer("unavailable"); }
+}
+
+async function boot(desktop) {
+  show($("app"), true);
+  buildNav();
+  wire();
+
+  desktop.app.dock.setIcon(drawIcon()).catch(() => {});
+  desktop.window.setOptions({
+    titleBarStyle: "hiddenInset", dragHeight: 36, width: 1180, height: 820,
+    minWidth: 720, minHeight: 560, backgroundColor: "#F4F6F4",
+  }).catch(() => {});
+
+  // La permission ouvre une fenêtre de dialogue : on la demande avant tout appel qui en dépend.
+  const permissions = desktop.permissions;
+  let full = "unavailable";
+  try { full = await permissions.state("full-access"); } catch { /* état inconnu */ }
+  if (full === "prompt") {
+    setTabSetup();
+    logLine("quantlab a besoin d'exécuter Python sur cet ordinateur.");
+    const ask = el("button", "btn", "Autoriser quantlab à exécuter Python");
+    ask.addEventListener("click", async () => {
+      ask.disabled = true;
+      try {
+        const states = await permissions.request(["full-access", "notifications"]);
+        if (states["full-access"] === "granted") { ask.remove(); await start(); }
+        else logLine("Permission refusée : sans elle, l'application ne peut rien calculer.");
+      } catch (error) { logLine(error.message); }
+      ask.disabled = false;
+    });
+    $("setup-log").before(ask);
+    return;
+  }
+  if (full === "denied") {
+    setTabSetup();
+    logLine("L'accès complet a été refusé. Ouvre les permissions pour le rétablir.");
+    const manage = el("button", "btn", "Ouvrir les permissions");
+    manage.addEventListener("click", () => permissions.manage().catch((e) => logLine(e.message)));
+    $("setup-log").before(manage);
+    return;
+  }
+  await start();
+}
+
+async function start() {
+  try {
+    await state.bridge.detect(logLine);
+  } catch (error) {
+    setTabSetup();
+    logLine(error.message);
+    $("tb-python").textContent = "Python introuvable";
+    $("tb-python").className = "chip bad";
+    return;
+  }
+  const data = await health().catch(() => null);
+  if (data && (!data.quantlab_version || data.missing.length)) {
+    setTabSetup();
+    return;
+  }
+  setTab("deals");
+}
+
+/* Point d'entrée : hors de sa fenêtre d'application, la page ne propose que l'installation. */
+const desktop = await claude.use("desktop");
+if (!desktop?.fs) {
+  await offerInstall(desktop);
+} else {
+  state.bridge = new Bridge(desktop);
+  await boot(desktop);
+}
+</script>
+</body>
+</html>

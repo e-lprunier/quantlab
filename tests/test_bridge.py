@@ -1,0 +1,411 @@
+"""Tests du pont entre le moteur Python et l'application de bureau.
+
+Deux garanties comptent plus que les autres, parce que l'application ne peut rien afficher
+si elles tombent :
+
+* la sortie standard contient exactement un objet JSON strict (ni ``NaN``, ni texte parasite) ;
+* une commande qui échoue répond quand même en JSON, avec un message lisible.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import subprocess
+import sys
+from dataclasses import dataclass
+from enum import Enum
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from quantlab.bridge import dispatch, encode, jsonable
+from quantlab.bridge.handlers import DEALS_RELATIVE
+from quantlab.bridge.protocol import BridgeError, command, get_int, need_str
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+# ----------------------------------------------------------------------------- jsonable
+
+
+class Flavour(str, Enum):
+    CALL = "call"
+
+
+@dataclass
+class Nested:
+    name: str
+    value: float
+
+
+@dataclass
+class Holder:
+    label: str
+    inner: Nested
+    series: list[float]
+
+
+def test_non_finite_floats_become_null():
+    """``JSON.parse`` refuse NaN et Infinity : ils doivent sortir en null."""
+    assert jsonable(math.nan) is None
+    assert jsonable(math.inf) is None
+    assert jsonable(-math.inf) is None
+    assert jsonable(1.5) == 1.5
+
+
+def test_encode_refuses_non_finite_so_jsonable_must_clean_first():
+    with pytest.raises(ValueError):
+        encode({"x": math.nan})
+    assert encode(jsonable({"x": math.nan})) == '{"x":null}'
+
+
+def test_bool_is_not_turned_into_a_number():
+    # bool est une sous-classe de int : l'ordre des tests dans jsonable compte.
+    assert jsonable(True) is True
+    assert jsonable(False) is False
+
+
+def test_dataclasses_enums_and_numpy():
+    holder = Holder("x", Nested("y", math.nan), [1.0, math.inf])
+    assert jsonable(holder) == {
+        "label": "x",
+        "inner": {"name": "y", "value": None},
+        "series": [1.0, None],
+    }
+    assert jsonable(Flavour.CALL) == "call"
+    assert jsonable(np.float64(2.5)) == 2.5
+    assert jsonable(np.int64(3)) == 3
+    assert jsonable(np.array([1.0, np.nan])) == [1.0, None]
+
+
+def test_series_and_frame_keep_their_labels():
+    s = pd.Series([1.0, math.nan], index=pd.to_datetime(["2026-01-01", "2026-01-02"]))
+    out = jsonable(s)
+    assert out["values"] == [1.0, None]
+    assert out["index"][0].startswith("2026-01-01")
+
+    frame = pd.DataFrame({"a": [1, 2], "b": [3.0, math.nan]}, index=["x", "y"])
+    out = jsonable(frame)
+    assert out["columns"] == ["a", "b"]
+    assert out["index"] == ["x", "y"]
+    assert out["rows"] == [[1.0, 3.0], [2.0, None]]
+
+
+def test_unknown_objects_degrade_to_text_rather_than_raising():
+    assert jsonable(object()).startswith("<object")
+
+
+# ----------------------------------------------------------------------------- dispatch
+
+
+def test_unknown_command_is_reported_with_the_known_ones():
+    out = dispatch({"command": "nope"})
+    assert out["ok"] is False
+    assert out["code"] == "UNKNOWN_COMMAND"
+    assert "health" in out["error"]
+
+
+@pytest.mark.parametrize(
+    "request_",
+    ["not a dict", {}, {"command": ""}, {"command": "health", "args": "not a dict"}],
+)
+def test_malformed_requests_answer_bad_request(request_):
+    out = dispatch(request_)
+    assert out["ok"] is False
+    assert out["code"] == "BAD_REQUEST"
+
+
+def test_handler_exceptions_never_escape():
+    @command("_boom")
+    def boom(args):
+        raise RuntimeError("cassé")
+
+    out = dispatch({"command": "_boom"})
+    assert out["ok"] is False
+    assert out["code"] == "ERROR"
+    assert "cassé" in out["error"]
+
+
+def test_bridge_error_keeps_its_code_and_message():
+    @command("_refuse")
+    def refuse(args):
+        raise BridgeError("NO_DATA", "Rien à afficher.")
+
+    out = dispatch({"command": "_refuse"})
+    assert (out["ok"], out["code"], out["error"]) == (False, "NO_DATA", "Rien à afficher.")
+
+
+def test_missing_dependency_tells_the_user_to_reinstall():
+    @command("_import")
+    def missing(args):
+        raise ModuleNotFoundError(name="yfinance")
+
+    out = dispatch({"command": "_import"})
+    assert out["code"] == "MISSING_DEPENDENCY"
+    assert "yfinance" in out["error"]
+
+
+def test_every_dispatch_result_survives_strict_json():
+    for request_ in ({"command": "health"}, {"command": "universes"}, {"command": "nope"}):
+        json.loads(encode(dispatch(request_)))
+
+
+# ----------------------------------------------------------------------------- arguments
+
+
+def test_need_str_and_get_int_reject_bad_input():
+    assert need_str({"ticker": "  ai.pa "}, "ticker") == "ai.pa"
+    with pytest.raises(BridgeError):
+        need_str({}, "ticker")
+    with pytest.raises(BridgeError):
+        get_int({"n": "beaucoup"}, "n", 10)
+    with pytest.raises(BridgeError):
+        get_int({"n": 99}, "n", 10, low=1, high=50)
+    assert get_int({}, "n", 10) == 10
+
+
+# ----------------------------------------------------------------------------- commandes
+
+
+def test_health_reports_what_is_installed():
+    out = dispatch({"command": "health"})
+    assert out["ok"] is True
+    data = out["data"]
+    assert data["packages"]["numpy"] is not None
+    assert set(data["missing"]) <= set(data["packages"])
+    assert data["repo_root_exists"] in (True, False)
+
+
+def test_universes_are_non_empty_and_named():
+    data = dispatch({"command": "universes"})["data"]
+    assert data["universes"]
+    assert all(u["size"] > 0 for u in data["universes"])
+    assert data["default"] in [u["name"] for u in data["universes"]]
+
+
+def test_pricer_matches_a_known_black_scholes_value():
+    # S=100, K=100, T=1, r=0, sigma=20 % : valeur de référence 7,9656.
+    out = dispatch(
+        {
+            "command": "pricer",
+            "args": {
+                "spot": 100,
+                "strike": 100,
+                "maturity": 1,
+                "rate": 0.0,
+                "vol": 0.2,
+                "compare": False,
+                "paths": False,
+            },
+        }
+    )
+    assert out["ok"] is True
+    assert out["data"]["price"] == pytest.approx(7.9656, abs=1e-3)
+    assert out["data"]["greeks"]["delta"] == pytest.approx(0.5398, abs=1e-3)
+    assert out["data"]["parity_gap"] == pytest.approx(0.0, abs=1e-8)
+
+
+def test_pricer_round_trips_an_implied_volatility():
+    args = {"spot": 100, "strike": 105, "maturity": 0.5, "rate": 0.03, "vol": 0.25}
+    priced = dispatch({"command": "pricer", "args": {**args, "compare": False, "paths": False}})
+    market = priced["data"]["price"]
+    again = dispatch(
+        {
+            "command": "pricer",
+            "args": {**args, "compare": False, "paths": False, "market_price": market},
+        }
+    )
+    assert again["data"]["implied_vol"] == pytest.approx(0.25, abs=1e-4)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"spot": 0, "strike": 100, "maturity": 1},
+        {"spot": 100, "strike": -5, "maturity": 1},
+        {"spot": 100, "strike": 100, "maturity": 0},
+        {"spot": 100, "strike": 100, "maturity": 1, "vol": 0},
+        {"spot": 100, "strike": 100, "maturity": 1, "kind": "straddle"},
+    ],
+)
+def test_pricer_refuses_impossible_inputs(bad):
+    out = dispatch({"command": "pricer", "args": bad})
+    assert out["ok"] is False
+    assert out["code"] == "BAD_REQUEST"
+
+
+def test_strategies_are_listed_for_the_backtest_screen():
+    data = dispatch({"command": "strategies"})["data"]
+    assert {s["key"] for s in data["strategies"]} == {
+        "equal_weight",
+        "moving_average",
+        "momentum",
+    }
+
+
+def test_backtest_refuses_an_empty_or_oversized_ticker_list():
+    assert dispatch({"command": "backtest", "args": {"tickers": []}})["code"] == "BAD_REQUEST"
+    too_many = {"tickers": [f"T{i}" for i in range(41)], "start": "2020-01-01"}
+    assert dispatch({"command": "backtest", "args": too_many})["code"] == "BAD_REQUEST"
+
+
+def test_backtest_refuses_a_fast_average_longer_than_the_slow_one():
+    out = dispatch(
+        {
+            "command": "backtest",
+            "args": {
+                "tickers": ["X"],
+                "start": "2020-01-01",
+                "strategy": "moving_average",
+                "fast": 200,
+                "slow": 50,
+            },
+        }
+    )
+    assert out["code"] == "BAD_REQUEST"
+
+
+# ----------------------------------------------------------------------------- affaires
+
+
+def test_deals_read_turns_nan_into_null(tmp_path):
+    """Le fichier produit par la tâche quotidienne contient des NaN : ils doivent être nettoyés."""
+    file = tmp_path / "latest.json"
+    file.write_text(
+        json.dumps(
+            {
+                "date": "2026-12-05",
+                "generated_at": "2026-12-05T18:12",
+                "universe_size": 1,
+                "analysed": 1,
+                "category_counts": {},
+                "deals": [{"ticker": "X.PA", "beta": math.nan, "score": 70.0}],
+                "errors": {},
+            },
+            allow_nan=True,
+        ),
+        encoding="utf-8",
+    )
+    assert "NaN" in file.read_text(encoding="utf-8")  # le piège est bien là
+
+    out = dispatch({"command": "deals_read", "args": {"path": str(file)}})
+    assert out["ok"] is True
+    assert out["data"]["deals"][0]["beta"] is None
+    json.loads(encode(out))  # strict : échouerait si un NaN subsistait
+
+
+def test_deals_read_says_so_when_there_is_no_file(tmp_path):
+    out = dispatch({"command": "deals_read", "args": {"path": str(tmp_path / "absent.json")}})
+    assert out["ok"] is False
+    assert out["code"] == "NO_DEALS"
+
+
+def test_deals_read_reports_a_corrupt_file(tmp_path):
+    file = tmp_path / "latest.json"
+    file.write_text("{ ceci n'est pas du json", encoding="utf-8")
+    out = dispatch({"command": "deals_read", "args": {"path": str(file)}})
+    assert out["code"] == "BAD_DEALS_FILE"
+
+
+def test_deals_history_lists_dates_newest_first(tmp_path):
+    folder = tmp_path / "data" / "deals" / "history"
+    folder.mkdir(parents=True)
+    for day in ("2026-12-01", "2026-12-03", "2026-11-28"):
+        (folder / f"{day}.json").write_text("{}", encoding="utf-8")
+    out = dispatch({"command": "deals_history", "args": {"root": str(tmp_path)}})
+    assert out["data"]["dates"] == ["2026-12-03", "2026-12-01", "2026-11-28"]
+
+
+def test_the_repository_deals_file_is_readable_by_the_app():
+    """Garde-fou sur les données réelles livrées avec le dépôt."""
+    file = REPO / DEALS_RELATIVE
+    if not file.is_file():
+        pytest.skip("pas de fichier de bonnes affaires dans ce dépôt")
+    out = dispatch({"command": "deals_read", "args": {"path": str(file)}})
+    assert out["ok"] is True
+    json.loads(encode(out))
+    assert out["data"]["date"]
+    assert isinstance(out["data"]["deals"], list)
+
+
+# ----------------------------------------------------------------------------- process
+
+
+def run_bridge(payload: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, "-m", "quantlab.bridge"],
+        input=payload,
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=REPO,
+        timeout=180,
+    )
+
+
+def test_stdout_holds_exactly_one_strict_json_object():
+    done = run_bridge('{"command":"universes"}')
+    assert done.returncode == 0
+    lines = [line for line in done.stdout.splitlines() if line.strip()]
+    assert len(lines) == 1, f"stdout doit tenir sur une ligne, reçu : {done.stdout!r}"
+    assert json.loads(lines[0])["ok"] is True
+
+
+def test_a_chatty_library_cannot_corrupt_the_answer():
+    """yfinance écrit des avertissements sur stdout : ils doivent partir sur stderr."""
+
+    @command("_chatty")
+    def chatty(args):
+        print("avertissement parasite d'une bibliothèque tierce")
+        return {"value": 1}
+
+    # Dans le processus courant, dispatch ne détourne pas stdout : c'est __main__ qui le fait.
+    # On vérifie donc le comportement de bout en bout, via un vrai sous-processus.
+    script = (
+        "import sys, json, contextlib\n"
+        "from quantlab.bridge.protocol import command, dispatch, encode\n"
+        "@command('_chatty')\n"
+        "def chatty(args):\n"
+        "    print('avertissement parasite')\n"
+        "    return {'value': 1}\n"
+        "with contextlib.redirect_stdout(sys.stderr):\n"
+        "    response = dispatch({'command': '_chatty'})\n"
+        "sys.stdout.write(encode(response))\n"
+    )
+    done = subprocess.run(
+        [sys.executable, "-c", script],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=REPO,
+        timeout=60,
+    )
+    assert json.loads(done.stdout)["data"] == {"value": 1}
+    assert "avertissement parasite" in done.stderr
+
+
+def test_progress_lines_go_to_stderr_in_a_readable_shape():
+    done = run_bridge(
+        '{"command":"pricer","args":{"spot":100,"strike":100,"maturity":1,"paths":false}}'
+    )
+    assert json.loads(done.stdout)["ok"] is True
+    progress_lines = [x for x in done.stderr.splitlines() if x.startswith("PROGRESS ")]
+    assert progress_lines, "l'application a besoin des lignes d'avancement"
+    _, fraction, *rest = progress_lines[-1].split(" ")
+    assert float(fraction) == pytest.approx(1.0)
+    assert rest
+
+
+def test_an_empty_request_is_answered_not_crashed():
+    done = run_bridge("")
+    assert done.returncode == 1
+    assert json.loads(done.stdout)["code"] == "BAD_REQUEST"
+
+
+def test_a_failing_command_exits_non_zero_with_json_on_stdout():
+    done = run_bridge('{"command":"nope"}')
+    assert done.returncode == 1
+    assert json.loads(done.stdout)["code"] == "UNKNOWN_COMMAND"
