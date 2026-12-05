@@ -550,33 +550,197 @@ def backtest(args: dict) -> dict:
 
 # ----------------------------------------------------------------------------- M&A
 
+MA_SOURCES = [
+    {"key": "listed", "label": "Société cotée (Yahoo Finance)"},
+    {"key": "table", "label": "Saisie ou import Excel"},
+    {"key": "unlisted", "label": "Société non cotée (INPI + BODACC)"},
+]
+
+
+@command("ma_sources")
+def ma_sources(args: dict) -> dict:
+    """Les trois origines possibles des comptes, et ce qui est configuré pour chacune."""
+    return {"sources": MA_SOURCES, "inpi_configured": _inpi_credentials(args) is not None}
+
+
+def _inpi_credentials(args: dict | None = None) -> tuple[str, str] | None:
+    """Identifiants INPI, lus hors du code : jamais commités, jamais dans l'application.
+
+    Deux origines, dans l'ordre : le fichier de secrets que Streamlit utilise déjà en local
+    (``.streamlit/secrets.toml``, ignoré par git), puis les variables d'environnement.
+    """
+    import contextlib
+    import os
+
+    path = repo_root(args) / ".streamlit" / "secrets.toml"
+    if path.is_file():
+        # Fichier absent, illisible ou mal formé : on passe aux variables d'environnement.
+        with contextlib.suppress(Exception):
+            import tomllib
+
+            section = tomllib.loads(path.read_text(encoding="utf-8")).get("inpi", {})
+            user, pwd = section.get("username", ""), section.get("password", "")
+            if user and pwd:
+                return user, pwd
+    user, pwd = os.environ.get("INPI_USERNAME", ""), os.environ.get("INPI_PASSWORD", "")
+    return (user, pwd) if user and pwd else None
+
+
+# ----------------------------------------------------------------------------- recherches
+
+
+@command("search_listed")
+def search_listed(args: dict) -> dict:
+    """Cherche une société cotée par son nom ou son code, petites valeurs comprises."""
+    from quantlab.buffett.provider import DataUnavailable, search_companies
+
+    query = need_str(args, "query")
+    try:
+        found = search_companies(query)
+    except DataUnavailable as exc:
+        raise BridgeError("NO_DATA", str(exc)) from exc
+    if not found:
+        # Un code saisi directement reste utilisable même si la recherche ne renvoie rien.
+        found = [{"symbol": query.upper(), "name": f"Code saisi : {query.upper()}", "exchange": ""}]
+    return {"query": query, "results": found}
+
+
+@command("search_fr")
+def search_fr(args: dict) -> dict:
+    """Cherche une société française par son nom ou son SIREN (base Recherche d'entreprises)."""
+    from quantlab.valuation.inpi import INPIError, search_companies_fr
+
+    query = need_str(args, "query")
+    try:
+        hits = search_companies_fr(query)
+    except INPIError as exc:
+        raise BridgeError("NO_DATA", str(exc)) from exc
+    return {
+        "query": query,
+        "results": hits,
+        "inpi_configured": _inpi_credentials(args) is not None,
+    }
+
+
+@command("bodacc")
+def bodacc(args: dict) -> dict:
+    """Annonces légales d'une société : procédures collectives et dépôts de comptes."""
+    from quantlab.valuation.bodacc import BodaccError, company_notices
+
+    siren = need_str(args, "siren")
+    try:
+        notices = company_notices(siren)
+    except BodaccError as exc:
+        raise BridgeError("BODACC", str(exc)) from exc
+    return {
+        "siren": notices.siren,
+        "count": notices.count,
+        "collective": notices.collective,
+        "filings": notices.filings,
+        "filings_sentence": notices.filings_sentence,
+    }
+
+
+@command("bodacc_sales")
+def bodacc_sales(args: dict) -> dict:
+    """Cessions de fonds de commerce publiées au BODACC, pour situer un prix de marché."""
+    from quantlab.valuation.bodacc import BodaccError, default_since, price_summary, search_sales
+
+    keywords = need_str(args, "keywords")
+    department = str(args.get("department") or "").strip()
+    since = str(args.get("since") or "").strip() or default_since()
+    try:
+        sales = search_sales(keywords, department, since)
+    except BodaccError as exc:
+        raise BridgeError("BODACC", str(exc)) from exc
+    return {
+        "keywords": keywords,
+        "department": department,
+        "since": since,
+        "sales": sales,
+        "summary": price_summary(sales),
+    }
+
+
+# ----------------------------------------------------------------------------- tableau
+
+
+@command("ma_template")
+def ma_template(args: dict) -> dict:
+    """Modèle de saisie : les lignes attendues et un exemple chiffré de PME."""
+    from quantlab.valuation import TEMPLATE_HELP, TEMPLATE_ROWS, template_frame
+
+    return {"table": template_frame(), "rows": list(TEMPLATE_ROWS), "help": TEMPLATE_HELP}
+
+
+@command("ma_read_file")
+def ma_read_file(args: dict) -> dict:
+    """Lit un modèle rempli (.xlsx ou .csv) envoyé par l'application, encodé en base64."""
+    import base64
+    import binascii
+
+    from quantlab.valuation import read_table_file
+
+    filename = need_str(args, "filename")
+    raw = args.get("content_base64")
+    if not isinstance(raw, str) or not raw:
+        raise BridgeError("BAD_REQUEST", "Aucun contenu de fichier reçu.")
+    try:
+        content = base64.b64decode(raw, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise BridgeError("BAD_REQUEST", f"Fichier illisible : {exc}") from exc
+    try:
+        return {"filename": filename, "table": read_table_file(content, filename)}
+    except ValueError as exc:
+        raise BridgeError("BAD_FILE", str(exc)) from exc
+
+
+def _table_from_payload(args: dict):
+    """Reconstruit le tableau de saisie envoyé par l'application."""
+    import pandas as pd
+
+    table = args.get("table")
+    if not isinstance(table, dict):
+        raise BridgeError("BAD_REQUEST", "Le tableau des comptes est manquant.")
+    index, columns, rows = table.get("index"), table.get("columns"), table.get("rows")
+    if not (isinstance(index, list) and isinstance(columns, list) and isinstance(rows, list)):
+        raise BridgeError("BAD_REQUEST", "Le tableau doit porter index, columns et rows.")
+    if len(rows) != len(index) or any(len(r) != len(columns) for r in rows):
+        raise BridgeError("BAD_REQUEST", "Le tableau est incohérent : lignes et colonnes.")
+    frame = pd.DataFrame(rows, index=[str(i) for i in index], columns=[str(c) for c in columns])
+    return frame.apply(pd.to_numeric, errors="coerce")
+
+
+def _company_from_table(args: dict, name: str, industry: str = ""):
+    from quantlab.valuation import from_table
+
+    try:
+        fin = from_table(
+            _table_from_payload(args),
+            name,
+            get_float(args, "debt", 0.0),
+            get_float(args, "cash", 0.0),
+            get_float(args, "minorities", 0.0),
+            # Le nombre d'actions est facultatif : absent ou nul, il reste inconnu (NaN),
+            # ce qui laisse la valorisation s'exprimer en total plutôt que par action.
+            get_float(args, "shares", 0.0) or math.nan,
+            get_float(args, "tax_rate", 0.25),
+            (str(args.get("currency") or "EUR").upper()[:3]) or "EUR",
+        )
+    except (ValueError, KeyError) as exc:
+        raise BridgeError("INCOMPLETE_TABLE", f"Comptes incomplets : {exc}") from exc
+    if industry:
+        fin.industry = industry
+    return fin
+
+
+# ----------------------------------------------------------------------------- valorisation
+
 
 @command("ma_listed")
 def ma_listed(args: dict) -> dict:
-    """Valorise une société cotée : DCF, comparables, LBO et football field.
-
-    Les hypothèses par défaut sont déduites des comptes ; l'application peut en remplacer
-    n'importe laquelle, ce qui permet de refaire tourner la valorisation sans re-télécharger.
-    """
-    from quantlab.valuation import (
-        DCFAssumptions,
-        LBOAssumptions,
-        WACCInputs,
-        central_value,
-        default_assumptions,
-        default_wacc,
-        equity_bridge,
-        fetch_peers,
-        football_field,
-        from_yahoo,
-        implied_ranges,
-        median_beta,
-        peer_multiples,
-        run_dcf,
-        run_lbo,
-        sensitivity,
-        suggest_peers,
-    )
+    """Valorise une société cotée à partir des comptes publiés sur Yahoo Finance."""
+    from quantlab.valuation import from_yahoo
 
     ticker = need_str(args, "ticker").upper()
     progress(0.1, f"Comptes de {ticker}…")
@@ -590,12 +754,101 @@ def ma_listed(args: dict) -> dict:
             f"Yahoo Finance ne publie pas de compte de résultat pour {ticker} : "
             "la valorisation ne peut pas démarrer.",
         )
+    return _value_company(fin, args)
+
+
+@command("ma_from_table")
+def ma_from_table(args: dict) -> dict:
+    """Valorise une société à partir d'un tableau saisi ou importé (montants en millions)."""
+    name = str(args.get("name") or "").strip() or "Société non cotée"
+    progress(0.2, "Lecture du tableau…")
+    fin = _company_from_table(args, name)
+    # Sans cours de Bourse ni secteur Yahoo, les comparables n'ont pas de point de départ.
+    args = {**args, "with_peers": args.get("with_peers", False)}
+    return _value_company(fin, args)
+
+
+@command("ma_unlisted")
+def ma_unlisted(args: dict) -> dict:
+    """Comptes annuels d'une société française, récupérés à l'INPI.
+
+    Ne valorise pas : renvoie le tableau et les postes de bilan, que l'application affiche
+    et laisse corriger avant d'appeler ``ma_from_table``.
+    """
+    from quantlab.valuation.bodacc import BodaccError, company_notices
+    from quantlab.valuation.inpi import INPIClient, INPIError
+
+    siren = need_str(args, "siren")
+    name = str(args.get("name") or "").strip()
+
+    progress(0.2, "Annonces légales…")
+    notices, bodacc_error = None, ""
+    try:
+        notices = company_notices(siren)
+    except BodaccError as exc:
+        bodacc_error = str(exc)
+
+    credentials = _inpi_credentials(args)
+    if credentials is None:
+        raise BridgeError(
+            "NO_INPI_CREDENTIALS",
+            "Identifiants INPI absents. Ajoute-les dans "
+            f"{repo_root(args) / '.streamlit' / 'secrets.toml'}, section [inpi], avec username "
+            "et password — ce fichier est ignoré par git, rien ne part sur GitHub.",
+        )
+
+    progress(0.5, "Comptes annuels à l'INPI…")
+    try:
+        table, balance, notes = INPIClient(*credentials).accounts(siren)
+    except INPIError as exc:
+        extra = f" {notices.filings_sentence}" if notices is not None else ""
+        raise BridgeError("NO_ACCOUNTS", f"{exc}{extra}") from exc
+
+    progress(1.0, "Terminé")
+    return {
+        "siren": siren,
+        "name": name,
+        "table": table,
+        "balance": balance,
+        "notes": notes,
+        "bodacc": None
+        if notices is None
+        else {
+            "collective": notices.collective,
+            "filings": notices.filings,
+            "count": notices.count,
+            "filings_sentence": notices.filings_sentence,
+        },
+        "bodacc_error": bodacc_error,
+    }
+
+
+def _value_company(fin, args: dict) -> dict:
+    """Le cœur commun aux trois sources : WACC, DCF, comparables, LBO et football field."""
+    from quantlab.valuation import (
+        DCFAssumptions,
+        LBOAssumptions,
+        WACCInputs,
+        central_value,
+        default_assumptions,
+        default_wacc,
+        equity_bridge,
+        fetch_peers,
+        football_field,
+        implied_ranges,
+        median_beta,
+        peer_multiples,
+        run_dcf,
+        run_lbo,
+        sensitivity,
+        suggest_peers,
+    )
 
     peers_wanted = args.get("peers")
-    if peers_wanted is None:
+    if peers_wanted is None and get_bool(args, "with_peers", True):
         progress(0.3, "Sociétés comparables…")
-        peers_wanted = suggest_peers(fin.industry_key, exclude=ticker)
-    peers, peer_errors = ([], {})
+        peers_wanted = suggest_peers(fin.industry_key, exclude=fin.ticker)
+    peers, peer_errors = [], {}
     if peers_wanted and get_bool(args, "with_peers", True):
         progress(0.45, f"{len(peers_wanted)} comparables…")
         peers, peer_errors = fetch_peers([str(t).upper() for t in peers_wanted][:12])
@@ -610,7 +863,7 @@ def ma_listed(args: dict) -> dict:
         da_pct=get_float(args, "da_pct", d.da_pct),
         capex_pct=get_float(args, "capex_pct", d.capex_pct),
         nwc_pct_of_growth=get_float(args, "nwc_pct_of_growth", d.nwc_pct_of_growth),
-        tax_rate=get_float(args, "tax_rate", d.tax_rate),
+        tax_rate=get_float(args, "dcf_tax_rate", d.tax_rate),
         terminal_method=get_choice(
             args, "terminal_method", ["gordon", "exit_multiple"], d.terminal_method
         ),
@@ -635,13 +888,13 @@ def ma_listed(args: dict) -> dict:
         )
     dcf = run_dcf(fin, a, w.wacc)
     sens = sensitivity(fin, a, w.wacc)
-    illiquidity = get_float(args, "illiquidity", 0.0)
+    illiquidity = get_float(args, "illiquidity", 0.0 if fin.listed else 0.20)
     bridge_ = equity_bridge(dcf.enterprise_value, fin, illiquidity)
 
     comps = implied_ranges(fin, peer_multiples(peers)) if peers else []
 
     progress(0.9, "LBO et synthèse…")
-    lbo, lbo_range = None, None
+    lbo = None
     ebitda0 = fin.ebitda[-1] if fin.ebitda else math.nan
     if get_bool(args, "with_lbo", True) and math.isfinite(ebitda0) and ebitda0 > 0:
         la = LBOAssumptions(
@@ -651,21 +904,22 @@ def ma_listed(args: dict) -> dict:
             exit_multiple=get_float(args, "lbo_exit_multiple", 8.0),
         )
         try:
-            lbo = run_lbo(dcf.enterprise_value, dcf, ebitda0, la)
-            lbo = {"assumptions": la, "result": lbo}
+            lbo = {"assumptions": la, "result": run_lbo(dcf.enterprise_value, dcf, ebitda0, la)}
         except Exception as exc:  # noqa: BLE001 - un LBO infaisable n'invalide pas le DCF
             lbo = {"assumptions": la, "error": str(exc)}
 
-    ranges = football_field(fin, dcf.enterprise_value, sens, comps, [], lbo_range, illiquidity)
+    ranges = football_field(fin, dcf.enterprise_value, sens, comps, [], None, illiquidity)
     low, high = central_value(ranges)
     progress(1.0, "Terminé")
     return {
-        "ticker": ticker,
+        "ticker": fin.ticker,
+        "listed": fin.listed,
         "financials": fin,
         "assumptions": a,
         "wacc_inputs": w,
         "wacc": w.wacc,
         "cost_of_equity": w.cost_of_equity,
+        "illiquidity": illiquidity,
         "dcf": dcf,
         "terminal_share": dcf.terminal_share,
         "sensitivity": sens,
