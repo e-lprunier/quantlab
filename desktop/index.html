@@ -1127,11 +1127,12 @@ function logLine(line) {
   box.scrollTop = box.scrollHeight;
 }
 
-function renderHealth(data) {
+function renderHealth(data, branch) {
   const kv = $("setup-kv");
   kv.textContent = "";
   const rows = [
     ["Dépôt", data.repo_root],
+    ["Branche", branch ? (branch === "main" ? branch : `${branch} — devrait être main`) : "inconnue"],
     ["Python", `${data.python} — ${data.executable}`],
     ["quantlab", data.quantlab_version || "non installé"],
     ["Bibliothèques manquantes", data.missing.length ? data.missing.join(", ") : "aucune"],
@@ -1150,9 +1151,10 @@ function renderHealth(data) {
 
 async function health() {
   $("setup-err").textContent = "";
+  const branch = await gitBranch();
   try {
     const data = await state.bridge.call("health");
-    renderHealth(data);
+    renderHealth(data, branch);
     if (data.missing.length) {
       logLine(`Bibliothèques manquantes : ${data.missing.join(", ")}. Clique « Réinstaller les dépendances ».`);
     }
@@ -1161,22 +1163,57 @@ async function health() {
     // Le diagnostic est justement ce qui doit survivre à une installation incomplète.
     const kv = $("setup-kv");
     kv.textContent = "";
-    kv.appendChild(el("dt", null, "Dépôt"));
-    kv.appendChild(el("dd", null, state.bridge.root || "introuvable"));
-    kv.appendChild(el("dt", null, "Python"));
-    kv.appendChild(el("dd", null, state.bridge.python || "introuvable"));
-    $("setup-err").textContent = error.message;
+    for (const [k, v] of [
+      ["Dépôt", state.bridge.root || "introuvable"],
+      ["Branche", branch ? (branch === "main" ? branch : `${branch} — devrait être main`) : "inconnue"],
+      ["Python", state.bridge.python || "introuvable"],
+    ]) {
+      kv.appendChild(el("dt", null, k));
+      kv.appendChild(el("dd", null, v));
+    }
+    $("setup-err").textContent = branch && branch !== "main"
+      ? `${error.message}\n\nLe dépôt local est sur la branche « ${branch} » : ` +
+        "« Mettre à jour depuis GitHub » la quittera pour main avant de tirer."
+      : error.message;
     $("tb-python").textContent = "à configurer";
     $("tb-python").className = "chip bad";
     return null;
   }
 }
 
+/** Branche sur laquelle se trouve le clone local, ou "" si git ne répond pas. */
+async function gitBranch() {
+  try {
+    const {code, out} = await state.bridge.run("git", ["rev-parse", "--abbrev-ref", "HEAD"],
+      {cwd: state.bridge.root});
+    return code === 0 ? out.trim() : "";
+  } catch {
+    return "";
+  }
+}
+
 async function gitPull() {
   if (!state.bridge.root) { logLine("Dépôt introuvable : rien à mettre à jour."); return false; }
+
+  // Un clone resté sur une vieille branche se met à jour sans rien ramener de neuf :
+  // on le ramène sur main avant de tirer, sinon la mise à jour est silencieusement inutile.
+  const branch = await gitBranch();
+  if (branch && branch !== "main") {
+    logLine(`Le dépôt local est sur la branche « ${branch} », pas sur main.`);
+    logLine("— git checkout main —");
+    const {code} = await state.bridge.run("git", ["checkout", "main"],
+      {cwd: state.bridge.root, onLine: (l) => logLine(l)});
+    if (code !== 0) {
+      logLine("Bascule impossible : tu as sans doute des fichiers modifiés en local. " +
+              "Lance « git stash » puis « git checkout main » dans un terminal, et reviens ici.");
+      return false;
+    }
+  }
+
   logLine("— git pull —");
   let ran = false;
-  const {code} = await state.bridge.run("git", ["pull", "--ff-only"], {
+  // On nomme la branche explicitement : un clone sans branche de suivi échouerait sinon.
+  const {code} = await state.bridge.run("git", ["pull", "--ff-only", "origin", "main"], {
     cwd: state.bridge.root,
     onLine: (l) => { ran = true; logLine(l); },
   }).catch((e) => { logLine(`git est introuvable sur ce PC : ${e.message}`); return {code: 1}; });
