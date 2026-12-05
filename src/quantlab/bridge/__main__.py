@@ -35,7 +35,23 @@ def read_request(argv: argparse.Namespace) -> object:
         return {"__parse_error__": f"Requête JSON invalide : {exc}"}
 
 
+def use_utf8() -> None:
+    """Force l'UTF-8 sur les deux sorties.
+
+    Sous Windows, Python écrit dans l'encodage régional (cp1252 en France), qui ne connaît
+    ni « → » ni « ≥ » — or les détails de Piotroski et des tests Buffett en contiennent.
+    Sans ce réglage, la commande meurt sur un UnicodeEncodeError au moment d'écrire sa
+    réponse, et l'application ne reçoit rien.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            # errors="replace" : un caractère exotique ne doit jamais faire perdre la réponse.
+            reconfigure(encoding="utf-8", errors="replace")
+
+
 def main() -> int:
+    use_utf8()
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--command", default="", help="Nom de la commande (sinon : entrée standard)")
     p.add_argument("--args", default="", help="Arguments JSON de la commande")

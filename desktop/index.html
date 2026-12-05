@@ -181,6 +181,29 @@
       details.more{margin:4px 0 12px}
       details.more summary{color:var(--prussian);cursor:pointer;font-size:.86rem;margin-bottom:8px}
       form .btn{width:100%}
+      /* Blocs du formulaire propres à une source : montrés un seul à la fois. */
+      [data-source]{display:none}
+      [data-source].on{display:block}
+      /* Tableau de comptes modifiable avant valorisation. */
+      .sheet{border:1px solid var(--rule);border-radius:6px;background:#fff;padding:16px 18px;
+        margin-bottom:18px}
+      .sheet table{margin-top:8px}
+      .sheet th,.sheet td{padding:4px 6px}
+      .sheet input{font:inherit;font-variant-numeric:tabular-nums;text-align:right;width:100%;
+        min-width:76px;padding:4px 7px;border:1px solid var(--rule);border-radius:4px;background:#fff;
+        color:var(--ink)}
+      .sheet td:first-child{white-space:nowrap;color:var(--ink)}
+      .sheet .year{display:flex;gap:4px;align-items:center;justify-content:flex-end}
+      .sheet .year input{min-width:62px;text-align:center}
+      .drop{border:0;background:transparent;color:var(--ink-pale);cursor:pointer;padding:0 2px;
+        font-size:1rem;line-height:1}
+      .drop:hover{color:var(--red)}
+      /* Alerte issue d'une source extérieure (procédure collective au BODACC). */
+      .alert{border:1px solid;border-left-width:4px;border-radius:6px;padding:12px 16px;
+        margin-bottom:14px;font-size:.92rem}
+      .alert.severe{border-color:#B3261E55;border-left-color:var(--red);background:#B3261E0D}
+      .alert.warn{border-color:#A86A1255;border-left-color:var(--brass);background:#A86A120D}
+      .alert strong{display:block;margin-bottom:3px}
     </style>
 
     <section class="view" id="view-setup">
@@ -514,22 +537,88 @@
       <div class="wrap">
         <div class="page-head">
           <h2>M&amp;A</h2>
-          <p>Valorise une société cotée comme le ferait une banque d&rsquo;affaires&nbsp;: flux de
+          <p>Valorise une entreprise comme le ferait une banque d&rsquo;affaires&nbsp;: flux de
             trésorerie actualisés, comparables boursiers, LBO, puis un football field qui met les
-            méthodes côte à côte.</p>
+            méthodes côte à côte. Cotée, saisie à la main, ou société française non cotée.</p>
         </div>
         <div class="split">
           <form id="ma-form" autocomplete="off">
             <div class="field">
-              <label for="ma-ticker">Société cotée</label>
-              <input id="ma-ticker" type="text" value="AI.PA" spellcheck="false" required>
-              <span class="u">code Yahoo Finance</span>
+              <label for="ma-source">Source des comptes</label>
+              <select id="ma-source">
+                <option value="listed" selected>Société cotée (Yahoo Finance)</option>
+                <option value="table">Saisie ou import Excel</option>
+                <option value="unlisted">Société non cotée (INPI + BODACC)</option>
+              </select>
             </div>
-            <div class="field">
-              <label for="ma-peers">Comparables</label>
-              <input id="ma-peers" type="text" placeholder="déduits du secteur" spellcheck="false">
-              <span class="u">codes séparés par des virgules, ou vide</span>
+
+            <div data-source="listed">
+              <div class="field">
+                <label for="ma-query">Entreprise (nom ou code)</label>
+                <input id="ma-query" type="text" value="Air Liquide" spellcheck="false">
+                <button class="btn ghost" type="button" id="ma-search" style="margin-top:6px">Rechercher</button>
+              </div>
+              <div class="field" id="ma-results-wrap" hidden>
+                <label for="ma-results">Résultats</label>
+                <select id="ma-results"></select>
+              </div>
+              <div class="field">
+                <label for="ma-peers">Comparables</label>
+                <input id="ma-peers" type="text" placeholder="déduits du secteur" spellcheck="false">
+                <span class="u">codes séparés par des virgules, ou vide</span>
+              </div>
             </div>
+
+            <div data-source="unlisted">
+              <div class="field">
+                <label for="ma-fr-query">Société française (nom ou SIREN)</label>
+                <input id="ma-fr-query" type="text" placeholder="ex. Bonne Maman, 552032534" spellcheck="false">
+                <button class="btn ghost" type="button" id="ma-fr-search" style="margin-top:6px">Rechercher</button>
+              </div>
+              <div class="field" id="ma-fr-results-wrap" hidden>
+                <label for="ma-fr-results">Résultats</label>
+                <select id="ma-fr-results"></select>
+                <button class="btn ghost" type="button" id="ma-fr-load" style="margin-top:6px">Récupérer les comptes</button>
+              </div>
+            </div>
+
+            <div data-source="table">
+              <div class="field">
+                <label for="ma-name">Nom de l&rsquo;entreprise</label>
+                <input id="ma-name" type="text" value="PME exemple">
+              </div>
+              <div class="two">
+                <div class="field"><label for="ma-currency">Devise</label>
+                  <input id="ma-currency" type="text" value="EUR" maxlength="3"></div>
+                <div class="field"><label for="ma-years-add">Années</label>
+                  <button class="btn ghost" type="button" id="ma-years-add">Ajouter une année</button></div>
+              </div>
+              <div class="field">
+                <label for="ma-file">Importer un fichier rempli</label>
+                <input id="ma-file" type="file" accept=".xlsx,.csv">
+                <span class="u">.xlsx ou .csv, libellés en première colonne</span>
+              </div>
+            </div>
+
+            <div data-source="table unlisted">
+              <div class="two">
+                <div class="field"><label for="ma-debt">Dette financière</label>
+                  <input id="ma-debt" type="number" step="any" value="12"><span class="u">millions</span></div>
+                <div class="field"><label for="ma-cash">Trésorerie</label>
+                  <input id="ma-cash" type="number" step="any" value="4"><span class="u">millions</span></div>
+              </div>
+              <div class="two">
+                <div class="field"><label for="ma-minor">Minoritaires</label>
+                  <input id="ma-minor" type="number" step="any" value="0"><span class="u">millions</span></div>
+                <div class="field"><label for="ma-tax">Taux d&rsquo;impôt</label>
+                  <input id="ma-tax" type="number" step="any" value="25"><span class="u">%</span></div>
+              </div>
+              <div class="field">
+                <label for="ma-illiq">Décote d&rsquo;illiquidité</label>
+                <input id="ma-illiq" type="number" step="any" value="20"><span class="u">% — une part non cotée se revend mal</span>
+              </div>
+            </div>
+
             <details class="more">
               <summary>Hypothèses du DCF</summary>
               <div class="two">
@@ -556,8 +645,8 @@
               <div class="two">
                 <div class="field"><label for="ma-erp">Prime de risque</label>
                   <input id="ma-erp" type="number" step="any" placeholder="auto"><span class="u">%</span></div>
-                <div class="field"><label for="ma-debt">Poids de la dette</label>
-                  <input id="ma-debt" type="number" step="any" placeholder="auto"><span class="u">%</span></div>
+                <div class="field"><label for="ma-debtw">Poids de la dette</label>
+                  <input id="ma-debtw" type="number" step="any" placeholder="auto"><span class="u">%</span></div>
               </div>
             </details>
             <button class="btn" type="submit" id="ma-run">Valoriser</button>
@@ -565,7 +654,10 @@
             <p class="hint" id="ma-status"></p>
             <p class="err" id="ma-err"></p>
           </form>
-          <div id="ma-out"></div>
+          <div>
+            <div id="ma-sheet"></div>
+            <div id="ma-out"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -1099,6 +1191,7 @@ function setTab(id) {
   if (tab.id === "deals" && !state.deals && state.bridge?.ready) loadDeals().catch(() => {});
   if (tab.id === "opportunites") fillUniverses().catch(() => {});
   if (tab.id === "backtest") fillStrategies().catch(() => {});
+  if (tab.id === "ma" && !state.maTable) syncMaSource();
 }
 
 /** L'écran Réglages n'est pas dans la barre : on l'affiche à la demande. */
@@ -1127,11 +1220,12 @@ function logLine(line) {
   box.scrollTop = box.scrollHeight;
 }
 
-function renderHealth(data) {
+function renderHealth(data, branch) {
   const kv = $("setup-kv");
   kv.textContent = "";
   const rows = [
     ["Dépôt", data.repo_root],
+    ["Branche", branch ? (branch === "main" ? branch : `${branch} — devrait être main`) : "inconnue"],
     ["Python", `${data.python} — ${data.executable}`],
     ["quantlab", data.quantlab_version || "non installé"],
     ["Bibliothèques manquantes", data.missing.length ? data.missing.join(", ") : "aucune"],
@@ -1150,9 +1244,10 @@ function renderHealth(data) {
 
 async function health() {
   $("setup-err").textContent = "";
+  const branch = await gitBranch();
   try {
     const data = await state.bridge.call("health");
-    renderHealth(data);
+    renderHealth(data, branch);
     if (data.missing.length) {
       logLine(`Bibliothèques manquantes : ${data.missing.join(", ")}. Clique « Réinstaller les dépendances ».`);
     }
@@ -1161,22 +1256,57 @@ async function health() {
     // Le diagnostic est justement ce qui doit survivre à une installation incomplète.
     const kv = $("setup-kv");
     kv.textContent = "";
-    kv.appendChild(el("dt", null, "Dépôt"));
-    kv.appendChild(el("dd", null, state.bridge.root || "introuvable"));
-    kv.appendChild(el("dt", null, "Python"));
-    kv.appendChild(el("dd", null, state.bridge.python || "introuvable"));
-    $("setup-err").textContent = error.message;
+    for (const [k, v] of [
+      ["Dépôt", state.bridge.root || "introuvable"],
+      ["Branche", branch ? (branch === "main" ? branch : `${branch} — devrait être main`) : "inconnue"],
+      ["Python", state.bridge.python || "introuvable"],
+    ]) {
+      kv.appendChild(el("dt", null, k));
+      kv.appendChild(el("dd", null, v));
+    }
+    $("setup-err").textContent = branch && branch !== "main"
+      ? `${error.message}\n\nLe dépôt local est sur la branche « ${branch} » : ` +
+        "« Mettre à jour depuis GitHub » la quittera pour main avant de tirer."
+      : error.message;
     $("tb-python").textContent = "à configurer";
     $("tb-python").className = "chip bad";
     return null;
   }
 }
 
+/** Branche sur laquelle se trouve le clone local, ou "" si git ne répond pas. */
+async function gitBranch() {
+  try {
+    const {code, out} = await state.bridge.run("git", ["rev-parse", "--abbrev-ref", "HEAD"],
+      {cwd: state.bridge.root});
+    return code === 0 ? out.trim() : "";
+  } catch {
+    return "";
+  }
+}
+
 async function gitPull() {
   if (!state.bridge.root) { logLine("Dépôt introuvable : rien à mettre à jour."); return false; }
+
+  // Un clone resté sur une vieille branche se met à jour sans rien ramener de neuf :
+  // on le ramène sur main avant de tirer, sinon la mise à jour est silencieusement inutile.
+  const branch = await gitBranch();
+  if (branch && branch !== "main") {
+    logLine(`Le dépôt local est sur la branche « ${branch} », pas sur main.`);
+    logLine("— git checkout main —");
+    const {code} = await state.bridge.run("git", ["checkout", "main"],
+      {cwd: state.bridge.root, onLine: (l) => logLine(l)});
+    if (code !== 0) {
+      logLine("Bascule impossible : tu as sans doute des fichiers modifiés en local. " +
+              "Lance « git stash » puis « git checkout main » dans un terminal, et reviens ici.");
+      return false;
+    }
+  }
+
   logLine("— git pull —");
   let ran = false;
-  const {code} = await state.bridge.run("git", ["pull", "--ff-only"], {
+  // On nomme la branche explicitement : un clone sans branche de suivi échouerait sinon.
+  const {code} = await state.bridge.run("git", ["pull", "--ff-only", "origin", "main"], {
     cwd: state.bridge.root,
     onLine: (l) => { ran = true; logLine(l); },
   }).catch((e) => { logLine(`git est introuvable sur ce PC : ${e.message}`); return {code: 1}; });
@@ -1758,6 +1888,284 @@ function renderMA(data, out) {
     "fixer un prix."));
 }
 
+/* ------------------------------------------------------------------ M&A : les trois sources */
+
+const TEMPLATE_NOTE =
+  "Montants en millions, une colonne par année. Capex et variation du BFR en valeurs " +
+  "positives quand ils consomment du cash. Corrige librement avant de valoriser.";
+
+const maSource = () => $("ma-source").value;
+
+function hintCard(text) {
+  const card = el("div", "sheet");
+  card.appendChild(el("p", "hint", text));
+  return card;
+}
+
+/** Montre les champs de la source choisie, et repart d'un tableau vide. */
+function syncMaSource() {
+  const source = maSource();
+  for (const block of document.querySelectorAll("#ma-form [data-source]")) {
+    block.classList.toggle("on", block.dataset.source.split(" ").includes(source));
+  }
+  state.maTable = null;
+  state.maName = "";
+  $("ma-sheet").textContent = "";
+  $("ma-out").textContent = "";
+  $("ma-err").textContent = "";
+  if (source === "table") loadTemplate().catch(() => {});
+  if (source === "unlisted") {
+    $("ma-sheet").appendChild(hintCard(
+      "Cherche une PME ou une ETI française par son nom ou son SIREN. Ses comptes annuels " +
+      "publics, déposés depuis 2017, viennent de l'INPI ; ses annonces légales — procédures " +
+      "collectives et dépôts de comptes — du BODACC, qui ne demande aucun identifiant."));
+  }
+}
+
+/* --- tableau de comptes modifiable --- */
+
+/** Garde une copie modifiable du tableau : l'utilisateur corrige avant de valoriser. */
+function renderSheet(table, title, note) {
+  state.maTable = {
+    index: [...table.index],
+    columns: [...table.columns],
+    rows: table.rows.map((r) => [...r]),
+  };
+  const card = el("div", "sheet");
+  card.appendChild(el("h3", "sec", title));
+  if (note) card.appendChild(el("p", "hint", note));
+  card.appendChild(sheetTable());
+  $("ma-sheet").appendChild(card);
+}
+
+function redrawSheet() {
+  const old = document.querySelector("#ma-sheet .sheet .scroll-x");
+  if (old) old.replaceWith(sheetTable());
+}
+
+function sheetTable() {
+  const t = state.maTable;
+  const wrapper = el("div", "scroll-x");
+  const table = el("table");
+
+  const head = table.createTHead().insertRow();
+  const corner = document.createElement("th");
+  corner.textContent = "Poste (millions)";
+  head.appendChild(corner);
+  t.columns.forEach((year, j) => {
+    const th = document.createElement("th");
+    const box = el("div", "year");
+    const input = el("input");
+    input.type = "text";
+    input.value = year;
+    input.setAttribute("aria-label", `Année de la colonne ${j + 1}`);
+    input.addEventListener("change", () => { t.columns[j] = input.value.trim(); });
+    box.appendChild(input);
+    if (t.columns.length > 1) {
+      const drop = el("button", "drop", "×");
+      drop.type = "button";
+      drop.title = `Retirer l'année ${year}`;
+      drop.addEventListener("click", () => {
+        t.columns.splice(j, 1);
+        t.rows.forEach((row) => row.splice(j, 1));
+        redrawSheet();
+      });
+      box.appendChild(drop);
+    }
+    th.appendChild(box);
+    head.appendChild(th);
+  });
+
+  const body = table.createTBody();
+  t.index.forEach((name, i) => {
+    const tr = body.insertRow();
+    tr.insertCell().textContent = name;
+    t.columns.forEach((year, j) => {
+      const input = el("input");
+      input.type = "number";
+      input.step = "any";
+      input.value = has(t.rows[i][j]) ? t.rows[i][j] : "";
+      input.setAttribute("aria-label", `${name}, ${year}`);
+      input.addEventListener("input", () => {
+        t.rows[i][j] = input.value === "" ? null : Number(input.value);
+      });
+      tr.insertCell().appendChild(input);
+    });
+  });
+  wrapper.appendChild(table);
+  return wrapper;
+}
+
+async function loadTemplate() {
+  try {
+    const data = await state.bridge.call("ma_template");
+    $("ma-sheet").textContent = "";
+    // TEMPLATE_NOTE reprend déjà la consigne du modèle : l'ajouter la dirait deux fois.
+    renderSheet(data.table, "Comptes à saisir", TEMPLATE_NOTE);
+  } catch (error) {
+    $("ma-err").textContent = error.message;
+  }
+}
+
+async function importSheetFile(file) {
+  $("ma-err").textContent = "";
+  try {
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Lecture du fichier impossible."));
+      reader.onload = () => resolve(String(reader.result).split(",").pop());
+      reader.readAsDataURL(file);
+    });
+    const data = await state.bridge.call("ma_read_file",
+      {filename: file.name, content_base64: base64});
+    $("ma-sheet").textContent = "";
+    renderSheet(data.table, `Comptes importés — ${file.name}`, TEMPLATE_NOTE);
+  } catch (error) {
+    $("ma-err").textContent = error.message;
+  }
+}
+
+/* --- recherches --- */
+
+async function maSearchListed() {
+  await withBusy($("ma-search"), "Recherche…", async () => {
+    $("ma-err").textContent = "";
+    try {
+      const {results} = await state.bridge.call("search_listed", {query: val("ma-query")});
+      const select = $("ma-results");
+      select.textContent = "";
+      for (const r of results) {
+        const option = el("option", null,
+          `${r.name} — ${r.symbol}${r.exchange ? ` (${r.exchange})` : ""}`);
+        option.value = r.symbol;
+        select.appendChild(option);
+      }
+      $("ma-results-wrap").hidden = !results.length;
+    } catch (error) {
+      $("ma-err").textContent = error.message;
+    }
+  });
+}
+
+async function maSearchFr() {
+  await withBusy($("ma-fr-search"), "Recherche…", async () => {
+    $("ma-err").textContent = "";
+    try {
+      const data = await state.bridge.call("search_fr", {query: val("ma-fr-query")});
+      const select = $("ma-fr-results");
+      select.textContent = "";
+      for (const h of data.results) {
+        const revenue = has(h.revenue) ? `, CA ${big(h.revenue)} en ${h.revenue_year}` : "";
+        const option = el("option", null,
+          `${h.name}${h.active ? "" : " (fermée)"} — SIREN ${h.siren}, ${h.city}${revenue}`);
+        option.value = h.siren;
+        option.dataset.name = h.name;
+        select.appendChild(option);
+      }
+      $("ma-fr-results-wrap").hidden = !data.results.length;
+      if (!data.results.length) {
+        $("ma-err").textContent = "Aucune société trouvée : essaie le SIREN (9 chiffres).";
+      } else if (!data.inpi_configured) {
+        $("ma-err").textContent =
+          "Identifiants INPI absents : le BODACC fonctionnera, pas les comptes chiffrés. " +
+          "Ajoute-les dans .streamlit/secrets.toml, section [inpi].";
+      }
+    } catch (error) {
+      $("ma-err").textContent = error.message;
+    }
+  });
+}
+
+/** Une procédure collective change la nature de l'exercice : on le dit avant les chiffres. */
+function bodaccAlert(collective) {
+  const box = el("div", `alert ${collective.severe ? "severe" : "warn"}`);
+  box.appendChild(el("strong", null,
+    `Procédure collective publiée au BODACC — ${collective.headline}`));
+  const last = collective.latest;
+  const detail = [last && last.tribunal, last && last.detail].filter(Boolean).join(" · ");
+  if (detail) box.appendChild(el("div", null, detail));
+  box.appendChild(el("div", null,
+    "Une valorisation classique, DCF ou multiples, n'a plus de sens dans cette situation : " +
+    "la valeur dépend de l'issue de la procédure."));
+  return box;
+}
+
+async function maLoadUnlisted() {
+  const option = $("ma-fr-results").selectedOptions[0];
+  if (!option) return;
+  const track = tracker("ma");
+  track.start();
+  await withBusy($("ma-fr-load"), "Récupération…", async () => {
+    $("ma-err").textContent = "";
+    try {
+      const data = await state.bridge.call("ma_unlisted",
+        {siren: option.value, name: option.dataset.name}, {onProgress: track.step});
+      $("ma-sheet").textContent = "";
+      $("ma-out").textContent = "";
+      if (data.bodacc && data.bodacc.collective && data.bodacc.collective.alert) {
+        $("ma-sheet").appendChild(bodaccAlert(data.bodacc.collective));
+      }
+      state.maName = option.dataset.name;
+      renderSheet(data.table, `${option.dataset.name} — comptes déposés à l'INPI`,
+        [(data.notes || []).join(" "), TEMPLATE_NOTE].filter(Boolean).join(" "));
+      const balance = data.balance || {};
+      if (has(balance.debt)) $("ma-debt").value = Number(balance.debt).toFixed(2);
+      if (has(balance.cash)) $("ma-cash").value = Number(balance.cash).toFixed(2);
+      track.done("Comptes récupérés : corrige-les si besoin, puis valorise.");
+    } catch (error) {
+      track.done();
+      $("ma-err").textContent = error.message;
+    }
+  });
+}
+
+/* --- valorisation --- */
+
+function maAssumptions() {
+  return {
+    years: numVal("ma-years"),
+    growth_start: numVal("ma-growth", 0.01),
+    terminal_growth: numVal("ma-terminal", 0.01),
+    ebitda_margin: numVal("ma-margin", 0.01),
+    risk_free: numVal("ma-rf", 0.01),
+    beta: numVal("ma-beta"),
+    equity_premium: numVal("ma-erp", 0.01),
+    debt_weight: numVal("ma-debtw", 0.01),
+  };
+}
+
+function submitMA() {
+  const source = maSource();
+  if (source === "listed") {
+    const picked = $("ma-results").selectedOptions[0];
+    const peers = val("ma-peers");
+    runScreen("ma", "ma_listed", optional({
+      ticker: picked ? picked.value : val("ma-query"),
+      peers: peers ? peers.split(",").map((t) => t.trim()).filter(Boolean) : null,
+      ...maAssumptions(),
+    }), renderMA);
+    return;
+  }
+  if (!state.maTable) {
+    $("ma-err").textContent = source === "unlisted"
+      ? "Cherche d'abord une société, puis clique « Récupérer les comptes »."
+      : "Charge d'abord le modèle ou importe un fichier.";
+    return;
+  }
+  runScreen("ma", "ma_from_table", optional({
+    table: state.maTable,
+    name: source === "unlisted" ? (state.maName || "Société non cotée") : val("ma-name"),
+    currency: source === "table" ? (val("ma-currency") || "EUR") : "EUR",
+    debt: numVal("ma-debt"),
+    cash: numVal("ma-cash"),
+    minorities: numVal("ma-minor"),
+    tax_rate: numVal("ma-tax", 0.01),
+    illiquidity: numVal("ma-illiq", 0.01),
+    with_peers: false,
+    ...maAssumptions(),
+  }), renderMA);
+}
+
 /* ------------------------------------------------------------------ formulaires */
 
 const val = (id) => $(id).value.trim();
@@ -1838,22 +2246,29 @@ function wire() {
   $("pricer-form").addEventListener("submit", (e) => { e.preventDefault(); runPricer(); });
   $("p-fetch").addEventListener("click", fetchUnderlying);
 
-  $("ma-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const peers = val("ma-peers");
-    runScreen("ma", "ma_listed", optional({
-      ticker: val("ma-ticker"),
-      peers: peers ? peers.split(",").map((t) => t.trim()).filter(Boolean) : null,
-      years: numVal("ma-years"),
-      growth_start: numVal("ma-growth", 0.01),
-      terminal_growth: numVal("ma-terminal", 0.01),
-      ebitda_margin: numVal("ma-margin", 0.01),
-      risk_free: numVal("ma-rf", 0.01),
-      beta: numVal("ma-beta"),
-      equity_premium: numVal("ma-erp", 0.01),
-      debt_weight: numVal("ma-debt", 0.01),
-    }), renderMA);
+  $("ma-source").addEventListener("change", syncMaSource);
+  $("ma-search").addEventListener("click", maSearchListed);
+  $("ma-query").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); maSearchListed(); }
   });
+  $("ma-fr-search").addEventListener("click", maSearchFr);
+  $("ma-fr-query").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); maSearchFr(); }
+  });
+  $("ma-fr-load").addEventListener("click", maLoadUnlisted);
+  $("ma-file").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) importSheetFile(file);
+  });
+  $("ma-years-add").addEventListener("click", () => {
+    const t = state.maTable;
+    if (!t) return;
+    const last = Number(t.columns[t.columns.length - 1]);
+    t.columns.push(String(Number.isFinite(last) ? last + 1 : t.columns.length + 1));
+    t.rows.forEach((row) => row.push(null));
+    redrawSheet();
+  });
+  $("ma-form").addEventListener("submit", (e) => { e.preventDefault(); submitMA(); });
 }
 
 /* ------------------------------------------------------------------ pricer */

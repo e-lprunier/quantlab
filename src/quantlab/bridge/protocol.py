@@ -86,8 +86,13 @@ def _frame_or_series(obj: Any) -> Any:
 
 
 def encode(payload: Any) -> str:
-    """JSON sur une seule ligne, sans ``NaN`` : directement lisible par ``JSON.parse``."""
-    return json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    """JSON sur une seule ligne, sans ``NaN`` : directement lisible par ``JSON.parse``.
+
+    ``ensure_ascii=True`` n'est pas de la prudence excessive : la réponse traverse un tuyau
+    dont on ne choisit pas l'encodage de lecture. En n'écrivant que de l'ASCII (les accents
+    passent en ``\\uXXXX``, que ``JSON.parse`` restitue), elle survit à n'importe lequel.
+    """
+    return json.dumps(payload, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
 
 
 def progress(fraction: float, message: str) -> None:

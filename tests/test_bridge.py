@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -466,3 +467,212 @@ def test_a_failing_command_exits_non_zero_with_json_on_stdout():
     done = run_bridge('{"command":"nope"}')
     assert done.returncode == 1
     assert json.loads(done.stdout)["code"] == "UNKNOWN_COMMAND"
+
+
+# ----------------------------------------------------------------------------- encodage
+
+
+def test_response_is_pure_ascii_so_any_pipe_can_carry_it():
+    """La réponse traverse un tuyau dont on ne choisit pas l'encodage de lecture."""
+    text = encode({"detail": "12,3 % → 14,1 %", "note": "marge ≥ 30 %"})
+    text.encode("ascii")  # lèverait si un caractère non-ASCII subsistait
+    assert json.loads(text)["detail"] == "12,3 % → 14,1 %"
+
+
+def test_a_windows_console_encoding_cannot_kill_a_command(monkeypatch):
+    """cp1252 ne connaît pas « → » : sans forçage UTF-8, l'écriture tuait la commande."""
+    done = subprocess.run(
+        [sys.executable, "-m", "quantlab.bridge"],
+        input='{"command":"_arrow"}',
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        cwd=REPO,
+        env={**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONPATH": str(REPO / "src")},
+        check=False,
+        timeout=60,
+    )
+    # La commande est inconnue, mais le message d'erreur les liste toutes : ce qui compte
+    # est que le processus ait pu écrire sa réponse sans mourir sur l'encodage.
+    assert done.returncode == 1
+    assert "UnicodeEncodeError" not in done.stderr
+    assert json.loads(done.stdout)["code"] == "UNKNOWN_COMMAND"
+
+
+def test_buffett_details_survive_a_cp1252_console(monkeypatch):
+    """Les détails de Piotroski contiennent des flèches : ils doivent passer tels quels."""
+    script = (
+        "import sys\n"
+        "from quantlab.bridge.__main__ import use_utf8\n"
+        "use_utf8()\n"
+        "from quantlab.bridge import encode\n"
+        "sys.stdout.write(encode({'d': '12,3 % \\u2192 14,1 %'}))\n"
+    )
+    done = subprocess.run(
+        [sys.executable, "-c", script],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        cwd=REPO,
+        env={**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONPATH": str(REPO / "src")},
+        check=False,
+        timeout=60,
+    )
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout)["d"] == "12,3 % → 14,1 %"
+
+
+# ----------------------------------------------------------------------------- M&A
+
+
+def test_the_three_sources_are_offered():
+    data = dispatch({"command": "ma_sources"})["data"]
+    assert [s["key"] for s in data["sources"]] == ["listed", "table", "unlisted"]
+    assert isinstance(data["inpi_configured"], bool)
+
+
+def test_template_carries_the_rows_from_table_requires():
+    from quantlab.valuation import TEMPLATE_ROWS
+
+    data = dispatch({"command": "ma_template"})["data"]
+    assert data["rows"] == list(TEMPLATE_ROWS)
+    assert data["table"]["index"] == list(TEMPLATE_ROWS)
+    assert data["help"]
+
+
+def test_a_filled_template_values_a_company():
+    template = dispatch({"command": "ma_template"})["data"]["table"]
+    out = dispatch(
+        {
+            "command": "ma_from_table",
+            "args": {
+                "table": template,
+                "name": "PME exemple",
+                "debt": 12.0,
+                "cash": 4.0,
+                "tax_rate": 0.25,
+                "with_peers": False,
+            },
+        }
+    )
+    assert out["ok"] is True, out.get("error")
+    data = out["data"]
+    assert data["dcf"]["enterprise_value"] > 0
+    # Une société non cotée se valorise avec une décote d'illiquidité par défaut.
+    assert data["illiquidity"] == pytest.approx(0.20)
+    assert data["financials"]["listed"] is False
+    json.loads(encode(out))
+
+
+def test_shares_are_optional_in_a_hand_typed_table():
+    """Absent ou nul, le nombre d'actions reste inconnu au lieu de faire échouer la saisie."""
+    template = dispatch({"command": "ma_template"})["data"]["table"]
+    for shares in (None, 0):
+        args = {"table": template, "name": "X", "with_peers": False}
+        if shares is not None:
+            args["shares"] = shares
+        out = dispatch({"command": "ma_from_table", "args": args})
+        assert out["ok"] is True, out.get("error")
+        assert out["data"]["per_share"]["low"] is None
+
+
+@pytest.mark.parametrize(
+    "table",
+    [
+        None,
+        {"index": ["a"], "columns": ["2025"]},
+        {"index": ["a", "b"], "columns": ["2025"], "rows": [[1.0]]},
+        {"index": ["a"], "columns": ["2025", "2026"], "rows": [[1.0]]},
+    ],
+)
+def test_a_malformed_table_is_refused_with_a_reason(table):
+    out = dispatch({"command": "ma_from_table", "args": {"table": table, "name": "X"}})
+    assert out["ok"] is False
+    assert out["code"] == "BAD_REQUEST"
+
+
+def test_a_table_missing_rows_names_them():
+    out = dispatch(
+        {
+            "command": "ma_from_table",
+            "args": {
+                "table": {"index": ["Chiffre d'affaires"], "columns": ["2025"], "rows": [[10.0]]},
+                "name": "X",
+            },
+        }
+    )
+    assert out["code"] == "INCOMPLETE_TABLE"
+    assert "EBITDA" in out["error"]
+
+
+def test_a_csv_export_of_the_template_can_be_imported_back():
+    import base64
+    import csv
+    import io
+
+    template = dispatch({"command": "ma_template"})["data"]["table"]
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, delimiter=";")
+    writer.writerow([""] + template["columns"])
+    for name, row in zip(template["index"], template["rows"], strict=True):
+        writer.writerow([name] + row)
+    payload = base64.b64encode(buffer.getvalue().encode("utf-8")).decode()
+
+    out = dispatch(
+        {"command": "ma_read_file", "args": {"filename": "comptes.csv", "content_base64": payload}}
+    )
+    assert out["ok"] is True, out.get("error")
+    assert out["data"]["table"]["index"] == template["index"]
+    assert out["data"]["table"]["columns"] == template["columns"]
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        {"filename": "x.csv"},
+        {"filename": "x.csv", "content_base64": "pas du base64 !"},
+    ],
+)
+def test_an_unreadable_upload_is_refused(args):
+    out = dispatch({"command": "ma_read_file", "args": args})
+    assert out["ok"] is False
+    assert out["code"] == "BAD_REQUEST"
+
+
+def test_unlisted_says_where_to_put_the_inpi_credentials(tmp_path, monkeypatch):
+    """Sans identifiants, la commande nomme le fichier à remplir — jamais le code."""
+    monkeypatch.delenv("INPI_USERNAME", raising=False)
+    monkeypatch.delenv("INPI_PASSWORD", raising=False)
+    out = dispatch(
+        {"command": "ma_unlisted", "args": {"siren": "552032534", "root": str(tmp_path)}}
+    )
+    assert out["ok"] is False
+    assert out["code"] == "NO_INPI_CREDENTIALS"
+    assert "secrets.toml" in out["error"]
+    assert "ignoré par git" in out["error"]
+
+
+def test_credentials_come_from_the_secrets_file_streamlit_already_uses(tmp_path, monkeypatch):
+    from quantlab.bridge.handlers import _inpi_credentials
+
+    monkeypatch.delenv("INPI_USERNAME", raising=False)
+    monkeypatch.delenv("INPI_PASSWORD", raising=False)
+    assert _inpi_credentials({"root": str(tmp_path)}) is None
+
+    secrets = tmp_path / ".streamlit"
+    secrets.mkdir()
+    (secrets / "secrets.toml").write_text(
+        '[inpi]\nusername = "moi@exemple.fr"\npassword = "secret"\n', encoding="utf-8"
+    )
+    assert _inpi_credentials({"root": str(tmp_path)}) == ("moi@exemple.fr", "secret")
+
+
+def test_a_broken_secrets_file_falls_back_to_the_environment(tmp_path, monkeypatch):
+    secrets = tmp_path / ".streamlit"
+    secrets.mkdir()
+    (secrets / "secrets.toml").write_text("ceci n'est pas du toml [[[", encoding="utf-8")
+    monkeypatch.setenv("INPI_USERNAME", "u")
+    monkeypatch.setenv("INPI_PASSWORD", "p")
+    from quantlab.bridge.handlers import _inpi_credentials
+
+    assert _inpi_credentials({"root": str(tmp_path)}) == ("u", "p")
