@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -466,3 +467,56 @@ def test_a_failing_command_exits_non_zero_with_json_on_stdout():
     done = run_bridge('{"command":"nope"}')
     assert done.returncode == 1
     assert json.loads(done.stdout)["code"] == "UNKNOWN_COMMAND"
+
+
+# ----------------------------------------------------------------------------- encodage
+
+
+def test_response_is_pure_ascii_so_any_pipe_can_carry_it():
+    """La réponse traverse un tuyau dont on ne choisit pas l'encodage de lecture."""
+    text = encode({"detail": "12,3 % → 14,1 %", "note": "marge ≥ 30 %"})
+    text.encode("ascii")  # lèverait si un caractère non-ASCII subsistait
+    assert json.loads(text)["detail"] == "12,3 % → 14,1 %"
+
+
+def test_a_windows_console_encoding_cannot_kill_a_command(monkeypatch):
+    """cp1252 ne connaît pas « → » : sans forçage UTF-8, l'écriture tuait la commande."""
+    done = subprocess.run(
+        [sys.executable, "-m", "quantlab.bridge"],
+        input='{"command":"_arrow"}',
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        cwd=REPO,
+        env={**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONPATH": str(REPO / "src")},
+        check=False,
+        timeout=60,
+    )
+    # La commande est inconnue, mais le message d'erreur les liste toutes : ce qui compte
+    # est que le processus ait pu écrire sa réponse sans mourir sur l'encodage.
+    assert done.returncode == 1
+    assert "UnicodeEncodeError" not in done.stderr
+    assert json.loads(done.stdout)["code"] == "UNKNOWN_COMMAND"
+
+
+def test_buffett_details_survive_a_cp1252_console(monkeypatch):
+    """Les détails de Piotroski contiennent des flèches : ils doivent passer tels quels."""
+    script = (
+        "import sys\n"
+        "from quantlab.bridge.__main__ import use_utf8\n"
+        "use_utf8()\n"
+        "from quantlab.bridge import encode\n"
+        "sys.stdout.write(encode({'d': '12,3 % \\u2192 14,1 %'}))\n"
+    )
+    done = subprocess.run(
+        [sys.executable, "-c", script],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        cwd=REPO,
+        env={**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONPATH": str(REPO / "src")},
+        check=False,
+        timeout=60,
+    )
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout)["d"] == "12,3 % → 14,1 %"
