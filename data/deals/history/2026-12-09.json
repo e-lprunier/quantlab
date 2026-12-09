@@ -1,0 +1,1545 @@
+{
+ "date": "2026-12-09",
+ "generated_at": "2026-12-09T04:40+01:00",
+ "universe_size": 93,
+ "analysed": 92,
+ "category_counts": {
+  "OPPORTUNITÉ": 6,
+  "À SURVEILLER": 3,
+  "TROP CHÈRE": 45,
+  "ÉCARTÉE": 24,
+  "NON APPLICABLE": 14
+ },
+ "deals": [
+  {
+   "ticker": "VIE.PA",
+   "name": "Veolia Environnement SA",
+   "sector": "Industrials",
+   "currency": "EUR",
+   "logo_url": "https://www.google.com/s2/favicons?domain=veolia.com&sz=128",
+   "category": "OPPORTUNITÉ",
+   "price": 36.25,
+   "buy_price": 43.414284569516745,
+   "intrinsic_value": 62.020406527881065,
+   "upside": 0.7109077662863742,
+   "score": 71.3,
+   "components": {
+    "Buffett": 100.0,
+    "Qualité": 66.7,
+    "Technique": 60.0,
+    "Scénarios": 46.7,
+    "Actualités": 50.0
+   },
+   "signal": "Neutre",
+   "target_6m": 36.71387188353709,
+   "target_1y": 37.13279676175798,
+   "target_1y_low": 28.028420359150175,
+   "target_1y_high": 48.53152265960331,
+   "prob_gain_1y": 0.544,
+   "prob_drawdown_20_1y": 0.562,
+   "volatility": 0.19273343961791176,
+   "max_drawdown": -0.397675860443927,
+   "beta": 0.5948363931734593,
+   "sharpe_3y": 0.699131033328169,
+   "fcf_yield": 0.19419683859696785,
+   "roe": 0.11211423307231691,
+   "rsi": 72.79799202449607,
+   "above_ma200": true,
+   "backtest": {
+    "years": 4.3,
+    "trend_return": 0.10838847722374201,
+    "hold_return": 0.9372065549288098,
+    "trend_max_drawdown": -0.22685954582732304,
+    "hold_max_drawdown": -0.1881663456064845
+   },
+   "reasons": [
+    "Passe les 3 tests Buffett : bénéfices et cash positifs, dette maîtrisée.",
+    "Se paie 36.25 EUR pour une vraie valeur estimée à 62.02 EUR : sous le prix d'achat max (43.41 EUR).",
+    "Tendance de fond haussière (cours au-dessus de sa moyenne 200 jours).",
+    "Momentum positif : +22% sur 12 mois.",
+    "Génère beaucoup de cash par rapport à son prix (19.4% par an)."
+   ],
+   "risks": [
+    "Surachetée à court terme (RSI 73) : un repli est possible.",
+    "56% de risque de passer par une baisse de 20 % dans l'année."
+   ],
+   "headlines": [
+    {
+     "title": "Veolia Environnement clôture en légère hausse",
+     "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPZXNWVVE2RmRtcVdDUjlfVmYxTy02NllsQ2Y1YVZoSl9ua29lMXJFd2E3VkVQR1A2bGFqU3ZlS214MHNuNjZldjJxWVN3ZFdKaVhMbWxvTUNwWENOLWx0MGUxemRJNlRManpSZ3FLeE5veEpKTlZNLXY4YXJKTVRYcW14LXdfTFdvZFdlVUZ2bjdFQjJyb2RBSA?oc=5",
+     "source": "Boursier.com",
+     "published": "2026-12-04T16:44:19+00:00",
+     "tone": 1
+    },
+    {
+     "title": "Veolia Environnement (100) Cal",
+     "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNc015NW5jT3pqTDdGWm91RjVHRkx5V0tyM2tSM3hCajB2Wnl6TmxPc0dydTAyd2plSkRkcU9QUlJoRnEzeWIzSm5qT2RLNTRMTXUzNlRRbkl0T2hCN3lVNERnU29OU1NzdmNCcjIzMWFIOEtUVi12VWZFdlUzOXdyQi1YMFlHT01kRlB0UjMwQ3pCR2ozaS1WUWNBa21GdUJlQjk4N2NtRUxNUDJqVWpqSzB6dzd1YWxaTXNfMV9EanY4Mnh5N0o5YnZORjZhNDFmZXQyaHE3OA?oc=5",
+     "source": "Bourse Direct",
+     "published": "2026-12-07T20:13:48+00:00",
+     "tone": 0
+    },
+    {
+     "title": "L'action Veolia bute sur sa résistance des 36,21 € après un pic à 36,23 €",
+     "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPZ2IydEp4c2wwOWF2cmc1X2s5eTAyNjdldGg5SWg0TXhlYlhNaTVUWDhJTTE2MG90RUpiMFVqU0FzVTZhdllNajlxN2xJVGsyNkhZS2tHWE9OaUVLakMwQ1JfbmRqYy1HLVcyWFFxMjhVekVEd0V4bld4eXlWN0FjQjJWbk9oQzNWMXFGMmlZNGNlbnFOeEpGSGx4Vm5fOWFRSUhYYVl3eTFMMUZOSjYyeXV5SHVGWXZMMDVtVVl3?oc=5",
+     "source": "Idéal Investisseur",
+     "published": "2026-12-07T11:50:00+00:00",
+     "tone": 0
+    },
+    {
+     "title": "Veolia Environnement termine en baisse",
+     "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNNVh0WkxVMXNsMndlNHdjVHlsS1BscVlkYXFnekx4RU91cHJmMXN4RkJZYU5OVE1jM2l0aXpGcXlZSVQyQjQ4U1ppSGMxQUJBUzVwWUo0ZDIxcEVBbVVSZG1GR2VRQUJIN3BqUnVyenZRY0I2T2NZRW50Sm5WckJOcDQ2RUp5MmVCcXdiVW16VHowNVlhQ2lSeG9HZUpMZHEx?oc=5",
+     "source": "Boursier.com",
+     "published": "2026-12-03T16:44:18+00:00",
+     "tone": -1
+    },
+    {
+     "title": "Combien coûte le manque d’eau aux territoires ? Veolia lance un calculateur mondial inédit",
+     "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNUGE2cEY1SFNfYkVkVkVMSm5MZjJaSHc2elF5bXVjU1dScEhuQjJCVW00b2NXTk4wdjc4UktHOVlRMzcteVh2bzQxLWM1T2dKZEJWS1lTMlpqcy1mLTV2a2tJNFJqNXFKQmZsX3YzZk1jNzlCSVdrNGhIa1l0MkFKbmlDd2JVQ2R4YnJGbktiTjRQQllWZEJhcFViaDRWckdiZnM3VU84NXo5YnU5YlhJRDNlaWdCdw?oc=5",
+     "source": "Veolia",
+     "published": "2026-12-07T06:30:00+00:00",
+     "tone": 0
+    }
+   ],
+   "news_sentiment": 0.0,
+   "news_available": true,
+   "tests": [
+    {
+     "name": "Bénéfices",
+     "status": "OK",
+     "detail": "0.7 → 0.9 → 1.1 → 1.2 Md"
+    },
+    {
+     "name": "Cash (FCF)",
+     "status": "OK",
+     "detail": "4.1 → 5.0 → 5.0 → 5.2 Md"
+    },
+    {
+     "name": "Dette",
+     "status": "OK",
+     "detail": "couverture des intérêts = 3.7x"
+    }
+   ],
+   "piotroski": 6,
+   "piotroski_criteria": [
+    {
+     "group": "Rentabilité",
+     "name": "Rentabilité de l'actif positive",
+     "passed": true,
+     "detail": "ROA 1.7%"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Cash d'exploitation positif",
+     "passed": true,
+     "detail": "5.2 Md"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Rentabilité de l'actif en hausse",
+     "passed": true,
+     "detail": "1.5% → 1.7%"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Cash d'exploitation supérieur au bénéfice",
+     "passed": true,
+     "detail": "5.2 vs 1.2 Md"
+    },
+    {
+     "group": "Structure",
+     "name": "Endettement long terme en baisse",
+     "passed": false,
+     "detail": "22.4% → 23.4% de l'actif"
+    },
+    {
+     "group": "Structure",
+     "name": "Liquidité courante en hausse",
+     "passed": false,
+     "detail": "0.91 → 0.86"
+    },
+    {
+     "group": "Structure",
+     "name": "Pas de nouvelles actions émises",
+     "passed": false,
+     "detail": "730 → 731 M d'actions"
+    },
+    {
+     "group": "Efficacité",
+     "name": "Marge brute en hausse",
+     "passed": true,
+     "detail": "17.4% → 17.7%"
+    },
+    {
+     "group": "Efficacité",
+     "name": "Rotation de l'actif en hausse",
+     "passed": true,
+     "detail": "0.61 → 0.63"
+    }
+   ],
+   "altman_z": 0.884132507244398,
+   "altman_zone": "Détresse",
+   "altman_partial": false
+  },
+  {
+   "ticker": "TE.PA",
+   "name": "Technip Energies N.V.",
+   "sector": "Energy",
+   "currency": "EUR",
+   "logo_url": "https://www.google.com/s2/favicons?domain=ten.com&sz=128",
+   "category": "OPPORTUNITÉ",
+   "price": 34.34,
+   "buy_price": 34.84998214921865,
+   "intrinsic_value": 49.78568878459807,
+   "upside": 0.44978709331968747,
+   "score": 71.3,
+   "components": {
+    "Buffett": 100.0,
+    "Qualité": 44.4,
+    "Technique": 67.0,
+    "Scénarios": 55.9,
+    "Actualités": 50.0
+   },
+   "signal": "Bon moment",
+   "target_6m": 36.02071410356639,
+   "target_1y": 37.587189408730715,
+   "target_1y_low": 23.88729269785988,
+   "target_1y_high": 56.864070147603314,
+   "prob_gain_1y": 0.612,
+   "prob_drawdown_20_1y": 0.784,
+   "volatility": 0.3365078408029485,
+   "max_drawdown": -0.40074902707712845,
+   "beta": 0.6721353978412926,
+   "sharpe_3y": 0.7506128136548472,
+   "fcf_yield": 0.09665902986701849,
+   "roe": 0.16287607449856734,
+   "rsi": 57.53371321607549,
+   "above_ma200": true,
+   "backtest": {
+    "years": 4.3,
+    "trend_return": 0.6068870411617113,
+    "hold_return": 1.9080602377058566,
+    "trend_max_drawdown": -0.42095135452124255,
+    "hold_max_drawdown": -0.3079451524456447
+   },
+   "reasons": [
+    "Passe les 3 tests Buffett : bénéfices et cash positifs, dette maîtrisée.",
+    "Se paie 34.34 EUR pour une vraie valeur estimée à 49.79 EUR : sous le prix d'achat max (34.85 EUR).",
+    "Tendance de fond haussière (cours au-dessus de sa moyenne 200 jours).",
+    "61% des scénarios à 1 an finissent en gain (médiane +9%).",
+    "Génère beaucoup de cash par rapport à son prix (9.7% par an)."
+   ],
+   "risks": [
+    "Santé financière qui se dégrade sur plusieurs critères (Piotroski 4/9).",
+    "Altman Z = 1.6 (zone de détresse) et santé financière faible : risque financier à vérifier de près.",
+    "78% de risque de passer par une baisse de 20 % dans l'année."
+   ],
+   "headlines": [
+    {
+     "title": "Forum Technip Energies BV (TE) | Commentaires et discussions sur l'action Technip Energies BV",
+     "link": "https://news.google.com/rss/articles/CBMickFVX3lxTFB0RFFkTGM2ZGZpTXl2aWpTLTk5NlJxZXl4X3JqVlBvc01obTRFb0JmRzV2ZzZMdHljeW56UjZzUnc0Wkx0SFg0WWhIWmhBWGVpVWVWUC1wRDdjejNVR3RYbTVPUm9yLXNkb3BYeF9pUG42Zw?oc=5",
+     "source": "Investing.com France",
+     "published": "2026-12-04T16:35:59+00:00",
+     "tone": 0
+    },
+    {
+     "title": "Technip Energies perd 0,35%",
+     "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPd2czSFdBUDlTVTRtaDV2cDlOeWJpb3JUT2pHTVdTRUxpdU5uRUtjcjlRUkZKblNKQ09qN25MOTZ6aktDaXhQYWZHLV9BbTlCZnRnSlNJRXk3WHhhdlJxcms4cUFsVFZXeDN5Zlh3aEJucW5uR2xJbFVaUVE2NXVhNTdVb2JUUGo5b18wQUhBRUo?oc=5",
+     "source": "Boursier.com",
+     "published": "2026-12-08T16:51:00+00:00",
+     "tone": 0
+    },
+    {
+     "title": "TECHNIP ENERGIES NV : Le mouvement reste haussier",
+     "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOLVhIUWNqTGtXZXZteFdJS0N6SmJQM3VvUDVwOGJTT3JQMmg2VmtWQm44WGdtV1hqQU5DQm9Nb1Z4ZmYtY1V2VTBFUk5EUUVTZjFPeWx4eGFvTjA5OHYwcTlSVzBvRHhPLWRPdEdpWXpTQmJMVzFiRVlOblEza1RvM05kdEt2TkZGdW1laTlFT3F3ZEV2aUg0NWFGdGZaREVsOVhXTU9hZUM3MGY5SFVwMWxuU1lkOHFZSnZtRWtMNF9rYmfSAcgBQVVfeXFMTmVKNDhpLXBLTEdQVUhFMEplRDlBUTJwMVhCVmd0a2NEOVBLdmk4WkxJQUlKb2cwbWc4bm93a1ZwNHV5Nlpscm5QMDhkQ25iSTJfajZFUmw2WlRzQmFQNVI3QkFSQ1ZYWGxHSEpDX2ZSTE95UHdiVWRXQ3NYbnNKY2xReUN5TmlvckVGUmY4TDdSRWVmYjZzNHJrY0x4ODJTUVIxX3BZUllyMDJQT2xFbnB1TzJGVFRtWWxoOTJVbjdVa1lsd3VQdmM?oc=5",
+     "source": "Boursorama",
+     "published": "2026-12-07T07:34:00+00:00",
+     "tone": 0
+    },
+    {
+     "title": "Grand écart : la tech redémarre, les taux freinent",
+     "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOQzFITEZBZnBFUVFhb25LenlsS3MxdjkzTkVzMzRoODZlRTdscmZGYWpad1JFcTZZWGw4QUIybjJFTWIxV2tCMjFPWXhsQWFzbFRJRUxGQjBHNnBRbUc5U0hPMHdYRlZqMndxdjhCYjQ2WVgxcVJrV2tUbjZzNUdVTWdFNTdiS05zOG1qZnFxdDdRWTNhd0hvcS1mU2tJVGZlUHFzUDBB?oc=5",
+     "source": "Le Revenu",
+     "published": "2026-12-06T19:29:00+00:00",
+     "tone": 0
+    },
+    {
+     "title": "CAC40 : La tendance demeure lourde",
+     "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQNW9TSDhoUHQxMzZoTWJ1cHZnNVBBTU1WTkx0OUE5ZzF5LXFwVGtkX1ZBWDQwQ3pBZmNBdExVQWRZTHZlaURodVlHcEp4ZmdDRlVEOWtuMkJsN1JzeW4zWVpmTUVuMkFicF92Mm1GbmRfYi1HRHJxM2xWUUY1emllNEJZSUpJXzBiYS1yUTRSeXZDR3E3NmdsQ1pYU21tSWp3c29ubE9EWDhwSmw5QTFvXzBTVHZSdEpYRXcxM0hqNXh6WlMxZjJCdzU1TlNOLURKZm9XcQ?oc=5",
+     "source": "Bourse Direct",
+     "published": "2026-12-06T16:49:30+00:00",
+     "tone": 0
+    }
+   ],
+   "news_sentiment": 0.0,
+   "news_available": true,
+   "tests": [
+    {
+     "name": "Bénéfices",
+     "status": "OK",
+     "detail": "0.3 → 0.3 → 0.4 → 0.4 Md"
+    },
+    {
+     "name": "Cash (FCF)",
+     "status": "OK",
+     "detail": "0.1 → 0.3 → 0.8 → 0.6 Md"
+    },
+    {
+     "name": "Dette",
+     "status": "OK",
+     "detail": "couverture des intérêts = 25.1x"
+    }
+   ],
+   "piotroski": 4,
+   "piotroski_criteria": [
+    {
+     "group": "Rentabilité",
+     "name": "Rentabilité de l'actif positive",
+     "passed": true,
+     "detail": "ROA 3.7%"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Cash d'exploitation positif",
+     "passed": true,
+     "detail": "0.7 Md"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Rentabilité de l'actif en hausse",
+     "passed": false,
+     "detail": "4.2% → 3.7%"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Cash d'exploitation supérieur au bénéfice",
+     "passed": true,
+     "detail": "0.7 vs 0.4 Md"
+    },
+    {
+     "group": "Structure",
+     "name": "Endettement long terme en baisse",
+     "passed": false,
+     "detail": "6.9% → 6.9% de l'actif"
+    },
+    {
+     "group": "Structure",
+     "name": "Liquidité courante en hausse",
+     "passed": false,
+     "detail": "1.05 → 0.99"
+    },
+    {
+     "group": "Structure",
+     "name": "Pas de nouvelles actions émises",
+     "passed": false,
+     "detail": "175 → 176 M d'actions"
+    },
+    {
+     "group": "Efficacité",
+     "name": "Marge brute en hausse",
+     "passed": false,
+     "detail": "13.7% → 13.4%"
+    },
+    {
+     "group": "Efficacité",
+     "name": "Rotation de l'actif en hausse",
+     "passed": true,
+     "detail": "0.73 → 0.73"
+    }
+   ],
+   "altman_z": 1.6029592739190168,
+   "altman_zone": "Détresse",
+   "altman_partial": false
+  },
+  {
+   "ticker": "EN.PA",
+   "name": "Bouygues SA",
+   "sector": "Industrials",
+   "currency": "EUR",
+   "logo_url": "https://www.google.com/s2/favicons?domain=bouygues.com&sz=128",
+   "category": "À SURVEILLER",
+   "price": 45.5,
+   "buy_price": 41.81841726863471,
+   "intrinsic_value": 59.74059609804959,
+   "upside": 0.312980134023068,
+   "score": 70.5,
+   "components": {
+    "Buffett": 85.0,
+    "Qualité": 77.8,
+    "Technique": 49.0,
+    "Scénarios": 68.4,
+    "Actualités": 56.2
+   },
+   "signal": "Neutre",
+   "target_6m": 46.81640103992344,
+   "target_1y": 48.165092771496695,
+   "target_1y_low": 37.29777677117887,
+   "target_1y_high": 61.9779007510326,
+   "prob_gain_1y": 0.6134999999999999,
+   "prob_drawdown_20_1y": 0.38,
+   "volatility": 0.21962837255018555,
+   "max_drawdown": -0.24264152095002978,
+   "beta": 0.6730198035388414,
+   "sharpe_3y": 0.7955146391966172,
+   "fcf_yield": 0.16943843537772513,
+   "roe": 0.08729671678428966,
+   "rsi": 66.21934638386342,
+   "above_ma200": false,
+   "backtest": {
+    "years": 4.3,
+    "trend_return": 0.6638918262706142,
+    "hold_return": 0.8366173841450959,
+    "trend_max_drawdown": -0.18021979742785987,
+    "hold_max_drawdown": -0.24264152095002978
+   },
+   "reasons": [
+    "Passe les 3 tests Buffett : bénéfices et cash positifs, dette maîtrisée.",
+    "Santé financière solide et en amélioration (Piotroski 7/9).",
+    "Cours sous la vraie valeur estimée (59.74 EUR), potentiel +31%.",
+    "61% des scénarios à 1 an finissent en gain (médiane +6%).",
+    "Génère beaucoup de cash par rapport à son prix (16.9% par an)."
+   ],
+   "risks": [
+    "Marge de sécurité encore faible : plus intéressant sous 41.82 EUR.",
+    "Tendance baissière (sous la moyenne 200 jours) : la baisse peut durer.",
+    "38% de risque de passer par une baisse de 20 % dans l'année."
+   ],
+   "headlines": [
+    {
+     "title": "L'action Bouygues repasse sous sa résistance des 45,42 € et marque une pause",
+     "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQNjlOMXByV3JEMWtHZnZTUC02ZkVqVlBMUlRWZldEOU9iZWpiT1o5WnhibEpBMWhueTAwV2w4WHNnSXZYSldabmJFZ2Z3TTNJeExPMEJZUmhwUUhPQVppN1pjVjUyY2g1RFB1LTVnb1RvdnBwWDZBSEZReHhZdkMzQVhJYWEtMnd1eldCd2RNbkhpcThYM0RzaW9QTXdNeWotelRBeWZqTFdJY2dXZzNfUmFxRzJPZ1p2UkVpQ0wzaGxNYjdaMGc?oc=5",
+     "source": "Idéal Investisseur",
+     "published": "2026-12-03T15:04:00+00:00",
+     "tone": 0
+    },
+    {
+     "title": "Bouygues perd 0,82%",
+     "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNaWVqd3U4Y2w2WFJrQ3p3a2cyUXhoa0N5ZUplNVRIRng2U0laZDQzYTNwOHQwTGs3YW9aVHJfMEJ6WVNtc2plRkJYTjd0MkMyZElaNXljSVBRSlFaWmNCUGlHYXctZm9pWXZ2cjRicy1DdzVuelpYRUw0VFUweUZWTExjdV80UQ?oc=5",
+     "source": "Boursier.com",
+     "published": "2026-12-04T16:41:19+00:00",
+     "tone": 0
+    },
+    {
+     "title": "CAC 40, Airbus, Dassault Aviation, Bouygues, Vinci… les actions en Bourse au programme de Momentum",
+     "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxOeVhTLXBvQzBZbzBscm1iVWxpUW9NWVdjalBEYlFnMmxuY1l3a1dpbF96WWlUVjJacVFGTmtUSFdxM2p1Mm1OcmpRZ2NOaTh1MWQ4UG1YMDZtVk1iRGJyZWtianFsLTNVcVljNHp6Q1FDYmZIdmNlR3g5X24xYjA2ZmFYQlFrRGJ0QUVUVS1CRGZ6SEZGZWk2UzlFS2paUkpKRW5uSGx0Rm1BQllFQlFFVFhLNzAyVE8tRlVqM1pfbDktRk5Ib3J1RGdBMlA5U1JBNm9yYWUyTWJYeUp0?oc=5",
+     "source": "Capital.fr",
+     "published": "2026-12-05T07:30:00+00:00",
+     "tone": 0
+    },
+    {
+     "title": "L'action Bouygues gagne 6,5 % sur un mois et fait mieux que Vinci et Eiffage",
+     "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPa29xTTM0UElFMjVpYkdkTE1DOUV0YS12X21TYzc1VGZfTERuMVVhZWlYSWNHWmh1dEJkdjRsUkhkbjZkUk9qTzF0d2pwVmVMS0dlS3pKajZUWnhlUmhsRjQ2bG1UQ1g5ZXJJQ09vZk9PUlJaZ01VYlhMZVE0SGc5andFQ0ZtWmljbFQtTVlWblozVWY1NWJ5bUlnZ2MzX1BGZm5mUGpDM0NBYVBMeHdLZEpWVjZTamJqaFVTeWcxNmxlQ051Tmc?oc=5",
+     "source": "Idéal Investisseur",
+     "published": "2026-12-07T10:58:00+00:00",
+     "tone": 0
+    },
+    {
+     "title": "Bouygues Construction décroche un contrat de 310 millions CHF à Zurich",
+     "link": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPUmY5MFJ2dnNjazkyQjRkVUJVUjlyTk9tdzRvUjB6QkFkNUNMeGhwSFQ5TDB5eThjS3Z1bkdBb1hiSnhrR2NpS085TEhoM0JzYVJsS0hBSU9kSmVDVkZ5eUg2SVBJVUp5WC1IczNKSEowQ2pkbHZ3T0VSdUZxV3FCZk5zZmtZVGI0Nmg2TEttVTUxdlFXTXpIZFlDeEg4MUV0U1NlLXBnQkE2RFdxcWg4ZDRycGFjNm53dzZHVUw2OXdBRDZmbEdnQzRobE9GRHRfenBVT21CUHIyLWs?oc=5",
+     "source": "Le Revenu",
+     "published": "2026-12-03T08:43:00+00:00",
+     "tone": 1
+    }
+   ],
+   "news_sentiment": 0.125,
+   "news_available": true,
+   "tests": [
+    {
+     "name": "Bénéfices",
+     "status": "OK",
+     "detail": "1.0 → 1.0 → 1.1 → 1.1 Md"
+    },
+    {
+     "name": "Cash (FCF)",
+     "status": "OK",
+     "detail": "0.2 → 2.7 → 2.7 → 3.0 Md"
+    },
+    {
+     "name": "Dette",
+     "status": "OK",
+     "detail": "couverture des intérêts = 5.0x"
+    }
+   ],
+   "piotroski": 7,
+   "piotroski_criteria": [
+    {
+     "group": "Rentabilité",
+     "name": "Rentabilité de l'actif positive",
+     "passed": true,
+     "detail": "ROA 1.8%"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Cash d'exploitation positif",
+     "passed": true,
+     "detail": "5.5 Md"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Rentabilité de l'actif en hausse",
+     "passed": true,
+     "detail": "1.7% → 1.8%"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Cash d'exploitation supérieur au bénéfice",
+     "passed": true,
+     "detail": "5.5 vs 1.1 Md"
+    },
+    {
+     "group": "Structure",
+     "name": "Endettement long terme en baisse",
+     "passed": true,
+     "detail": "16.6% → 15.1% de l'actif"
+    },
+    {
+     "group": "Structure",
+     "name": "Liquidité courante en hausse",
+     "passed": true,
+     "detail": "0.92 → 0.93"
+    },
+    {
+     "group": "Structure",
+     "name": "Pas de nouvelles actions émises",
+     "passed": false,
+     "detail": "376 → 384 M d'actions"
+    },
+    {
+     "group": "Efficacité",
+     "name": "Marge brute en hausse",
+     "passed": true,
+     "detail": "55.0% → 55.7%"
+    },
+    {
+     "group": "Efficacité",
+     "name": "Rotation de l'actif en hausse",
+     "passed": false,
+     "detail": "0.90 → 0.89"
+    }
+   ],
+   "altman_z": 1.2085076476111933,
+   "altman_zone": "Détresse",
+   "altman_partial": false
+  },
+  {
+   "ticker": "ORA.PA",
+   "name": "Orange S.A.",
+   "sector": "Communication Services",
+   "currency": "EUR",
+   "logo_url": "https://www.google.com/s2/favicons?domain=orange.com&sz=128",
+   "category": "À SURVEILLER",
+   "price": 15.465,
+   "buy_price": 12.333539039283604,
+   "intrinsic_value": 17.619341484690864,
+   "upside": 0.13930433137347972,
+   "score": 70.2,
+   "components": {
+    "Buffett": 75.0,
+    "Qualité": 77.8,
+    "Technique": 49.0,
+    "Scénarios": 84.3,
+    "Actualités": 56.2
+   },
+   "signal": "Neutre",
+   "target_6m": 16.009954961635984,
+   "target_1y": 16.755525132866158,
+   "target_1y_low": 13.272097829500114,
+   "target_1y_high": 20.91698902072793,
+   "prob_gain_1y": 0.667,
+   "prob_drawdown_20_1y": 0.2655,
+   "volatility": 0.24819752469290235,
+   "max_drawdown": -0.24994615322126212,
+   "beta": -0.02992426401110913,
+   "sharpe_3y": 1.0719039670557675,
+   "fcf_yield": 0.08079653688232079,
+   "roe": 0.018090722620128452,
+   "rsi": 61.68406255263645,
+   "above_ma200": false,
+   "backtest": {
+    "years": 4.3,
+    "trend_return": 0.5383441133866553,
+    "hold_return": 0.9768848812938791,
+    "trend_max_drawdown": -0.17359988526883074,
+    "hold_max_drawdown": -0.2499461532212618
+   },
+   "reasons": [
+    "Passe les 3 tests Buffett : bénéfices et cash positifs, dette maîtrisée.",
+    "Santé financière solide et en amélioration (Piotroski 7/9).",
+    "Cours sous la vraie valeur estimée (17.62 EUR), potentiel +14%.",
+    "Momentum positif : +13% sur 12 mois.",
+    "67% des scénarios à 1 an finissent en gain (médiane +8%).",
+    "Génère beaucoup de cash par rapport à son prix (8.1% par an)."
+   ],
+   "risks": [
+    "Marge de sécurité encore faible : plus intéressant sous 12.33 EUR.",
+    "Tendance baissière (sous la moyenne 200 jours) : la baisse peut durer.",
+    "Dette à surveiller (couverture des intérêts entre 1x et 3x)."
+   ],
+   "headlines": [
+    {
+     "title": "L'action Orange parmi les plus fortes baisses du CAC 40, cède 2,5 %",
+     "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPU0E2M1d5NHZIY084V0lPQmxIWjBheVR6M29kYXMxeDhxMU1OTUo4R3dnOFYyaW4zakhlWm1SMWJqbkRjSlJvX3lEaWlPSDJZUlBRLWlXWHp6MXRQSFdaWDB4TXd6TnlQTUdGdGxaNU1nNmR6YmFqa0lwUVFyMjdkTy1Ldi0wUWpfMmx6QTZ1SVZxSGdjcmx3WGpnakZHMHpkYnNWdE42THJCd21VOHFzQWhzZU0tME5z?oc=5",
+     "source": "Idéal Investisseur",
+     "published": "2026-12-03T15:06:00+00:00",
+     "tone": 0
+    },
+    {
+     "title": "Orange prend 1,49%",
+     "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPZmVqYTU0dkMtUDdKVGZQSHdDTVBxaDlJWG1rZXZSOTd2cENuUHNxQWdzZXRsb2ptTWpVT2s5QS14X0RTUVV2bW1IeUVKREJTdVZJdi1QOWNqU1dVTUFpVUxqWHJ5dzJPNk1WYU01Y1RKOFNnQjltdGdIMGJ2VWwxOWNPMEs?oc=5",
+     "source": "Boursier.com",
+     "published": "2026-12-07T16:43:20+00:00",
+     "tone": 0
+    },
+    {
+     "title": "La Bourse de Paris termine prudemment",
+     "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQdjdwV1ZpWTZHOHQ5dUhDNjdjeDRLaTkxMGZWOVhJNW56MjYtUm14QnktSWxPTUZfeDNFOEp6cFl0UGltWnFJVlBQbkpmMElyRTFQQ0s2WUNvQzl0U3NZODYxN1lPM2VsWlhWYVkwWXRqT1QxWFRaZWIyLWJDTGJaRWNwQkNSbnVfbXhaOEI3Ql8wX1E?oc=5",
+     "source": "Orange Actualités",
+     "published": "2026-12-03T17:31:02+00:00",
+     "tone": 0
+    },
+    {
+     "title": "graphiques Orange CALL 15 09/27 (100) (FT1I2715) - Option | FREX04001902 - Cotation EURONEXT PARIS MONEP",
+     "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOQThrYXJQbVpnMHpsZVd6VFFxQnFsMFBSU1dmSHV1cS1rakxVQmh2ZWRSTS1SOUxPMjN3N0tPMG83cXRrdWFKQURNTDdkT09uVTg5U2twZEN2el9BZGlrZXJlWkZlN1NMdFVYQS1icnpyX21WN1VSTlFWNHdtQU9Gc0ctTEtrdGJQTkxfZ3VHYml1NXhLN2ozV19XTlFIeVhOVW40YnEtYmFHSFNoNWtPMWM5andyZFRfVjBDVEhOcWZPR3FLWThKZw?oc=5",
+     "source": "Bourse Direct",
+     "published": "2026-12-08T13:21:44+00:00",
+     "tone": 0
+    },
+    {
+     "title": "Orange finit en légère hausse",
+     "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQaHVhVnFVSkNBdUNGWkNDcmEzOTZPdXV4ZHRrUGZxSzJmLWo4c2ZDOFVCWmhaVzhkUzNydUYyRTdMN0dzNWJHbEJfMmMtZ2RNTHV0dm1TUmpZME5uYXVUZ0ZNazJ4REFPdnhNeXZnTW9nSnpkVDRVTHI0QzUxTXJSbm9yTzkxNzI0X0piRVhhX2pocTQ?oc=5",
+     "source": "Boursier.com",
+     "published": "2026-12-08T16:42:21+00:00",
+     "tone": 1
+    }
+   ],
+   "news_sentiment": 0.125,
+   "news_available": true,
+   "tests": [
+    {
+     "name": "Bénéfices",
+     "status": "OK",
+     "detail": "2.1 → 2.4 → 2.4 → 0.5 Md"
+    },
+    {
+     "name": "Cash (FCF)",
+     "status": "OK",
+     "detail": "2.5 → 4.1 → 3.2 → 3.3 Md"
+    },
+    {
+     "name": "Dette",
+     "status": "ATTENTION",
+     "detail": "couverture des intérêts = 2.6x (<3x : fragile)"
+    }
+   ],
+   "piotroski": 7,
+   "piotroski_criteria": [
+    {
+     "group": "Rentabilité",
+     "name": "Rentabilité de l'actif positive",
+     "passed": true,
+     "detail": "ROA 0.5%"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Cash d'exploitation positif",
+     "passed": true,
+     "detail": "10.8 Md"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Rentabilité de l'actif en hausse",
+     "passed": false,
+     "detail": "2.3% → 0.5%"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Cash d'exploitation supérieur au bénéfice",
+     "passed": true,
+     "detail": "10.8 vs 0.5 Md"
+    },
+    {
+     "group": "Structure",
+     "name": "Endettement long terme en baisse",
+     "passed": null,
+     "detail": "n/d"
+    },
+    {
+     "group": "Structure",
+     "name": "Liquidité courante en hausse",
+     "passed": true,
+     "detail": "0.92 → 1.11"
+    },
+    {
+     "group": "Structure",
+     "name": "Pas de nouvelles actions émises",
+     "passed": true,
+     "detail": "2,658 → 2,659 M d'actions"
+    },
+    {
+     "group": "Efficacité",
+     "name": "Marge brute en hausse",
+     "passed": true,
+     "detail": "58.6% → 59.4%"
+    },
+    {
+     "group": "Efficacité",
+     "name": "Rotation de l'actif en hausse",
+     "passed": false,
+     "detail": "0.39 → 0.38"
+    }
+   ],
+   "altman_z": 0.8187690838442216,
+   "altman_zone": "Détresse",
+   "altman_partial": false
+  },
+  {
+   "ticker": "FGR.PA",
+   "name": "Eiffage SA",
+   "sector": "Industrials",
+   "currency": "EUR",
+   "logo_url": "https://www.google.com/s2/favicons?domain=eiffage.com&sz=128",
+   "category": "OPPORTUNITÉ",
+   "price": 112.7,
+   "buy_price": 129.28867699264134,
+   "intrinsic_value": 184.69810998948765,
+   "upside": 0.6388474710691007,
+   "score": 67.3,
+   "components": {
+    "Buffett": 100.0,
+    "Qualité": 66.7,
+    "Technique": 31.0,
+    "Scénarios": 49.2,
+    "Actualités": 62.5
+   },
+   "signal": "Attendre",
+   "target_6m": 114.14708759026392,
+   "target_1y": 115.8345527405883,
+   "target_1y_low": 87.64878717234204,
+   "target_1y_high": 154.70363440543093,
+   "prob_gain_1y": 0.5509999999999999,
+   "prob_drawdown_20_1y": 0.534,
+   "volatility": 0.24250624056032072,
+   "max_drawdown": -0.308650749090539,
+   "beta": 0.7989003340923472,
+   "sharpe_3y": 0.5067494482858886,
+   "fcf_yield": 0.2103209008542269,
+   "roe": 0.13624850019997334,
+   "rsi": 61.70503073788157,
+   "above_ma200": false,
+   "backtest": {
+    "years": 4.3,
+    "trend_return": -0.09831481845970702,
+    "hold_return": 0.4215977643156996,
+    "trend_max_drawdown": -0.20482076109588043,
+    "hold_max_drawdown": -0.3086507490905386
+   },
+   "reasons": [
+    "Passe les 3 tests Buffett : bénéfices et cash positifs, dette maîtrisée.",
+    "Se paie 112.70 EUR pour une vraie valeur estimée à 184.70 EUR : sous le prix d'achat max (129.29 EUR).",
+    "Génère beaucoup de cash par rapport à son prix (21.0% par an).",
+    "Backtest 4 ans : suivre la tendance aurait limité la pire baisse (-20% contre -31%).",
+    "Actualité récente plutôt positive."
+   ],
+   "risks": [
+    "Tendance baissière (sous la moyenne 200 jours) : la baisse peut durer.",
+    "53% de risque de passer par une baisse de 20 % dans l'année."
+   ],
+   "headlines": [
+    {
+     "title": "L'action Eiffage, parmi les plus fortes baisses du CAC 40, cède 1,5 % après Citi",
+     "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNRkpfd0wwRWRtVWNqbFoySk1OWUg5Uy04WlE0WS1QaUExakVUUnU1aWFqcHFCczNQQVVtS1AtMnBuZWpoRTJsaDkyTy03TjFUc21RQmVKTW9xTjNwWlBhX1lFaUh1VGlQRlJSRjZnVTJUVVVIQkwwQmQyYXc3aC0wS2NxTlpTWnhHN1QwVmotaG9SZVlTX0U0M0NXaW4xRjhTcHI5OTNhV2dNQlNzSGFBb08yQkE3bXpRQlgtdnZ4SXdhaDk5VG54YQ?oc=5",
+     "source": "Idéal Investisseur",
+     "published": "2026-12-03T10:52:00+00:00",
+     "tone": 0
+    },
+    {
+     "title": "Eiffage clôture en légère hausse",
+     "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOOVhHRVBkLVB2WXBZTldqT2JKVGs3alh5MENRdDFVdlhCcjNsV0h6YXI1eXlhcmtoMVBIOS1jdU9aZDJVZGtPQTB6cG9xSEplZFBfMmtnSE1WWTJLWnUtb1I3MnVxbWtKcXJGZDRlQ3JCemFONWJZVVR1NUd2YXk1aExtY1RqLWc2djRqZ3BodEtJMHRfMWpsSA?oc=5",
+     "source": "Boursier.com",
+     "published": "2026-12-07T16:41:14+00:00",
+     "tone": 1
+    },
+    {
+     "title": "Point recommandations des analystes : L'Oréal, Getlink, Eiffage, Gecina, Goldman Sachs, Klépierre, Ipsen, Schneider Electric",
+     "link": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxPMDlzSTBYM0FpOVI2ZzN6MTRPU3owWFpnc2J5b2plY2hnOFdIaXRpUFhVUlRLbGxkYXZpemZiZUxYTm80cjlBQndZVzR2VDJWRy10OHhNRDJPZ29YUElIOEdnYjhndFRHTlN6aEpvSXhsTldQcU5BMnVaSEdyQkNaMWVldjBMSW9RNXBxYUZtRUhWRS1oZHV6Q0RTSzJmZ05zWHZTV1Fndm9sRFFITTdRcUhpWjVCejhxWFQwNlJBUGt3N0xNcDU3V2s2VkNPN1VoaklLcEdDd3RIYnNud1JMTWhmdnRZcmthN0V6YTl5Rk9EbzZFMkRKYVJNMlk5U0M0TDJpN3VRYzZGX00?oc=5",
+     "source": "BFM Bourse",
+     "published": "2026-12-03T08:39:04+00:00",
+     "tone": 0
+    },
+    {
+     "title": "L'action Eiffage rebondit de 6,1 % en un mois mais cède encore 6 % sur un an",
+     "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOTkIzdXpab1d0MDFBd1FCeHM3em1FeG1vSGRmLVhsemFVMmJieGlJQ0V1cmpNNThSdEQ1QTI2Wi1WeHU1MUNYdTkxN2cxVlhYeGl3Q2hPdUVnczluRWllUzVxb2hqNzByT3VJQlFoaGtNeDhsRnhUZ0NIVjlPTF9nQURrSWJ1TUhDMk5wcnlRY2h1WWJNc2tlaUJVSmtKdXBEQXBxZmtZNlZjTnNUcHA5V2VtaXk5LWhzekhxSHQ5RXNhRkE?oc=5",
+     "source": "Idéal Investisseur",
+     "published": "2026-12-08T12:12:00+00:00",
+     "tone": 0
+    },
+    {
+     "title": "Eiffage S.A. CALL 50 06/28 (100) (FG1F2850) - Cours Option | FREX04047764 - Cotation EURONEXT PARIS MONEP",
+     "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQVHhNcjFNYTVINDAtcmFMeU5pMEFkMG9ZTXNLNHlvaF9DNkxtaGJfRWk4UTJsaktzdVl0amJFbXF0UFRmMXZ3Nk9vc2NRd29va0tKUjdJUUZNb3AzcDJTUldiTHBMMFRDTnUyMVRybnhSejVOcU94ZXpnbHFzT1Y0Y1F0RHE0NGxMcFlZZlUxZUdYaS1UdTlvNVFCdWx4LUVZY00tY1NLZVk3Y0Nwc3NxaGM1a19FekNPcWpidjdqQl90ZE0?oc=5",
+     "source": "Bourse Direct",
+     "published": "2026-12-08T02:21:06+00:00",
+     "tone": 0
+    }
+   ],
+   "news_sentiment": 0.25,
+   "news_available": true,
+   "tests": [
+    {
+     "name": "Bénéfices",
+     "status": "OK",
+     "detail": "0.9 → 1.0 → 1.0 → 1.0 Md"
+    },
+    {
+     "name": "Cash (FCF)",
+     "status": "OK",
+     "detail": "1.9 → 2.5 → 2.8 → 2.3 Md"
+    },
+    {
+     "name": "Dette",
+     "status": "OK",
+     "detail": "couverture des intérêts = 6.4x"
+    }
+   ],
+   "piotroski": 6,
+   "piotroski_criteria": [
+    {
+     "group": "Rentabilité",
+     "name": "Rentabilité de l'actif positive",
+     "passed": true,
+     "detail": "ROA 2.5%"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Cash d'exploitation positif",
+     "passed": true,
+     "detail": "3.5 Md"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Rentabilité de l'actif en hausse",
+     "passed": false,
+     "detail": "2.6% → 2.5%"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Cash d'exploitation supérieur au bénéfice",
+     "passed": true,
+     "detail": "3.5 vs 1.0 Md"
+    },
+    {
+     "group": "Structure",
+     "name": "Endettement long terme en baisse",
+     "passed": true,
+     "detail": "30.2% → 28.3% de l'actif"
+    },
+    {
+     "group": "Structure",
+     "name": "Liquidité courante en hausse",
+     "passed": false,
+     "detail": "0.96 → 0.95"
+    },
+    {
+     "group": "Structure",
+     "name": "Pas de nouvelles actions émises",
+     "passed": false,
+     "detail": "92 → 96 M d'actions"
+    },
+    {
+     "group": "Efficacité",
+     "name": "Marge brute en hausse",
+     "passed": true,
+     "detail": "83.6% → 84.0%"
+    },
+    {
+     "group": "Efficacité",
+     "name": "Rotation de l'actif en hausse",
+     "passed": true,
+     "detail": "0.60 → 0.64"
+    }
+   ],
+   "altman_z": 1.0730876864577,
+   "altman_zone": "Détresse",
+   "altman_partial": false
+  },
+  {
+   "ticker": "CA.PA",
+   "name": "Carrefour SA",
+   "sector": "Consumer Defensive",
+   "currency": "EUR",
+   "logo_url": "https://www.google.com/s2/favicons?domain=carrefour.com&sz=128",
+   "category": "OPPORTUNITÉ",
+   "price": 13.83,
+   "buy_price": 28.681227946924345,
+   "intrinsic_value": 40.973182781320496,
+   "upside": 1.9626307144844901,
+   "score": 66.7,
+   "components": {
+    "Buffett": 100.0,
+    "Qualité": 55.6,
+    "Technique": 44.0,
+    "Scénarios": 41.6,
+    "Actualités": 62.5
+   },
+   "signal": "Neutre",
+   "target_6m": 13.974090786758412,
+   "target_1y": 13.966316022287335,
+   "target_1y_low": 10.559651885718104,
+   "target_1y_high": 18.155570400338615,
+   "prob_gain_1y": 0.518,
+   "prob_drawdown_20_1y": 0.53,
+   "volatility": 0.26804068157939326,
+   "max_drawdown": -0.3382130857281762,
+   "beta": 0.15241349889166841,
+   "sharpe_3y": 0.17445346136500478,
+   "fcf_yield": 0.24790069067172874,
+   "roe": 0.0290634110787172,
+   "rsi": 49.37662988142631,
+   "above_ma200": false,
+   "backtest": {
+    "years": 4.3,
+    "trend_return": 0.006816926373906185,
+    "hold_return": 0.09003954665192127,
+    "trend_max_drawdown": -0.2239737959109669,
+    "hold_max_drawdown": -0.2881136864772419
+   },
+   "reasons": [
+    "Passe les 3 tests Buffett : bénéfices et cash positifs, dette maîtrisée.",
+    "Se paie 13.83 EUR pour une vraie valeur estimée à 40.97 EUR : sous le prix d'achat max (28.68 EUR).",
+    "Génère beaucoup de cash par rapport à son prix (24.8% par an).",
+    "Actualité récente plutôt positive."
+   ],
+   "risks": [
+    "Tendance baissière (sous la moyenne 200 jours) : la baisse peut durer.",
+    "53% de risque de passer par une baisse de 20 % dans l'année."
+   ],
+   "headlines": [
+    {
+     "title": "L'action Carrefour reprend 6,5 % sur un mois et vise sa résistance des 14,23 €",
+     "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPWHN6V2xoTG9rZzRWSnJsV3FXZUJKMTlyNEFDelYzaDRyUUFJU3Fta1FTdkVBVmM0OG1jZ2duay1nRXdoSFJ5RFFCYjAyNlZFbHdXVUxHZmdxd2dQN2Uwd0pDaXIwNkMtb1ByMkcycnc2TTMtdkp3dDNUYTI4eTJkbmp6eW5WS3BDODBTV3ZxbGs1di1EcjRkSDExZVhwSm93TDl0UzhQRjdxSFJpQUxmSFY5aFJubE1YTWxjcjRUNDdqeWpl?oc=5",
+     "source": "Idéal Investisseur",
+     "published": "2026-12-02T13:58:00+00:00",
+     "tone": 0
+    },
+    {
+     "title": "Carrefour finit en légère hausse",
+     "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQbGtDd01LSHVOUEJtM21mV19JVlBZSmRmRS1HVkFBQVpEZzNvVWhzSm1sQ3ZqZ0hMaVJoYk5KX1h6YmlNTFZybFd4elZnSjd5Y180SWNsMzl3S1FiWTZ0X21jMjZ4aUVNZ1BZWmw5TTQtc3RsRUdIMWVObThWVEZzLVZlbWRERG9Yb3pQRmp2UzdxZnBXOE9STw?oc=5",
+     "source": "Boursier.com",
+     "published": "2026-12-07T16:41:20+00:00",
+     "tone": 1
+    },
+    {
+     "title": "Carrefour PUT 19 02/27 (100) (CA4N2719) - Cours Option | FREX04406002 - Cotation EURONEXT PARIS MONEP",
+     "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxOc3Y3VE1rLWVFdmJBcHRXVXVjQnpXSFlUWGFya0NpRzFWb2YxazVveHJMeHp4bjdUaFZ5Mmd5a1ctb1V4X2Y0QTVxSmdraXNoUDFPWC1MaF9RN0YxWlR2OGZXWTRlZVFrVm1FS2pQWVBfaGxzUjVjMlNNMmY2NThVNlIxam5aSHlsT3BNNEVUbW5veDByRVdPRS1TWmVrSk1GazVDTmJlMmpXbkxoWVRVU1VHYVo3b09MMkVaSXBuZ3NQQQ?oc=5",
+     "source": "Bourse Direct",
+     "published": "2026-12-07T12:24:42+00:00",
+     "tone": 0
+    },
+    {
+     "title": "« Action est une vraie locomotive » : à Quimper, comment le centre commercial Carrefour résiste à la crise du commerce",
+     "link": "https://news.google.com/rss/articles/CBMihgJBVV95cUxOenRuV0pkdk9Talc0WERIY0VFQ09qOHY2ckt6SmNmUHJOQWtHUURIR000NWhiWnVSQWU3aXAyeDlqcjZRVTRnWTNLVDJsZm8zRzBVVXBBWFZOeTRWeWR2VjE5YS1QWFRsb3hQRE1ROU4yT0hzMEdpNUcyR2FlOEd6M2tyaGt3ZmhXOTZqbDdxbktsQmptM0VMOENTMnkxVkx5TzB4S2JzVkJJY1JqVHNKSzFnelNLeGZyUkNQTGM1QjNscWJPWWxzTUVEc1hJdzdLZ054MFIxaW5qcjduTG1yTi1KOUhXMDdHai0yNHJINWlSU2NadDlKTW9ydWdORDhpeC00WXVn?oc=5",
+     "source": "Le Télégramme",
+     "published": "2026-12-06T16:35:30+00:00",
+     "tone": 0
+    },
+    {
+     "title": "Carrefour termine en légère hausse",
+     "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQQ0FxR3dQdTFZODF3UjgtYkppTHIxdlMyczJzRWh2cDZSdEs2YVhIZUZ5RUJkZ3hsM0wyVzQ5cE9Zbi1aRGVHSmk5ZnN3QzhnaXRqM2o4V3Y4ZC1PWUpzNnlEcUFWVmhZeFRtSm9iTVVXMG9nYXJfbHZvWGw1RDJjSjhTZ25pYm8?oc=5",
+     "source": "Boursier.com",
+     "published": "2026-12-02T16:41:17+00:00",
+     "tone": 1
+    }
+   ],
+   "news_sentiment": 0.25,
+   "news_available": true,
+   "tests": [
+    {
+     "name": "Bénéfices",
+     "status": "OK",
+     "detail": "1.3 → 1.7 → 0.7 → 0.3 Md"
+    },
+    {
+     "name": "Cash (FCF)",
+     "status": "OK",
+     "detail": "2.3 → 2.7 → 2.5 → 2.4 Md"
+    },
+    {
+     "name": "Dette",
+     "status": "OK",
+     "detail": "couverture des intérêts = 3.0x"
+    }
+   ],
+   "piotroski": 5,
+   "piotroski_criteria": [
+    {
+     "group": "Rentabilité",
+     "name": "Rentabilité de l'actif positive",
+     "passed": true,
+     "detail": "ROA 0.6%"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Cash d'exploitation positif",
+     "passed": true,
+     "detail": "3.9 Md"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Rentabilité de l'actif en hausse",
+     "passed": false,
+     "detail": "1.3% → 0.6%"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Cash d'exploitation supérieur au bénéfice",
+     "passed": true,
+     "detail": "3.9 vs 0.3 Md"
+    },
+    {
+     "group": "Structure",
+     "name": "Endettement long terme en baisse",
+     "passed": true,
+     "detail": "13.2% → 12.8% de l'actif"
+    },
+    {
+     "group": "Structure",
+     "name": "Liquidité courante en hausse",
+     "passed": false,
+     "detail": "0.88 → 0.87"
+    },
+    {
+     "group": "Structure",
+     "name": "Pas de nouvelles actions émises",
+     "passed": false,
+     "detail": "646 → 706 M d'actions"
+    },
+    {
+     "group": "Efficacité",
+     "name": "Marge brute en hausse",
+     "passed": false,
+     "detail": "19.3% → 19.1%"
+    },
+    {
+     "group": "Efficacité",
+     "name": "Rotation de l'actif en hausse",
+     "passed": true,
+     "detail": "1.45 → 1.52"
+    }
+   ],
+   "altman_z": 1.7243339000351767,
+   "altman_zone": "Détresse",
+   "altman_partial": true
+  },
+  {
+   "ticker": "TFI.PA",
+   "name": "TF1 SA",
+   "sector": "Communication Services",
+   "currency": "EUR",
+   "logo_url": "https://www.google.com/s2/favicons?domain=groupe-tf1.fr&sz=128",
+   "category": "OPPORTUNITÉ",
+   "price": 6.51,
+   "buy_price": 8.634321622676103,
+   "intrinsic_value": 12.334745175251577,
+   "upside": 0.8947381221584604,
+   "score": 65.7,
+   "components": {
+    "Buffett": 100.0,
+    "Qualité": 77.8,
+    "Technique": 26.0,
+    "Scénarios": 34.6,
+    "Actualités": 68.8
+   },
+   "signal": "Attendre",
+   "target_6m": 6.534673171804077,
+   "target_1y": 6.498065543018811,
+   "target_1y_low": 4.835533459043201,
+   "target_1y_high": 8.673792013344746,
+   "prob_gain_1y": 0.498,
+   "prob_drawdown_20_1y": 0.6085,
+   "volatility": 0.1997249609048822,
+   "max_drawdown": -0.3636878739068363,
+   "beta": 0.36084440053856914,
+   "sharpe_3y": 0.3024001233619934,
+   "fcf_yield": 0.07171664701693768,
+   "roe": 0.07423602001651848,
+   "rsi": 57.16509290122937,
+   "above_ma200": false,
+   "backtest": {
+    "years": 4.3,
+    "trend_return": 0.0008863069341304985,
+    "hold_return": 0.31124102547806376,
+    "trend_max_drawdown": -0.3135269706939573,
+    "hold_max_drawdown": -0.2969064361870616
+   },
+   "reasons": [
+    "Passe les 3 tests Buffett : bénéfices et cash positifs, dette maîtrisée.",
+    "Santé financière solide et en amélioration (Piotroski 7/9).",
+    "Se paie 6.51 EUR pour une vraie valeur estimée à 12.33 EUR : sous le prix d'achat max (8.63 EUR).",
+    "Génère beaucoup de cash par rapport à son prix (7.2% par an).",
+    "Actualité récente plutôt positive."
+   ],
+   "risks": [
+    "Tendance baissière (sous la moyenne 200 jours) : la baisse peut durer.",
+    "61% de risque de passer par une baisse de 20 % dans l'année."
+   ],
+   "headlines": [
+    {
+     "title": "Petits Plats en Equilibre - gagnants et règlement",
+     "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPbktIcXE5WGkwbGYyZU94em9QakpDZHQtaS1UWkdhakpQamd2eWhFbXFoc0hFd0MySjBuV28tdXRETlVsNy1LSzZtRGNXelZBbXF5ekdiYXU3ZzlxUHVwai1kbjNyZkszeUt4dnJJMlZ2VmFPa2hyUHNKdjdfUnFJLTVWSjlpbEFBdnpQZmpSNkY0SHJTWWRHYTI2em1OWnAzOXAzMFc3ZHVjTXFhcU9XVGZIY1p6cGJBOHlzY0tYWkNvWkFEX194UFhxNHNyZXV5?oc=5",
+     "source": "TF1+",
+     "published": "2026-12-05T08:00:00+00:00",
+     "tone": 0
+    },
+    {
+     "title": "TF1 finit en hausse",
+     "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxORld3c2haRmhNYlBMQld6Vy1kYVJTQTNVbVJvNFl1ckNXbjQ5Nmh1STZHeUQwcUtscWJ2LWRpX3hSN0NUVEdGQ1ZjZFNNWnpsWjNkRElrTVJjNUg0eURHVkhXWXR1M0NycVUxeWd0ZklJTDZsdGRhMkFRd3VpdXNRSlVHbk1rZW8?oc=5",
+     "source": "Boursier.com",
+     "published": "2026-12-02T16:51:08+00:00",
+     "tone": 1
+    },
+    {
+     "title": "L'action TF1 touche 6,52 € et dépasse un instant sa résistance avant de refluer",
+     "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNYU9ET3pXT2pQWWVnWG5vSXo0NEVxUFpSc05xbEdfaXhjdTNiSEttVlhHVFV4dUlxWkUxR0dfeUQ0TXY1dzQ2dmxJZVRvS056RVFpWTg3a3NOMVhJWlpONGNTdEttclVVeXRsaUN2eFhST3NOcXJVbTYwMmc1QnJiYk5nRGFtdDJJekJhZlJpQno3bkRTZ2Zyb2dXWFE3dFFuVXhWWXpObHFLdHVORUpzU01HQk1NYWxnQzJLb2tjWVBVeEZGWlFMSTRR?oc=5",
+     "source": "Idéal Investisseur",
+     "published": "2026-12-08T12:12:00+00:00",
+     "tone": 1
+    },
+    {
+     "title": "Résultats Élections Nogent-sur-Marne (94130) : Élections Municipales 2026",
+     "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxNTUF6a3RTQmdobVRlYnVLanY2bnAybDh0ZW5UVGR5dmZxeWl5NmViUmcyLTN3cTBweXZteDlpWXNCNGpVa1U5cVdkSGVFS2ZRdlV5ejNTNThJcG9wM1c2TXhoY2t1WU83OUFRQUpuSVN4ci10bHpJRG5ZUnVFMl8zTzRjZG1lZFltdHpkR1B2WE8xVldOVlpMY2ZiaXVRQQ?oc=5",
+     "source": "TF1 Info",
+     "published": "2026-12-07T11:21:40+00:00",
+     "tone": 0
+    },
+    {
+     "title": "actualites TF1 CALL 4.9 12/26 (100) (TF1L264.9) - Option | FREX04057300 - Cotation EURONEXT PARIS MONEP",
+     "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPbGZoMzc4bDBVdWE3OGhWcElwWERtNlk4VnlYSDUxLUlrSGpSa095dmR5X3Q1ZTdmX0Z6QUE3OFAtV3lqb0NHeHdCa25ZZEhObmdsWV82U0pQeXladEdlLVdKTmJJa3ZnNmNpOWNKTWwxWWZaVzVscEhYUi1YajFGbUFDMkQ1RnFnakZzeTdOa0lBUjgyQUpnMmRYb2luWXFZRlhWS3ZGRmJIeXFBWmNtWFFGN2JubVpqZGhUQXpTc3Axdk1xc0E?oc=5",
+     "source": "Bourse Direct",
+     "published": "2026-12-06T14:38:29+00:00",
+     "tone": 0
+    }
+   ],
+   "news_sentiment": 0.375,
+   "news_available": true,
+   "tests": [
+    {
+     "name": "Bénéfices",
+     "status": "OK",
+     "detail": "0.2 → 0.2 → 0.2 → 0.2 Md"
+    },
+    {
+     "name": "Cash (FCF)",
+     "status": "OK",
+     "detail": "0.2 → 0.3 → 0.2 → 0.1 Md"
+    },
+    {
+     "name": "Dette",
+     "status": "OK",
+     "detail": "couverture des intérêts = 20.3x"
+    }
+   ],
+   "piotroski": 7,
+   "piotroski_criteria": [
+    {
+     "group": "Rentabilité",
+     "name": "Rentabilité de l'actif positive",
+     "passed": true,
+     "detail": "ROA 4.1%"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Cash d'exploitation positif",
+     "passed": true,
+     "detail": "0.5 Md"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Rentabilité de l'actif en hausse",
+     "passed": false,
+     "detail": "5.3% → 4.1%"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Cash d'exploitation supérieur au bénéfice",
+     "passed": true,
+     "detail": "0.5 vs 0.2 Md"
+    },
+    {
+     "group": "Structure",
+     "name": "Endettement long terme en baisse",
+     "passed": true,
+     "detail": "1.1% → 0.7% de l'actif"
+    },
+    {
+     "group": "Structure",
+     "name": "Liquidité courante en hausse",
+     "passed": true,
+     "detail": "1.49 → 1.52"
+    },
+    {
+     "group": "Structure",
+     "name": "Pas de nouvelles actions émises",
+     "passed": true,
+     "detail": "211 → 210 M d'actions"
+    },
+    {
+     "group": "Efficacité",
+     "name": "Marge brute en hausse",
+     "passed": false,
+     "detail": "62.3% → 60.0%"
+    },
+    {
+     "group": "Efficacité",
+     "name": "Rotation de l'actif en hausse",
+     "passed": true,
+     "detail": "0.61 → 0.61"
+    }
+   ],
+   "altman_z": 1.644583965855008,
+   "altman_zone": "Détresse",
+   "altman_partial": false
+  },
+  {
+   "ticker": "DG.PA",
+   "name": "Vinci SA",
+   "sector": "Industrials",
+   "currency": "EUR",
+   "logo_url": "https://www.google.com/s2/favicons?domain=vinci.com&sz=128",
+   "category": "À SURVEILLER",
+   "price": 118.4,
+   "buy_price": 83.0750928268104,
+   "intrinsic_value": 118.67870403830058,
+   "upside": 0.0023539192424035012,
+   "score": 63.4,
+   "components": {
+    "Buffett": 85.0,
+    "Qualité": 77.8,
+    "Technique": 29.0,
+    "Scénarios": 55.7,
+    "Actualités": 50.0
+   },
+   "signal": "Attendre",
+   "target_6m": 120.70039235048888,
+   "target_1y": 122.996972698878,
+   "target_1y_low": 95.48428150119098,
+   "target_1y_high": 156.7565675295916,
+   "prob_gain_1y": 0.5685,
+   "prob_drawdown_20_1y": 0.4545,
+   "volatility": 0.23877656215788154,
+   "max_drawdown": -0.2361097496471246,
+   "beta": 0.8135512956410265,
+   "sharpe_3y": 0.3627425761889063,
+   "fcf_yield": 0.12302795144942962,
+   "roe": 0.15943678459937566,
+   "rsi": 62.804226152981265,
+   "above_ma200": false,
+   "backtest": {
+    "years": 4.3,
+    "trend_return": -0.10488907386900648,
+    "hold_return": 0.4745409687933577,
+    "trend_max_drawdown": -0.18364896407647857,
+    "hold_max_drawdown": -0.23610974964712517
+   },
+   "reasons": [
+    "Passe les 3 tests Buffett : bénéfices et cash positifs, dette maîtrisée.",
+    "Santé financière solide et en amélioration (Piotroski 7/9).",
+    "Cours sous la vraie valeur estimée (118.68 EUR), potentiel +0%.",
+    "Génère beaucoup de cash par rapport à son prix (12.3% par an)."
+   ],
+   "risks": [
+    "Marge de sécurité encore faible : plus intéressant sous 83.08 EUR.",
+    "Tendance baissière (sous la moyenne 200 jours) : la baisse peut durer.",
+    "45% de risque de passer par une baisse de 20 % dans l'année."
+   ],
+   "headlines": [
+    {
+     "title": "Consensus VINCI : avis des analystes, objectifs de cours et recommandations",
+     "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPOXJ5UTMzTkhoTlV0LVY4NmExME0tS1BjZnBoTmcwNUlxNzkzWV8xaUw0RmNpYUVCUGgxMmMzMHRia2pTemVhZzRoSGtCb09GakJNaE1ETHVrUGtqNmhwMDNKdnBSSHREdkdOT3JLV01WZG02d1VxTGdCWThCV1k5ajZVWVJRTTlKNEE?oc=5",
+     "source": "Idéal Investisseur",
+     "published": "2026-12-04T08:00:00+00:00",
+     "tone": 0
+    },
+    {
+     "title": "Vinci finit à l'équilibre",
+     "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQdUNNTG4xdTZ2d0Y2YjI3Zk9LempPTjllMWV6LUN6R2RFTDhkeFBpRjVXcXUzMHdLSmdfemZWWENBRnNtTTUtTnVrbDVjUHpLaGgzTlVCN1FuZ0YzTjJWOHlOUEZhalBkZlpiWkVDb09zT0JSXzFYNzFybXR3VnpzYWw2Yw?oc=5",
+     "source": "Boursier.com",
+     "published": "2026-12-08T16:44:21+00:00",
+     "tone": 0
+    },
+    {
+     "title": "Partage de la route : la Fondation VINCI Autoroutes publie son enquête annuelle",
+     "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxQQmx1M2dURU5vMlRNMHhobGhGR1JpZjJicTFBazh1VTN2S0h6QWYtV3VtOVV6YkdZUEpLVXQzbFlnSG01Y09tSnVfVzJKRHFnMFAtSVJwMnlLRGdEdWRveEUwMWl6a2xKZFRNYmVxQ2xhMThVWWl6RkpDZ21XZE5xLTdjc2FRcXZWTFhIQ0xBdlR3OFJRdHpUeGw2LTU2QQ?oc=5",
+     "source": "VINCI Autoroutes",
+     "published": "2026-12-02T07:27:05+00:00",
+     "tone": -1
+    },
+    {
+     "title": "CAC 40, Airbus, Dassault Aviation, Bouygues, Vinci… les actions en Bourse au programme de Momentum",
+     "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxOeVhTLXBvQzBZbzBscm1iVWxpUW9NWVdjalBEYlFnMmxuY1l3a1dpbF96WWlUVjJacVFGTmtUSFdxM2p1Mm1OcmpRZ2NOaTh1MWQ4UG1YMDZtVk1iRGJyZWtianFsLTNVcVljNHp6Q1FDYmZIdmNlR3g5X24xYjA2ZmFYQlFrRGJ0QUVUVS1CRGZ6SEZGZWk2UzlFS2paUkpKRW5uSGx0Rm1BQllFQlFFVFhLNzAyVE8tRlVqM1pfbDktRk5Ib3J1RGdBMlA5U1JBNm9yYWUyTWJYeUp0?oc=5",
+     "source": "Capital.fr",
+     "published": "2026-12-05T07:30:00+00:00",
+     "tone": 0
+    },
+    {
+     "title": "L'action Vinci avance de 0,85 % au lendemain du rachat d'Infratech",
+     "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOZ3k1VUhEQld0Q01ER1FZbVJCSC1yMnhSa3JIRUFETGVmSmoxbmtKZ2JsQkhQUnRBQUF3OUJicGNETGRMM0hKRHBYVGI0YU1KMVUySnI2Umw0YkVJdWx2eHFqVzIwckE1UWs5dElSUUNWTlUyOUVOUDBRd2paaW1rNEdwa3dvMEhzWWxQSDV2QmJuWTBDQktMMk16VnJuUlJoQWlwdllCcWJWWFdjMjNZaVBVQ29ITk0?oc=5",
+     "source": "Idéal Investisseur",
+     "published": "2026-12-08T12:12:00+00:00",
+     "tone": 1
+    }
+   ],
+   "news_sentiment": 0.0,
+   "news_available": true,
+   "tests": [
+    {
+     "name": "Bénéfices",
+     "status": "OK",
+     "detail": "4.3 → 4.7 → 4.9 → 4.9 Md"
+    },
+    {
+     "name": "Cash (FCF)",
+     "status": "OK",
+     "detail": "5.9 → 7.2 → 7.7 → 8.0 Md"
+    },
+    {
+     "name": "Dette",
+     "status": "OK",
+     "detail": "couverture des intérêts = 6.3x"
+    }
+   ],
+   "piotroski": 7,
+   "piotroski_criteria": [
+    {
+     "group": "Rentabilité",
+     "name": "Rentabilité de l'actif positive",
+     "passed": true,
+     "detail": "ROA 3.7%"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Cash d'exploitation positif",
+     "passed": true,
+     "detail": "11.9 Md"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Rentabilité de l'actif en hausse",
+     "passed": false,
+     "detail": "3.8% → 3.7%"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Cash d'exploitation supérieur au bénéfice",
+     "passed": true,
+     "detail": "11.9 vs 4.9 Md"
+    },
+    {
+     "group": "Structure",
+     "name": "Endettement long terme en baisse",
+     "passed": false,
+     "detail": "22.5% → 22.5% de l'actif"
+    },
+    {
+     "group": "Structure",
+     "name": "Liquidité courante en hausse",
+     "passed": true,
+     "detail": "0.85 → 0.85"
+    },
+    {
+     "group": "Structure",
+     "name": "Pas de nouvelles actions émises",
+     "passed": true,
+     "detail": "562 → 556 M d'actions"
+    },
+    {
+     "group": "Efficacité",
+     "name": "Marge brute en hausse",
+     "passed": true,
+     "detail": "58.2% → 60.0%"
+    },
+    {
+     "group": "Efficacité",
+     "name": "Rotation de l'actif en hausse",
+     "passed": true,
+     "detail": "0.56 → 0.57"
+    }
+   ],
+   "altman_z": 1.1735011936094792,
+   "altman_zone": "Détresse",
+   "altman_partial": false
+  },
+  {
+   "ticker": "IPS.PA",
+   "name": "Ipsos SA",
+   "sector": "Industrials",
+   "currency": "EUR",
+   "logo_url": "https://www.google.com/s2/favicons?domain=ipsos.com&sz=128",
+   "category": "OPPORTUNITÉ",
+   "price": 35.5,
+   "buy_price": 38.97171242382952,
+   "intrinsic_value": 55.67387489118504,
+   "upside": 0.5682781659488743,
+   "score": 58.9,
+   "components": {
+    "Buffett": 100.0,
+    "Qualité": 33.3,
+    "Technique": 46.0,
+    "Scénarios": 23.6,
+    "Actualités": 50.0
+   },
+   "signal": "Neutre",
+   "target_6m": 35.35430229536674,
+   "target_1y": 34.85657887569619,
+   "target_1y_low": 24.618811835676375,
+   "target_1y_high": 48.03546206235226,
+   "prob_gain_1y": 0.46699999999999997,
+   "prob_drawdown_20_1y": 0.734,
+   "volatility": 0.381426598081852,
+   "max_drawdown": -0.5316025133655042,
+   "beta": 0.5369831030199572,
+   "sharpe_3y": -0.20538978085259277,
+   "fcf_yield": 0.1504713005767533,
+   "roe": 0.11901696532927744,
+   "rsi": 51.12865564341511,
+   "above_ma200": false,
+   "backtest": {
+    "years": 4.3,
+    "trend_return": 0.03856020902490087,
+    "hold_return": -0.10955892549190605,
+    "trend_max_drawdown": -0.2826272382202343,
+    "hold_max_drawdown": -0.5316025133655056
+   },
+   "reasons": [
+    "Passe les 3 tests Buffett : bénéfices et cash positifs, dette maîtrisée.",
+    "Se paie 35.50 EUR pour une vraie valeur estimée à 55.67 EUR : sous le prix d'achat max (38.97 EUR).",
+    "Momentum positif : +20% sur 12 mois.",
+    "Génère beaucoup de cash par rapport à son prix (15.0% par an).",
+    "Backtest 4 ans : suivre la tendance aurait limité la pire baisse (-28% contre -53%)."
+   ],
+   "risks": [
+    "Santé financière qui se dégrade sur plusieurs critères (Piotroski 3/9).",
+    "Altman Z = 1.8 (zone de détresse) et santé financière faible : risque financier à vérifier de près.",
+    "Tendance baissière (sous la moyenne 200 jours) : la baisse peut durer.",
+    "73% de risque de passer par une baisse de 20 % dans l'année.",
+    "Action très volatile (38% par an)."
+   ],
+   "headlines": [
+    {
+     "title": "L'action Ipsos cède 2 %, en queue du SBF 120 et sous ses trois moyennes",
+     "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNRDZ2d01jcjR2UVBLY2tPSjdrZlZ4UE8ycVU0bXBlamowODlCM01sMHdoQU02THZCNjVEUFZQWm1GWG5femkzekZHVG1zNWtkZG1ZSG0wUWs1MzB5elg5V0pqNkFOYmRtbklwY3c4ZmYtM1puS0FuZnhoVjl1dUtvUkluVG5BTE5URUNlVE16Qk5Ca1BGX2lhY1NobHl3MHB4c0dhOUxVZUwzdzBma3FJNldIZ05lTGg5eDhfNkJycw?oc=5",
+     "source": "Idéal Investisseur",
+     "published": "2026-12-03T15:04:00+00:00",
+     "tone": 0
+    },
+    {
+     "title": "Ipsos : décevant pour l'Apocalypse AI, mais bon pour le dividende",
+     "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxOdG55QWpXd1dHWHFMNU52b3U2ZXhsTUc1WEpKYUhZV2hjdGJ5ZFoycUxtb3hBaUZzOFpCV1Npd1dMa3ZJNGlfZ0hXbzZ3TUEwSVlTQzVodXdsVFFXWFFQZGVydlg3UDJwbURZUWFacDZ5LUwxQ1F0Q2htOVRpTjZ1TUZVekRseldZS0h1dGdLZ0duSUVhbzdHMUV3Y2k1TURrUEVxWWlrLTByQndPbVRyOTRtdDBja0FCUjVVMVNUZk0xekdIRXBfT0owX1VDZFNJVUJReTNjc9IB3AFBVV95cUxNcEh3R0E3a0VraXBOM0s2bXVQcXBubDF3YVpzSmp0WXBydy1Nb3lPQjdkMlctWm9HTlJmU1NCUDN5dGlqcHdLVnRtN3lHTzhfUjlsTnE2STVWbExjcmdxS3RFVWxXOGh6UG04NHZYaFlpa2hDM0s3bk0zeG5aR0ZQUjhwdDNYWGFIb0dRR2k1WlhnLUoya3VvckR2SGVkYTlsMjI4SVkyR2M4N0pBQ2tQbkhtVXFCWHFjYUJEMzF2UWtaWXUxelYwZzV5T0xKOEJmbkZ0c2EzeFhDVU9H?oc=5",
+     "source": "Boursorama",
+     "published": "2026-12-03T06:47:00+00:00",
+     "tone": 0
+    },
+    {
+     "title": "ENEF vague 4 : découvrez les derniers résultats de l'enquête à moins de 5 mois de la présidentielle",
+     "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPMno3ZXdmOVZpVHdOd19mS3BTSWFiZHJ3dy1CbUh2Vm9aYUtrUXE4RU84SEpSVjZmbHk5bDBjVWE4THIya0E1cWV3YWZ4OWpLM1FRWm1iMmtmamEzcU9oQk1FNzktcFhSa2t3aVl3S1JUY2VfUjhvUjVYOWI3QjJyX3RSS05EYklhVW1xVnJPSWNiVVlwMlZ4X1VKT0thU3VBR0hHVVJUa3JxYUIwNVFTa1hZT2ZlUU0xbVR2bnE0Mm84dVEzNGFOdUJZQk9mVmw3aVBn?oc=5",
+     "source": "Sciences Po",
+     "published": "2026-12-06T18:04:53+00:00",
+     "tone": -1
+    },
+    {
+     "title": "Agenda médiatique, les experts ipsos sur france télévisions, radio france et lcp assemblée nationale",
+     "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNTG9zSUcxZ1R4YjRiOGg2clpaVUgwRWU3WF8weEVsbUpYdW4tZ2NJMUhORTdqVnlhajhvY19FczBqOW9EeTBiYU9LdmF3VVAxd0s4UzIwbnhnbl9LZDJuZDhTanZ4dTYxaFo0R0YzOW5yVlJGVTVldEVUR0JlZWktNlpEVGZYZXY1SkN6c1NvNFQ2WG5pRTZFYkZHZ0RUeGxTb3N1b1VlVjRXa1lOb0Z6ODY2RXVSMU5EZl9QX3R3ZW5WR2I4?oc=5",
+     "source": "Ipsos",
+     "published": "2026-12-02T06:30:00+00:00",
+     "tone": 0
+    },
+    {
+     "title": "Ipsos gagne 0,40%",
+     "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNd0g2TU1wZzhnT3JOVDJ4WDdhcXV6VGR4Y0MtbzE2QTZNVWVVX2tvNHktbGtGXzIya3lzTEdwQ0tFMXpCaURqcUhJd0tfU1lySHpoc3lVVml1U0h6YXFDb3RfZU1oWTJ4eWNRZTRBUWVORGRtWXFmcllrRkZ6Z3dzNlZQdw?oc=5",
+     "source": "Boursier.com",
+     "published": "2026-12-07T16:46:13+00:00",
+     "tone": 0
+    }
+   ],
+   "news_sentiment": 0.0,
+   "news_available": true,
+   "tests": [
+    {
+     "name": "Bénéfices",
+     "status": "OK",
+     "detail": "0.2 → 0.2 → 0.2 → 0.2 Md"
+    },
+    {
+     "name": "Cash (FCF)",
+     "status": "OK",
+     "detail": "0.3 → 0.2 → 0.3 → 0.2 Md"
+    },
+    {
+     "name": "Dette",
+     "status": "OK",
+     "detail": "couverture des intérêts = 10.0x"
+    }
+   ],
+   "piotroski": 3,
+   "piotroski_criteria": [
+    {
+     "group": "Rentabilité",
+     "name": "Rentabilité de l'actif positive",
+     "passed": true,
+     "detail": "ROA 6.1%"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Cash d'exploitation positif",
+     "passed": true,
+     "detail": "0.3 Md"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Rentabilité de l'actif en hausse",
+     "passed": false,
+     "detail": "7.0% → 6.1%"
+    },
+    {
+     "group": "Rentabilité",
+     "name": "Cash d'exploitation supérieur au bénéfice",
+     "passed": true,
+     "detail": "0.3 vs 0.2 Md"
+    },
+    {
+     "group": "Structure",
+     "name": "Endettement long terme en baisse",
+     "passed": false,
+     "detail": "2.6% → 16.5% de l'actif"
+    },
+    {
+     "group": "Structure",
+     "name": "Liquidité courante en hausse",
+     "passed": null,
+     "detail": "n/d"
+    },
+    {
+     "group": "Structure",
+     "name": "Pas de nouvelles actions émises",
+     "passed": false,
+     "detail": "43 → 43 M d'actions"
+    },
+    {
+     "group": "Efficacité",
+     "name": "Marge brute en hausse",
+     "passed": false,
+     "detail": "68.7% → 67.8%"
+    },
+    {
+     "group": "Efficacité",
+     "name": "Rotation de l'actif en hausse",
+     "passed": false,
+     "detail": "0.84 → 0.82"
+    }
+   ],
+   "altman_z": 1.7866313422818094,
+   "altman_zone": "Détresse",
+   "altman_partial": true
+  }
+ ],
+ "errors": {
+  "PUB.PA": "PUB.PA : prix ou capitalisation indisponibles"
+ }
+}
